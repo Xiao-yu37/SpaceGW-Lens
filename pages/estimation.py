@@ -1,0 +1,493 @@
+"""Page 05: real lens-parameter estimation with PSO, RT-PSO-BR and Bilby."""
+from __future__ import annotations
+
+import io
+import json
+import math
+
+import numpy as np
+import plotly.graph_objects as go
+import streamlit as st
+
+from core.context import AppContext
+from core.estimation.problem import LensingEstimationProblem, build_lensing_problem
+from core.estimation.pso import PSOConfig, run_pso, refine_local
+from core.estimation.sampling import BilbyDynestyResult, run_bilby_dynesty
+from core.waveform import BinaryParameters, WaveformGrid, WaveformRequest, generate_waveform
+from ui.components import callout, page_header, section_header, stat_card
+from ui.plots import base_layout
+
+RESULT_KEY = "estimation_last_result"
+SAVED_KEY = "estimation_saved_run_id"
+DEFAULT_SOURCE_KEY = "estimation_default_source"
+WAVEFORM_SOURCE_KEY = "waveform_last_result"
+
+DEFAULT_SOURCE = {
+    "template": "IMRPhenomD",
+    "mass1": 3.0e4,
+    "mass2": 3.0e4,
+    "distance": 6608.0,
+    "inclination_deg": 60.0,
+    "f_lower": 4.0e-4,
+    "f_final": 2.2e-3,
+    "delta_f": 1.0 / 2.0**18,
+}
+
+
+def _default_source():
+    grid = WaveformGrid(
+        f_lower_hz=DEFAULT_SOURCE["f_lower"],
+        f_final_hz=DEFAULT_SOURCE["f_final"],
+        delta_f_hz=DEFAULT_SOURCE["delta_f"],
+        nyquist_factor=2,
+    )
+    params = BinaryParameters(
+        mass1_msun=DEFAULT_SOURCE["mass1"],
+        mass2_msun=DEFAULT_SOURCE["mass2"],
+        distance_mpc=DEFAULT_SOURCE["distance"],
+        inclination_rad=math.radians(DEFAULT_SOURCE["inclination_deg"]),
+    )
+    return generate_waveform(
+        WaveformRequest(DEFAULT_SOURCE["template"], params, grid, max_nyquist_factor=16)
+    )
+
+
+def _get_source(mode: str):
+    if mode == "last":
+        source = st.session_state.get(WAVEFORM_SOURCE_KEY)
+        if source is None:
+            raise ValueError("波形页尚无最近生成结果；请先到 02 波形生成页生成，或选择默认中 SNR 源。")
+        return source, "波形生成页最近结果"
+    source = st.session_state.get(DEFAULT_SOURCE_KEY)
+    if source is None:
+        with st.spinner("正在生成参数估计默认中 SNR LISA 源..."):
+            source = _default_source()
+        st.session_state[DEFAULT_SOURCE_KEY] = source
+    return source, "默认中 SNR LISA 源（IMRPhenomD, 3e4+3e4 M☉）"
+
+
+def _source_line(source, source_label: str) -> None:
+    params = source.parameters
+    st.markdown(
+        f"""<div class="sgw-card" style="margin-bottom:.7rem;">
+        <div class="sgw-kicker">Injection source</div>
+        <p><strong>{source_label}</strong> · {source.template} · m1={params.mass1_msun:.4g} M☉,
+        m2={params.mass2_msun:.4g} M☉, D_L={params.distance_mpc:.4g} Mpc</p>
+        </div>""",
+        unsafe_allow_html=True,
+    )
+
+
+def _convergence_figure(histories: dict[str, tuple[float, ...]]) -> go.Figure:
+    fig = go.Figure()
+    colors = {"PSO": "#6dd3ce", "RT-PSO-BR": "#f2c14e"}
+    for name, history in histories.items():
+        fig.add_trace(
+            go.Scatter(
+                x=np.arange(len(history)), y=history, mode="lines", name=name,
+                line=dict(color=colors.get(name, "#82baf2"), width=1.4),
+            )
+        )
+    base_layout(fig, "迭代次数", "当前最优 χ²", y_log=True)
+    return fig
+
+
+def _posterior_figure(bilby: BilbyDynestyResult, problem: LensingEstimationProblem) -> go.Figure:
+    names = problem.parameter_names
+    fig = go.Figure(
+        go.Scatter(
+            x=bilby.samples[:, 0], y=bilby.samples[:, 1], mode="markers",
+            marker=dict(size=5, color=np.abs(bilby.samples[:, 0]), colorscale="Teal", opacity=0.65),
+            name="Dynesty posterior samples",
+            hovertemplate=f"{names[0]}=%{{x:.5g}}<br>{names[1]}=%{{y:.5g}}<extra></extra>",
+        )
+    )
+    true = problem.true_vector
+    fig.add_trace(
+        go.Scatter(
+            x=[true[0]], y=[true[1]], mode="markers", name="注入真值",
+            marker=dict(size=12, symbol="x", color="#ff9a86", line=dict(width=2)),
+        )
+    )
+    base_layout(fig, names[0], names[1])
+    return fig
+
+
+def _physical_rows(problem: LensingEstimationProblem, result: BilbyDynestyResult) -> list[dict[str, str]]:
+    rows = []
+    for index, parameter in enumerate(problem.search_parameters):
+        rows.append(
+            {
+                "参数": parameter.label,
+                "注入真值": f"{parameter.truth:.6g}",
+                "后验中位数": f"{parameter.from_search(result.median[index]):.6g}",
+                "16%": f"{parameter.from_search(result.lower[index]):.6g}",
+                "84%": f"{parameter.from_search(result.upper[index]):.6g}",
+            }
+        )
+    return rows
+
+
+def _run_pso_for_problem(problem: LensingEstimationProblem, name: str, particles: int, iterations: int, seed: int):
+    if name == "PSO":
+        config = PSOConfig(particles=particles, iterations=iterations, topology="global", reflection=False, seed=seed)
+    else:
+        config = PSOConfig(particles=particles, iterations=iterations, topology="ring", reflection=True, seed=seed)
+    raw = run_pso(lambda vector: problem.chi2(vector), problem.bounds, config=config)
+    refined = refine_local(lambda vector: problem.chi2(vector), raw.best_vector, problem.bounds)
+    return raw, refined, config
+
+
+def _render_pso(problem, results: dict) -> None:
+    rows = []
+    histories = {}
+    for name, data in results.items():
+        raw, refined = data["raw"], data["refined"]
+        histories[name] = tuple(np.maximum(np.asarray(raw.history, dtype=float), 1e-12))
+        params = problem.lens_parameters_from_vector(refined.vector)
+        raw_params = problem.lens_parameters_from_vector(raw.best_vector)
+        rows.append(
+            {
+                "算法": name,
+                "原始最优 χ²": f"{raw.best_objective:.6g}",
+                "精修后 χ²": f"{refined.objective:.6g}",
+                "精修质量/σ": (
+                    f"M_L={params.mass_lens_msun:.6g}"
+                    if problem.lens_kind == "point_mass"
+                    else f"σ_v={params.sigma_v_kms:.6g} km/s"
+                ),
+                "y（精修）": f"{params.source_position_y:.6g}",
+                "原始 y": f"{raw_params.source_position_y:.6g}",
+                "评估次数": str(raw.evaluations),
+                "耗时 [s]": f"{raw.elapsed_seconds:.2f}",
+            }
+        )
+    st.dataframe(rows, hide_index=True)
+    st.caption(
+        "PSO 使用全局最优 + 边界截断；RT-PSO-BR 使用环形邻域 + 反射边界。两者使用相同粒子数、迭代数和种子。"
+        "最终值均经过同一套有界 Nelder-Mead 确定性精修；原始 PSO 结果也保留在表中。"
+    )
+    fig = _convergence_figure(histories)
+    st.plotly_chart(fig, width="stretch", theme=None, key="estimation_pso_convergence", config={"displaylogo": False})
+    st.caption("纵轴为当前最优 χ² 的对数；真值处无噪声时 χ²=0。")
+    for name, data in results.items():
+        refined = data["refined"]
+        params = problem.lens_parameters_from_vector(refined.vector)
+        cards = st.columns(3)
+        with cards[0]:
+            if problem.lens_kind == "point_mass":
+                stat_card(f"{name} 恢复质量", f"{params.mass_lens_msun:.5g} M☉", "局部精修后")
+            else:
+                stat_card(f"{name} 恢复 σ_v", f"{params.sigma_v_kms:.5g} km/s", "局部精修后")
+        with cards[1]:
+            stat_card("恢复 y", f"{params.source_position_y:.5g}", f"真值 {problem.true_parameters.source_position_y:.5g}")
+        with cards[2]:
+            stat_card("χ²", f"{refined.objective:.5g}", "局部精修后")
+
+
+def _render_bilby(problem, result: BilbyDynestyResult) -> None:
+    cards = st.columns(4)
+    with cards[0]:
+        stat_card("后验样本", str(result.n_samples), "Bilby + Dynesty")
+    with cards[1]:
+        stat_card("log 证据", f"{result.log_evidence:.4g}", f"± {result.log_evidence_err:.2g}")
+    with cards[2]:
+        stat_card("log Bayes factor", f"{result.log_bayes_factor:.4g}", "相对噪声假设")
+    with cards[3]:
+        stat_card("采样耗时", f"{result.elapsed_seconds:.1f} s", f"nlive={result.nlive}, dlogz={result.dlogz}")
+    st.dataframe(_physical_rows(problem, result), hide_index=True)
+    st.plotly_chart(
+        _posterior_figure(result, problem), width="stretch", theme=None,
+        key="estimation_bilby_posterior", config={"displaylogo": False},
+    )
+    st.caption(
+        "二维后验散点来自真实的 Bilby 自定义似然与 Dynesty 嵌套采样。"
+        "先验在 log10(M_L) 或 log10(σ_v) 以及 y 上均匀；图中坐标为搜索坐标。"
+    )
+
+
+def _save_result(ctx: AppContext, run_payload: dict, name: str) -> str:
+    store = ctx.run_store
+    run = store.create(
+        module="estimation",
+        name=name,
+        description="Lens-parameter injection-recovery result",
+        config={
+            "algorithm": run_payload["algorithm"],
+            "problem": run_payload["problem_summary"],
+            "budget": run_payload["budget"],
+            "true_vector": np.asarray(run_payload["true_vector"]).tolist(),
+        },
+        tags=("estimation", run_payload["algorithm"], run_payload["problem_summary"]["lens_kind"]),
+    )
+    store.set_status(run.run_id, "running")
+    store.save_json_artifact(
+        run.run_id, "estimation.json", {
+            "problem": run_payload["problem_summary"],
+            "budget": run_payload["budget"],
+            "true_vector": np.asarray(run_payload["true_vector"]).tolist(),
+            "pso": run_payload.get("pso", {}),
+            "bilby": run_payload.get("bilby_meta"),
+        }, kind="json", description="Problem, truth, budget and summary results",
+    )
+    npz_payload = {"true_vector": np.asarray(run_payload["true_vector"], dtype=float)}
+    if run_payload.get("bilby_samples") is not None:
+        npz_payload["bilby_samples"] = np.asarray(run_payload["bilby_samples"], dtype=float)
+    if run_payload.get("pso_histories"):
+        for key, history in run_payload["pso_histories"].items():
+            npz_payload[f"pso_history_{key.replace('-', '_')}"] = np.asarray(history, dtype=float)
+    buffer = io.BytesIO()
+    np.savez_compressed(buffer, **npz_payload)
+    store.save_bytes_artifact(
+        run.run_id, "estimation.npz", buffer.getvalue(), kind="npz",
+        description="Posterior samples, PSO convergence histories and truth vector",
+    )
+    return store.set_status(run.run_id, "completed").run_id
+
+
+def render(ctx: AppContext) -> None:
+    page_header(
+        "MODULE 05 · ESTIMATION",
+        "参数估计",
+        "固定未透镜源波形、探测器 PSD 与频率网格，对透镜尺度参数和源位置 y 进行二维搜索。"
+        "PSO、RT-PSO-BR 与 Bilby+Dynesty 都使用同一注入和同一似然定义。",
+        badge_text="阶段 6 · 真实注入—恢复",
+        badge_tone="ok",
+    )
+    callout(
+        "第一版估计范围",
+        "只估计透镜参数（点质量 M_L 或 SIS 的 σ_v，以及 y）；源参数、透镜红移和 SIS 距离固定。"
+        "PSO/RT-PSO-BR 在相同预算下比较并做有界局部精修；Bilby+Dynesty 给出后验样本。"
+        "这里的 SNR/PSD 使用天空与偏振平均的有效灵敏度，不含逐源天线响应。",
+        tone="info",
+    )
+
+    source_mode = st.radio(
+        "注入源",
+        options=["default", "last"],
+        format_func=lambda value: "默认中 SNR LISA 源" if value == "default" else "波形生成页最近结果",
+        horizontal=True,
+        key="estimation_source_mode",
+    )
+    lens_kind = st.radio(
+        "透镜模型",
+        options=["point_mass", "sis"],
+        format_func=lambda value: "点质量透镜" if value == "point_mass" else "SIS 透镜",
+        horizontal=True,
+        key="estimation_lens_kind",
+    )
+
+    with st.form("estimation_form", border=True):
+        if lens_kind == "point_mass":
+            cols = st.columns(4)
+            true_scale = cols[0].number_input(
+                "真实 M_L [M☉]", min_value=1e2, value=1.0e8, step=None, format="%.6g", key="est_true_mass"
+            )
+            lower = cols[1].number_input(
+                "M_L 下界 [M☉]", min_value=1e2, value=1.0e6, step=None, format="%.6g", key="est_mass_low"
+            )
+            upper = cols[2].number_input(
+                "M_L 上界 [M☉]", min_value=1e2, value=1.0e10, step=None, format="%.6g", key="est_mass_high"
+            )
+            y_bounds_cols = cols[3].columns(2)
+            y_low = y_bounds_cols[0].number_input("y 下界", min_value=1e-4, value=0.05, step=None, format="%.4g", key="est_y_low")
+            y_high = y_bounds_cols[1].number_input("y 上界", min_value=1e-4, value=5.0, step=None, format="%.4g", key="est_y_high")
+            true_y = cols[0].number_input("真实 y", min_value=1e-4, value=1.0, step=None, format="%.4g", key="est_pm_y")
+        else:
+            cols = st.columns(4)
+            true_scale = cols[0].number_input(
+                "真实 σ_v [km/s]", min_value=1.0, value=200.0, step=None, format="%.6g", key="est_true_sigma"
+            )
+            lower = cols[1].number_input(
+                "σ_v 下界 [km/s]", min_value=1.0, value=100.0, step=None, format="%.6g", key="est_sigma_low"
+            )
+            upper = cols[2].number_input(
+                "σ_v 上界 [km/s]", min_value=1.0, value=1000.0, step=None, format="%.6g", key="est_sigma_high"
+            )
+            y_bounds_cols = cols[3].columns(2)
+            y_low = y_bounds_cols[0].number_input("y 下界", min_value=1e-4, value=0.05, step=None, format="%.4g", key="est_y_low_sis")
+            y_high = y_bounds_cols[1].number_input("y 上界", min_value=1e-4, value=5.0, step=None, format="%.4g", key="est_y_high_sis")
+            true_y = cols[0].number_input("真实 y", min_value=1e-4, value=0.5, step=None, format="%.4g", key="est_sis_y")
+            st.caption("SIS 固定 z_L=0、D_L=1000 Mpc、D_S=2000 Mpc、D_LS=1000 Mpc。")
+
+        cols = st.columns(4)
+        detector = cols[0].selectbox(
+            "探测器有效 PSD", options=["lisa", "taiji", "tianqin"],
+            format_func=lambda key: {"lisa": "LISA", "taiji": "太极 (Taiji)", "tianqin": "天琴 (TianQin)"}[key],
+            key="est_detector",
+        )
+        noise = cols[1].checkbox("加入 PSD 彩色高斯噪声", value=True, key="est_noise")
+        noise_seed = cols[2].number_input("噪声种子", min_value=0, value=1234, step=1, key="est_noise_seed")
+        stride = cols[3].selectbox(
+            "频率抽样步长", options=[1, 2, 4, 8, 16], index=2,
+            help="为快速原型内积，每 N 个有效频点取一个并保留 delta_f；步长 1 为完整有效频带。",
+            key="est_stride",
+        )
+
+        cols = st.columns(3)
+        mode = cols[0].selectbox(
+            "偏振模式", options=["plus", "both"],
+            format_func=lambda value: "单偏振 h+" if value == "plus" else "双偏振功率和",
+            key="est_mode",
+        )
+        algorithm = cols[1].selectbox(
+            "算法",
+            options=["PSO", "RT-PSO-BR", "PSO vs RT-PSO-BR", "Bilby + Dynesty"],
+            key="est_algorithm",
+        )
+
+        with st.expander("算法预算", expanded=True):
+            budget_cols = st.columns(3)
+            particles = budget_cols[0].number_input("PSO 粒子数", min_value=4, value=32, step=4, key="est_particles")
+            iterations = budget_cols[1].number_input("PSO 迭代数", min_value=5, value=80, step=5, key="est_iterations")
+            pso_seed = budget_cols[2].number_input("PSO 随机种子", min_value=0, value=42, step=1, key="est_pso_seed")
+            bilby_cols = st.columns(3)
+            nlive = bilby_cols[0].number_input("Bilby nlive", min_value=10, value=40, step=10, key="est_nlive")
+            dlogz = bilby_cols[1].number_input("Bilby dlogz", min_value=0.1, value=5.0, step=0.5, key="est_dlogz")
+            bilby_seed = bilby_cols[2].number_input("Bilby 随机种子", min_value=0, value=77, step=1, key="est_bilby_seed")
+            st.caption(
+                "Bilby+Dynesty 的真实采样时间随 SNR、nlive、dlogz 与频率步长变化；高 SNR、小 dlogz 会明显更慢。"
+                "默认中 SNR 源和步长 4 用于第一版可运行演示。"
+            )
+
+        submitted = st.form_submit_button("运行参数估计", type="primary", width="content")
+
+    if submitted:
+        st.session_state.pop(RESULT_KEY, None)
+        st.session_state.pop(SAVED_KEY, None)
+        try:
+            source, source_label = _get_source(source_mode)
+            scale_bounds = (float(lower), float(upper))
+            y_bounds = (float(y_low), float(y_high))
+            with st.spinner("正在构建注入数据、PSD 与似然..."):
+                problem = build_lensing_problem(
+                    lens_kind,
+                    source,
+                    true_mass_lens_msun=float(true_scale) if lens_kind == "point_mass" else 1.0e8,
+                    true_sigma_v_kms=float(true_scale) if lens_kind == "sis" else 200.0,
+                    true_y=float(true_y),
+                    mass_bounds_msun=scale_bounds if lens_kind == "point_mass" else (1.0e6, 1.0e10),
+                    sigma_bounds_kms=scale_bounds if lens_kind == "sis" else (100.0, 1000.0),
+                    y_bounds=y_bounds,
+                    detector_key=detector,
+                    mode=mode,
+                    noise=noise,
+                    noise_seed=int(noise_seed),
+                    frequency_stride=int(stride),
+                )
+            run_payload = {
+                "algorithm": algorithm,
+                "problem": problem,
+                "problem_summary": problem.summary(),
+                "true_vector": problem.true_vector.copy(),
+                "budget": {
+                    "pso_particles": int(particles),
+                    "pso_iterations": int(iterations),
+                    "pso_seed": int(pso_seed),
+                    "bilby_nlive": int(nlive),
+                    "bilby_dlogz": float(dlogz),
+                    "bilby_seed": int(bilby_seed),
+                    "stride": int(stride),
+                    "noise": bool(noise),
+                    "noise_seed": int(noise_seed),
+                },
+            }
+            if algorithm in {"PSO", "RT-PSO-BR", "PSO vs RT-PSO-BR"}:
+                names = ["PSO", "RT-PSO-BR"] if algorithm == "PSO vs RT-PSO-BR" else [algorithm]
+                pso_results = {}
+                histories = {}
+                with st.spinner("PSO/RT-PSO-BR 全局搜索及局部精修中..."):
+                    for name in names:
+                        raw, refined, config = _run_pso_for_problem(
+                            problem, name, int(particles), int(iterations), int(pso_seed)
+                        )
+                        pso_results[name] = {
+                            "raw": raw,
+                            "refined": refined,
+                            "config": config,
+                        }
+                        histories[name] = np.asarray(raw.history).tolist()
+                run_payload["pso"] = {
+                    name: {
+                        "raw_best_vector": data["raw"].best_vector.tolist(),
+                        "raw_chi2": data["raw"].best_objective,
+                        "raw_evaluations": data["raw"].evaluations,
+                        "raw_elapsed_seconds": data["raw"].elapsed_seconds,
+                        "refined_vector": data["refined"].vector.tolist(),
+                        "refined_chi2": data["refined"].objective,
+                        "refined_success": data["refined"].success,
+                        "refined_iterations": data["refined"].iterations,
+                        "topology": data["config"].topology,
+                        "reflection": data["config"].reflection,
+                    }
+                    for name, data in pso_results.items()
+                }
+                run_payload["pso_results"] = pso_results
+                run_payload["pso_histories"] = histories
+            elif algorithm == "Bilby + Dynesty":
+                with st.spinner("Bilby + Dynesty 嵌套采样中；高 SNR 或小 dlogz 可能需要数分钟..."):
+                    bilby = run_bilby_dynesty(
+                        problem, nlive=int(nlive), dlogz=float(dlogz), seed=int(bilby_seed)
+                    )
+                run_payload["bilby"] = bilby
+                run_payload["bilby_samples"] = bilby.samples
+                run_payload["bilby_meta"] = {
+                    "median": bilby.median.tolist(),
+                    "lower": bilby.lower.tolist(),
+                    "upper": bilby.upper.tolist(),
+                    "best_vector": bilby.best_vector.tolist(),
+                    "log_evidence": bilby.log_evidence,
+                    "log_evidence_err": bilby.log_evidence_err,
+                    "log_noise_evidence": bilby.log_noise_evidence,
+                    "log_bayes_factor": bilby.log_bayes_factor,
+                    "n_samples": bilby.n_samples,
+                    "elapsed_seconds": bilby.elapsed_seconds,
+                    "nlive": bilby.nlive,
+                    "dlogz": bilby.dlogz,
+                    "seed": bilby.seed,
+                }
+            st.session_state[RESULT_KEY] = run_payload
+        except Exception as exc:
+            st.error(f"参数估计失败：{type(exc).__name__}: {exc}")
+
+    payload = st.session_state.get(RESULT_KEY)
+    if payload is None:
+        callout(
+            "等待参数估计",
+            "选择注入源、透镜模型、探测器、算法和预算，然后运行真实的注入—恢复。"
+            "没有计算时不会显示伪造的收敛曲线或后验图。",
+            tone="info",
+        )
+        return
+
+    problem = payload["problem"]
+    section_header(
+        "参数估计结果",
+        f"算法：{payload['algorithm']} · {problem.psd_result.label} · {problem.frequency_stride}× 频率抽样",
+    )
+    _source_line(problem.source, "本次注入源")
+    cards = st.columns(4)
+    with cards[0]:
+        stat_card("有效比较频点", str(problem.frequencies_hz.size), f"共 {problem.source.active_sample_count} 个有效频点")
+    with cards[1]:
+        stat_card("注入有效 SNR", f"{problem.true_snr():.4g}", "仅所选频点/偏振模式")
+    with cards[2]:
+        stat_card("注入噪声", "开启" if problem.noise_enabled else "关闭", f"seed={problem.noise_seed}")
+    with cards[3]:
+        stat_card("真值", f"y={problem.true_parameters.source_position_y:.4g}", "见下方恢复结果")
+
+    if "pso_results" in payload:
+        _render_pso(problem, payload["pso_results"])
+    if "bilby" in payload:
+        _render_bilby(problem, payload["bilby"])
+
+    if st.button("保存估计结果到实验记录", key="estimation_save"):
+        try:
+            name = f"{payload['algorithm']} · {problem.lens_kind}"
+            saved = _save_result(ctx, payload, name)
+            st.session_state[SAVED_KEY] = saved
+        except Exception as exc:
+            st.error(f"保存失败：{type(exc).__name__}: {exc}")
+    saved = st.session_state.get(SAVED_KEY)
+    if saved:
+        st.success(f"已保存到实验记录：{saved}")

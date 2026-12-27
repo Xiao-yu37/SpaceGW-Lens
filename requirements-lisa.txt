@@ -1,0 +1,10 @@
+# Optional LISA toolchain, verified in the user's WSL environment.
+# FastLISAResponse is intentionally not required in v1: its CPU backend has a
+# history of SIGILL on some builds and was specifically excluded from the
+# first-version dependency set.
+-r requirements.txt
+lisainstrument==1.9.0
+lisaorbits==2.4.2
+lisagwresponse==2.5.0
+pytdi==2.2.1
+lisaanalysistools==1.2.8

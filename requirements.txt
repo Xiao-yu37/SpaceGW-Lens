@@ -1,0 +1,15 @@
+# SpaceGW-Lens runtime dependencies.
+# Versions are pinned to the versions actually used for the 2026-12-27 checks
+# on WSL2/Ubuntu 22.04.  Install into a project-specific environment.
+numpy==2.4.6
+scipy==1.17.1
+matplotlib==3.11.2
+pandas==3.1.2
+h5py==3.14.0
+pycbc==2.12.1
+lalsuite==8.0.2
+bilby==2.8.2
+dynesty==3.1.0
+streamlit==1.69.0
+plotly==7.3.0
+mpmath==1.4.1

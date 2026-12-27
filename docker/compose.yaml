@@ -1,0 +1,16 @@
+services:
+  spacegw-lens:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: spacegw-lens:0.7.0
+    ports:
+      - "8501:8501"
+    environment:
+      SPACEGWLENS_DATA_DIR: /app/data
+      SPACEGWLENS_RESULTS_DIR: /app/results
+      LAL_DATA_PATH: /app/data/lal
+    volumes:
+      - ../data:/app/data
+      - ../results:/app/results
+    restart: unless-stopped

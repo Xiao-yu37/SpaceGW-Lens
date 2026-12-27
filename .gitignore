@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+.env.*
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.eggs/
+
+# Application data and generated experiments
+.tmp/
+data/*
+!data/.gitkeep
+results/*
+!results/.gitkeep
+*.log
+
+# Secrets and local overrides
+.streamlit/secrets.toml
+.streamlit/credentials.toml
+
+# Editors and OS
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+
+# Large data artifacts
+*.h5
+*.hdf5
+*.npz
+*.npy
+*.pkl

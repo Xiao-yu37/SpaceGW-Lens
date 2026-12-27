@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spacegw-lens"
+version = "0.7.0"
+description = "Space-based gravitational-wave lensing simulation, analysis and parameter-estimation platform"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "SpaceGW-Lens contributors" }]
+dependencies = [
+    "numpy==2.4.6",
+    "scipy==1.17.1",
+    "matplotlib==3.11.2",
+    "pandas==3.1.2",
+    "h5py==3.14.0",
+    "pycbc==2.12.1",
+    "lalsuite==8.0.2",
+    "bilby==2.8.2",
+    "dynesty==3.1.0",
+    "streamlit==1.69.0",
+    "plotly==7.3.0",
+    "mpmath==1.4.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+lisa = [
+    "lisainstrument==1.9.0",
+    "lisaorbits==2.4.2",
+    "lisagwresponse==2.5.0",
+    "pytdi==2.2.1",
+    "lisaanalysistools==1.2.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["core*", "pages*", "ui*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "slow: computationally expensive scientific checks",
+    "ui: Streamlit UI smoke tests",
+]

@@ -1,0 +1,212 @@
+# SpaceGW-Lens
+
+**空间引力波透镜化信号模拟、数据分析与参数估计平台**  
+*Space-based Gravitational Wave Lensing Simulation, Analysis and Parameter Estimation Platform*
+
+当前版本：**v0.7.0（阶段 2–7 真实计算已接入，阶段 8 部署与交付收尾）**
+
+> 当前版本已完成六个真实科研页面：PyCBC/LALSuite 波形生成与多模板比较、点质量与 SIS
+> 波动光学放大因子、PSD 加权 SNR 与参数扫描、PSO / RT-PSO-BR / Bilby+Dynesty 透镜参数估计，
+> 以及 LISA / 太极 / 天琴 / 自定义有效 PSD。未实现或受数据限制的部分会明确标注，
+> 不展示伪造曲线或虚构结果。
+
+![SpaceGW-Lens 首页实跑截图](docs/images/current_home.png)
+
+> 上图为 2026-12-27 在真实 Streamlit 服务与 Chrome 中截取的首页；首页内容来自实际环境检查、模板和实验记录。
+
+## 1. 项目定位
+
+SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标是把以下环节连接为一条可验证、可复现的科研计算流程：
+
+1. 双黑洞引力波模板生成（PN、IMR、EOB）；
+2. 点质量透镜与 SIS 透镜的波动光学放大因子；
+3. 透镜化时域/频域信号与 PSD 加权 SNR；
+4. PSO、RT-PSO-BR 以及 Bilby+Dynesty 参数估计；
+5. LISA、太极、天琴与自定义探测器的噪声模型；
+6. 配置、随机种子、环境快照、图表和实验结果的持久化。
+
+项目面向科研计算，不是普通后台管理系统。物理计算与页面分离，未实现的功能不会用静态页面冒充完成。
+
+## 2. 当前进度（阶段 2–7 已接入）
+
+已实际完成并验证：
+
+- 六个页面与自定义左侧导航：首页、波形生成、透镜模型模拟、透镜化信号分析、参数估计、探测器分析；
+- `AppConfig` 统一路径与 `SPACEGWLENS_*` 环境变量覆盖；基于文件的 `RunStore` 记录配置、状态、随机种子和产物；
+- 八种模板分类目录、自旋/频率相容性检查和当前环境实测记录；
+- 统一 `WaveformGrid`/`WaveformRequest`/`WaveformResult`，真实 PyCBC/LALSuite 单模板生成、频域/时域/相位图、NPZ/JSON 导出和波形记录；多模板比较按共同参数/网格生成，失败或跳过的模板会列出原因；
+- 点质量透镜：Kummer 级数精确解、y=0 轴上解和高 w 几何光学分支，时间延迟与第二像方向有数值测试；
+- SIS：由 σ_v、D_L、D_S、D_LS 推导 θ_E/t_E/w，使用 Matsunaga-Yamamoto 级数计算 F(f)，高 w 使用 SIS 自身的几何极限并记录分支；
+- PSD 加权 SNR：单侧、天空/偏振平均有效灵敏度；支持 LISA SciRD、太极、天琴及可调 LISA-like 自定义有效 PSD；
+- 参数扫描、累计 SNR 分析和参数估计：PSO / RT-PSO-BR 的同预算二维透镜搜索与有界局部精修，以及真实的 Bilby+Dynesty 后验采样；
+- 87 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量/SIS 数值验证、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、六页与表单回归）；
+- Streamlit 实跑与浏览器渲染验证。
+
+尚未完成/受限（阶段 8 与数据依赖）：
+
+- SEOBNRv4_ROM：需要官方 LALSuite `SEOBNRv4ROM_v3.0.hdf5`；已从 Zenodo 官方记录开始下载，完成前不声称模板可用；
+- Docker 镜像构建与容器实跑正在收尾（Docker 已安装，Docker Hub 网络受限，已改用公共镜像源）；
+- GitHub 远程仓库/认证与跨机器第二次实跑；CI 工作流已提供，但远程推送需要用户的仓库和认证；
+- 完整课程报告/PPT 与发布说明。
+
+## 3. 已验证环境
+
+| 组件 | 版本 |
+|---|---:|
+| Python | 3.11.18 |
+| PyCBC | 2.12.1 |
+| LALSuite | 8.0.2（pip 元数据） |
+| Bilby | 2.8.2 |
+| Dynesty | 3.1.0 |
+| NumPy | 2.4.6 |
+| SciPy | 1.17.1 |
+| Streamlit | 1.69.0 |
+| Plotly | 7.3.0 |
+| pytest | 9.2.0 |
+
+运行平台：Windows 11 + WSL2，Ubuntu 22.04.5（发行版 `Ubuntu-PyCBC-Test2`），AMD Ryzen 7 5800H，CPU 计算。已有 LISA 工具链（lisainstrument、lisaorbits、lisagwresponse、pytdi、lisaanalysistools、fastlisaresponse）见环境报告；第一版不依赖 FastLISAResponse 的 CPU 后端。
+
+详细记录与模板实测结果见 [docs/environment.md](docs/environment.md)。
+
+### 模板兼容性摘要
+
+- 基础调用成功：TaylorF2、SpinTaylorT4、IMRPhenomD、IMRPhenomXAS、IMRPhenomPv2、SEOBNRv4。
+- 有条件成功：TaylorT4（LAL 非自旋模板，零自旋可生成，非零自旋会报错）。
+- 环境待补数据：SEOBNRv4_ROM（缺少 LAL 官方文件 `SEOBNRv4ROM_v3.0.hdf5`）。
+
+以上只说明当前环境中的调用兼容性，不代表任意质量、自旋或空间探测器波段都适用。后续阶段会补充模板的详细适用范围和数值验证。
+
+## 4. 快速开始（已验证的 WSL 环境）
+
+项目已经在该 WSL 工作区中建立了独立的 `.venv`。它通过 `.pth` 复用原 `/root/pycbc-env` 的科学计算包，并额外安装 Streamlit、Plotly 和 pytest；未修改原科研环境。
+
+```bash
+cd /mnt/c/Users/ASUS/Documents/deepseek-harness/default-workspace/SpaceGW-Lens
+bash scripts/run_app.sh
+```
+
+打开终端输出的地址（默认 `http://localhost:8501`）。
+
+检查环境：
+
+```bash
+.venv/bin/python scripts/check_env.py
+```
+
+运行测试：
+
+```bash
+.venv/bin/python -m pytest -q
+```
+
+说明：
+
+- `.venv` 不提交到 Git。换到另一台电脑时，需要在 Python 3.11 环境中安装 `requirements-dev.txt`，或使用阶段 8 提供的 Docker 入口。
+- 干净 Linux 安装与 Docker 尚未在当前阶段实际通过；在此之前请以本 WSL 环境为已验证基线。
+- 安装依赖会产生 PyPI 下载；本项目的依赖清单见 `requirements.txt`、`requirements-dev.txt` 和 `requirements-lisa.txt`。
+
+## 5. 页面与模块
+
+| 页面 | 当前状态 | 目标阶段 |
+|---|---|---|
+| 01 系统首页 | 可用；模块状态与真实环境/记录联动 | 阶段 1 |
+| 02 波形生成 | 七种模板真实生成；多模板比较、图表、导出和记录可用；ROM 依赖数据 | 阶段 2 |
+| 03 透镜模型模拟 | 点质量与 SIS 波光学 F(f)、透镜化频域/时域、诊断和记录 | 阶段 3–4 |
+| 04 透镜化信号分析 | PSD 加权/累计 SNR、参数扫描与透镜前后对比 | 阶段 5 |
+| 05 参数估计 | PSO / RT-PSO-BR 同预算搜索与精修、Bilby+Dynesty 后验 | 阶段 6 |
+| 06 探测器分析 | LISA / 太极 / 天琴 / 自定义有效 PSD、ASD 与特征应变 | 阶段 7 |
+
+架构和接口设计见 [docs/architecture.md](docs/architecture.md)，分阶段任务和验收见 [docs/development_plan.md](docs/development_plan.md)。
+
+## 6. 目录结构
+
+```text
+SpaceGW-Lens/
+├── app.py                     Streamlit 入口
+├── core/                      领域服务、配置、环境、实验记录
+│   ├── config.py
+│   ├── environment.py
+│   ├── experiments.py
+│   ├── navigation.py
+│   ├── context.py
+│   ├── waveform/catalog.py    八种模板目录与兼容性
+│   └── lens/ analysis/ estimation/ detector/ utils/
+├── ui/                        主题与 HTML 组件
+├── pages/                     六个页面
+├── tests/                     自动化测试
+├── scripts/                   环境检查和启动脚本
+├── docs/                      架构、开发计划、环境报告
+├── data/                      用户数据（默认不纳入 Git）
+├── results/                   运行记录与产物（默认不纳入 Git）
+├── docker/                    阶段 8 容器部署
+├── .github/workflows/         CI 预留
+├── .streamlit/config.toml     主题与客户端配置
+├── requirements*.txt
+├── pyproject.toml
+└── LICENSE
+```
+
+## 7. 实验记录与数据管理
+
+每次运行使用独立目录：
+
+```text
+results/runs/<run_id>/
+  manifest.json
+  artifacts/
+```
+
+`manifest.json` 记录运行 ID、模块、名称、状态、标签、JSON 配置和产物索引；产物保存在 `artifacts/` 下，写入采用临时文件加原子替换。运行 ID 和产物路径均做路径安全检查。
+
+数据目录和结果目录可通过环境变量覆盖：
+
+```bash
+SPACEGWLENS_DATA_DIR=/some/data \
+SPACEGWLENS_RESULTS_DIR=/some/results \
+bash scripts/run_app.sh
+```
+
+默认路径都相对项目根目录解析，不依赖开发者个人目录。`data/` 与 `results/` 中的生成内容默认不提交到 Git。
+
+## 8. 测试
+
+当前测试结果：**87 passed**（2026-12-27，`.venv/bin/python -m pytest -q`）。
+
+覆盖范围：
+
+- 配置默认值、环境变量覆盖、目录创建；
+- 实验记录创建/更新/排序、JSON/二进制产物、损坏清单跳过与路径遍历拒绝；
+- 环境快照与必需包检查；
+- 六页面注册、页面模块导入和 AppTest 逐页渲染；
+- 八种模板目录、自旋模式、LISA 网格、参数边界、七种可用模板逐项真实生成、SEOBNRv4 自适应采样；
+- 波形 NPZ/JSON、运行记录、多模板比较、相位对齐与差异指标；
+- 点质量 Kummer/轴上解、SIS 时间尺度、SIS 级数精度、几何极限和点质量第二像时间方向；
+- LISA/Taiji/TianQin 有效 PSD、PSD 加权 SNR、累计 SNR 页面、参数扫描；
+- PSO/RT-PSO-BR 边界与收敛、2D 透镜参数恢复、Bilby+Dynesty 后验样本；
+- 首页环境体检按钮、波形表单、透镜表单与保存、分析页 SNR、参数估计 PSO 表单回归。
+
+运行时测试会真实调用 PyCBC/LALSuite、PSD 解析函数和 Dynesty 小预算采样；更长时间的 Bilby 采样可在页面中调整预算后独立运行。
+
+## 9. 许可
+
+本项目采用 **GPL-3.0-or-later**。
+
+实测核心依赖许可：PyCBC 为 GPLv3，LALSuite 为 GPL-2.0-or-later，Bilby 为 MIT，NumPy/SciPy/pandas/h5py 为 BSD 类许可。可选 LISA 依赖及后续引入的第三方代码将在发布前继续复核。
+
+## 10. 当前阶段限制与下一步
+
+本仓库当前定位为课程/科研原型，不应直接用于真实探测结论的发布。阶段 8 收尾事项：
+
+- Docker 镜像构建、容器启动和健康检查；
+- 干净 Linux 安装与跨机器第二次实跑；
+- GitHub 远程仓库、Actions 实际运行和发布标签；
+- 课程报告/PPT 与最终理论/实验说明。
+
+单个 Bilby+Dynesty 高 SNR 后验可能需要数分钟；页面提供可调 `nlive`、`dlogz`、频率抽样步长和中 SNR 默认源。第一版估计只搜索透镜尺度参数与 y，源参数、透镜红移和 SIS 距离固定。
+
+### 当前阻塞
+
+- **GitHub**：本地 Git 仓库在 `main`，环境没有 GitHub 凭据、SSH key 或 `gh`；`github.com` 在 WSL 中解析为本地回环地址，当前无法推送。需要提供仓库地址并完成认证。
+- **SEOBNRv4_ROM**：官方 `SEOBNRv4ROM_v3.0.hdf5` 正在从 Zenodo 下载；完成前该模板保持明确的“缺少 LAL 数据”状态。
+- **Docker Hub**：Docker Engine 已安装并运行，但 `registry-1.docker.io` 连接重置；已成功从 `mirror.gcr.io` / `public.ecr.aws` 拉取同一 `python:3.11-slim-bookworm` 基础镜像并正在本地构建。
+

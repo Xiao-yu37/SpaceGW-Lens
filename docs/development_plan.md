@@ -66,7 +66,7 @@
 
 阶段 1 当时不实现真实波形、透镜积分、SNR 计算、优化和贝叶斯采样，只建立目录、框架和基础设施；不得显示伪造的波形、放大因子或后验图。阶段 2 起已按模块逐步接入真实物理计算。
 
-## 3. 阶段 2：波形生成（已接入，ROM 数据待补齐）
+## 3. 阶段 2：波形生成（八种模板已接入）
 
 ### 目标
 
@@ -76,18 +76,18 @@
 
 - [x] 建立 `WaveformRequest`、`WaveformResult`、`WaveformGrid` 和模板适配层。
 - [x] 接入 7 种可运行模板：TaylorF2、TaylorT4、SpinTaylorT4、IMRPhenomD、IMRPhenomXAS、IMRPhenomPv2、SEOBNRv4。
-- [ ] 接入 SEOBNRv4_ROM（等待官方 LALSuite 数据文件 `SEOBNRv4ROM_v3.0.hdf5`）。
+- [x] 接入 SEOBNRv4_ROM：官方 `SEOBNRv4ROM_v3.0.hdf5` 已从 Zenodo 下载到 `data/lal/`，MD5 校验一致，并在恒星级与 LISA 工况通过真实生成。
 - [x] 核查每种模板支持的自旋、进动、频率范围、时域/频域、参数限制。
 - [x] 对不支持统一条件的模板显式标注限制，不强行同参数比较。
 - [ ] 实现频域/时域转换服务：已完成统一网格、补零、单边对称、时间原点、频带截断和 PyCBC FFT 约定；时间窗函数尚未实现。
 - [x] 实现多模板比较：时域、频谱、相位、差异、耗时。
 - [x] 审查已有 `lensed-gw`、`waveform_fd.py` 等旧代码；没有直接复用其中与 PyCBC 时间约定不一致的实现。
 - [x] 单一模板真实生成页面：参数适配、频域/时域/相位图、NPZ/JSON 导出、运行记录保存。
-- [x] 针对七种可用模板、LISA 网格、进动自旋、SEOBNRv4 自适应采样和 Streamlit 表单的自动化测试。
+- [x] 针对八种模板、LISA 网格、进动自旋、SEOBNRv4 自适应采样和 Streamlit 表单的自动化测试。
 
 ### 交付物
 
-- 可实际运行八种模板的波形模块（需要先解决 SEOBNRv4_ROM 的官方数据文件）。
+- 可实际运行八种模板的波形模块（官方数据文件已就绪）。
 - 波形页面：模板分类、参数、生成、图表、导出。
 - 多模板比较功能和实验记录。
 
@@ -101,7 +101,7 @@
 
 ### 主要风险
 
-- SEOBNRv4_ROM 依赖官方 LALSuite 波形数据，当前环境缺失。
+- SEOBNRv4_ROM 依赖官方 LALSuite 波形数据；当前工作区 `data/lal` 已具备，干净环境仍需单独准备。
 - 部分模板只支持特定自旋/质量范围，统一比较条件可能受限。
 - 不同模板的频域波形采样/有效频带可能不同。
 
@@ -283,11 +283,11 @@
 - 页面只展示已有真实结果或明确的“未实现/受限”状态。
 - 每次实验记录都保留版本、配置、种子、环境和产物路径。
 
-## 11. 当前阻塞与待用户确认事项
+## 11. 当前状态与剩余阻塞
 
-1. **Streamlit/Plotly/pytest 安装**：用户已确认允许安装到项目独立 `.venv`。尚未执行，等待进入实现步骤。
-2. **GitHub**：WSL 中没有 Git 全局用户名/邮箱、GitHub 凭据或 SSH 密钥；没有 `gh`。需要用户提供仓库地址、提交身份和认证方式，或在本机完成认证后再推送。当前只建立本地仓库，不能虚构远程。
-3. **Docker**：WSL 与 Windows 均未发现 Docker。阶段 8 前必须安装 Docker Desktop 或 Docker Engine，并实际测试 Compose；安装涉及下载和系统权限，需另行确认。
-4. **SEOBNRv4_ROM 数据**：报错缺少 `SEOBNRv4ROM_v3.0.hdf5`。需从 LALSuite 官方波形数据渠道获取；下载前需告知来源和大小并取得确认。
-5. **Windows 原生**：PyCBC/LALSuite 的平台限制需在阶段 8 实测；第一版推荐 WSL2/Docker，不把未经验证的 Windows 原生安装写成“支持”。
-6. **检测到旧代码**：`/root/Gravitational_Waves`、`/root/GW_Lensing` 和 Windows 工作区 `lensed-gw/` 中包含可参考的点质量透镜、SIS 几何光学、PSO 和 LISA TaylorF2 脚本，但没有统一的 SpaceGW-Lens 六页面平台。后续会在审查后选择性复用，不能直接覆盖或把其输出当作本项目验证。
+1. **Streamlit/Plotly/pytest 与运行时依赖**：已安装到项目 `.venv`，未修改 `/root/pycbc-env`。
+2. **GitHub**：本地仓库已有首次提交，但没有 GitHub 仓库地址、凭据、SSH key 或 `gh`；WSL 中 `github.com` 解析到回环地址。远程推送、Actions 实跑需要提供认证；不能虚构远程。
+3. **Docker**：Docker Engine 29.1.3 已在 WSL 安装并运行；已从公共镜像源取得基础镜像，本地镜像构建成功，容器健康端点返回 `ok`。Docker Hub 直连仍被重置。
+4. **SEOBNRv4_ROM 数据**：官方 333,279,176 字节文件已下载，MD5 `bb0eab9ae721af6abd06c4872b13e477` 与 Zenodo 记录一致，并已在波形模板真实生成中验证。
+5. **Windows 原生**：第一版推荐 WSL2/Docker；PyCBC/LALSuite 的 Windows 原生安装未作为支持路径。
+6. **旧代码**：`/root/Gravitational_Waves`、`/root/GW_Lensing` 和 Windows 工作区 `lensed-gw/` 仅作为参考；SpaceGW-Lens 是独立实现。

@@ -115,10 +115,9 @@ def render(ctx: AppContext) -> None:
         <div class="sgw-callout">
           <div class="sgw-callout-title">当前阶段：阶段 2–7 真实计算已接入，阶段 8 部署与交付收尾中</div>
           <div class="sgw-callout-body">
-            波形生成与多模板比较、点质量与 SIS 波动光学、PSD 加权 SNR 与参数扫描、
-            PSO / RT-PSO-BR / Bilby+Dynesty、LISA / 太极 / 天琴有效 PSD 均已接入真实计算或数据接口。
-            SEOBNRv4_ROM 仍取决于官方 LAL 数据文件；Docker、GitHub 远程和跨机器验证仍在收尾，
-            未完成项会明确标注。
+            八种波形模板（含 SEOBNRv4_ROM 官方数据）、多模板比较、点质量与 SIS 波动光学、
+            PSD 加权 SNR 与参数扫描、PSO / RT-PSO-BR / Bilby+Dynesty、LISA / 太极 / 天琴有效 PSD
+            均已接入真实计算。Docker 镜像已构建并通过容器健康检查；GitHub 远程和跨机器验证仍需外部环境。
           </div>
         </div>
         """,
@@ -167,8 +166,8 @@ def render(ctx: AppContext) -> None:
         "home": ("运行中", "ok", "项目概览、环境状态与实验记录。"),
         "waveform": (
             f"阶段 2 · {counts['verified'] + counts['verified_nonspinning']} 可生成 / {counts['blocked_missing_data']} 待数据",
-            "warn",
-            "真实单模板生成、频域/时域/相位图、NPZ/JSON、记录和多模板比较均已接入。",
+            "ok" if counts["blocked_missing_data"] == 0 else "warn",
+            "八种模板的生成、多模板比较、频域/时域/相位图、NPZ/JSON 与记录均已接入。",
         ),
         "lens": ("阶段 3–4 · 已接入", "ok", "点质量 Kummer 级数与 SIS Matsunaga-Yamamoto 级数的波光学 F(f)，含数值诊断与几何极限。"),
         "analysis": ("阶段 5 · 已接入", "ok", "PSD 加权 SNR、累计 SNR、参数扫描和透镜前后对比。"),

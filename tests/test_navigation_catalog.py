@@ -60,8 +60,12 @@ def test_catalog_status_counts_sum_to_eight():
     counts = catalog.status_counts()
     assert sum(counts.values()) == 8
     assert counts["verified"] + counts["verified_nonspinning"] + counts["blocked_missing_data"] == 8
-    assert counts["blocked_missing_data"] == 1
-    assert catalog.TEMPLATES_BY_NAME["SEOBNRv4_ROM"].status == "blocked_missing_data"
+    rom_status = catalog.TEMPLATES_BY_NAME["SEOBNRv4_ROM"].status
+    if rom_status == "blocked_missing_data":
+        assert counts["blocked_missing_data"] == 1
+    else:
+        assert rom_status == "verified"
+        assert counts["blocked_missing_data"] == 0
 
 
 def test_catalog_records_spin_modes_and_domains():

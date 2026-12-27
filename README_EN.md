@@ -43,12 +43,10 @@ Implemented and verified:
 - 87 automated tests covering the core, pages, numerical branch checks, PSO/Bilby and UI paths;
 - The Streamlit app was started and exercised in a real browser.
 
-Remaining (stage 8 and data dependencies):
+Remaining:
 
-- SEOBNRv4_ROM official LAL data download/validation;
-- Docker image build/container run; Docker is installed, but Docker Hub is blocked and a public mirror is used;
-- GitHub remote/authentication and a second-machine run; CI workflow is provided;
-- Course report/presentation and final release notes.
+- GitHub remote/authentication, a second-machine run and actual Actions execution; CI workflow is provided;
+- Final course report/presentation and release notes.
 
 ## 3. Verified environment
 
@@ -69,9 +67,11 @@ Platform: Windows 11 + WSL2, Ubuntu 22.04.5 (distro `Ubuntu-PyCBC-Test2`), AMD R
 
 ### Template compatibility summary
 
-- Basic calls succeeded: TaylorF2, SpinTaylorT4, IMRPhenomD, IMRPhenomXAS, IMRPhenomPv2, SEOBNRv4.
+- Basic calls succeeded: TaylorF2, SpinTaylorT4, IMRPhenomD, IMRPhenomXAS, IMRPhenomPv2, SEOBNRv4 and SEOBNRv4_ROM.
 - Conditional success: TaylorT4 (LAL non-spinning template; zero spin succeeds, non-zero spin is rejected).
-- Blocked by missing data: SEOBNRv4_ROM (missing official LAL data file `SEOBNRv4ROM_v3.0.hdf5`).
+- SEOBNRv4_ROM official data `SEOBNRv4ROM_v3.0.hdf5` (333 MB, MD5 `bb0eab9ae721af6abd06c4872b13e477`) is present under `data/lal/` and was validated for both a stellar-mass and a LISA-like configuration. The file is ignored by Git and mounted into Docker at runtime.
+
+The ROM data file itself documents a valid total-mass range of 2–500 M☉ for f_lower ≥ 20 Hz and aligned spins.
 
 This only records call compatibility in the current environment, not validity for every mass, spin or space-detector band.
 
@@ -100,8 +100,8 @@ Run tests:
 
 Notes:
 
-- `.venv` is not committed. On another machine, create a Python 3.11 environment and install `requirements-dev.txt`, or use the stage-8 Docker entry point.
-- The Docker image build and clean-Linux verification are being finished; the current verified baseline is the WSL environment described above.
+- `.venv` is not committed. On another machine, create a Python 3.11 environment and install `requirements-dev.txt`, or use the Docker entry point.
+- The Docker image build and container health check have passed; clean-Linux and second-machine runs are still recommended.
 - Installing dependencies downloads packages from PyPI. The dependency lists are `requirements.txt`, `requirements-dev.txt` and `requirements-lisa.txt`.
 
 ## 5. Pages
@@ -109,7 +109,7 @@ Notes:
 | Page | Current state | Target stage |
 |---|---|---|
 | 01 Home | Available; live environment and run-record status | Stage 1 |
-| 02 Waveform generation | Seven templates real; comparison/plots/export/records; ROM needs data | Stage 2 |
+| 02 Waveform generation | Eight templates real (ROM data present); comparison/plots/export/records | Stage 2 |
 | 03 Lens models | Point-mass and SIS wave-optics F(f), lensed waveforms, diagnostics, records | Stages 3–4 |
 | 04 Lensed-signal analysis | PSD-weighted/cumulative SNR, parameter scans and lensed/unlensed comparison | Stage 5 |
 | 05 Parameter estimation | PSO / RT-PSO-BR equal-budget search with refinement, Bilby+Dynesty posterior | Stage 6 |
@@ -162,7 +162,7 @@ bash scripts/run_app.sh
 
 Current result: **87 passed** (2026-12-27, `.venv/bin/python -m pytest -q`).
 
-Coverage: configuration/storage/environment; navigation and six-page AppTest rendering; waveform grid/spin/parameter validation; seven real templates; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Kummer/axial checks and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
+Coverage: configuration/storage/environment; navigation and six-page AppTest rendering; waveform grid/spin/parameter validation; all eight real templates including SEOBNRv4_ROM; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Kummer/axial checks and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
 
 ## 9. License
 
@@ -174,7 +174,6 @@ Core dependency licenses were checked: PyCBC is GPLv3, LALSuite is GPL-2.0-or-la
 
 This repository is a course/research prototype and must not be used directly for published detection claims. Remaining stage-8 work:
 
-- Docker image build, container run and health check;
 - Clean Linux installation and a second-machine run;
 - GitHub remote, Actions execution and release tag;
 - Course report/presentation and final theory/experiment notes.
@@ -184,5 +183,4 @@ Bilby+Dynesty on a high-SNR injection can take minutes; the page exposes `nlive`
 ### Current blockers
 
 - **GitHub**: local repo is on `main`; there is no GitHub credential, SSH key or `gh`, and `github.com` resolves to loopback in WSL. Remote delivery needs a repository URL and authentication.
-- **SEOBNRv4_ROM**: the official `SEOBNRv4ROM_v3.0.hdf5` data download is not complete yet. The template remains explicitly unavailable until verified.
-- **Docker Hub**: Docker Engine is installed and running, but `registry-1.docker.io` resets connections. The same official `python:3.11-slim-bookworm` base was pulled from `mirror.gcr.io` / `public.ecr.aws`; the local image build is in progress.
+- **Docker Hub**: Docker Engine is installed and running, but `registry-1.docker.io` resets connections. The same official `python:3.11-slim-bookworm` base was pulled from `mirror.gcr.io` / `public.ecr.aws`; the image was built and the container health check passed.

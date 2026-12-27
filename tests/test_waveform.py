@@ -257,14 +257,18 @@ def test_seobnrv4_lisa_uses_adaptive_nyquist_sampling():
     assert any("Adaptive sampling" in warning for warning in result.warnings)
 
 
-def test_seobnrv4_rom_reports_missing_lal_data():
-    if TEMPLATES_BY_NAME["SEOBNRv4_ROM"].status != "blocked_missing_data":
-        pytest.skip("LALSuite waveform data is now marked available; update this test")
-    with pytest.raises(WaveformGenerationError) as error:
-        generate_waveform(WaveformRequest("SEOBNRv4_ROM", STELLAR_PARAMS, STELLAR_GRID))
-    message = str(error.value)
-    assert "SEOBNRv4_ROM" in message
-    assert "hdf5" in message
+def test_seobnrv4_rom_data_dependence():
+    """The ROM is usable when the official data file is present, otherwise it must fail loudly."""
+    if TEMPLATES_BY_NAME["SEOBNRv4_ROM"].status == "blocked_missing_data":
+        with pytest.raises(WaveformGenerationError) as error:
+            generate_waveform(WaveformRequest("SEOBNRv4_ROM", STELLAR_PARAMS, STELLAR_GRID))
+        message = str(error.value)
+        assert "SEOBNRv4_ROM" in message
+        assert "hdf5" in message
+    else:
+        result = generate_waveform(WaveformRequest("SEOBNRv4_ROM", STELLAR_PARAMS, STELLAR_GRID))
+        assert result.active_sample_count > 0
+        assert result.native_domain == "fd"
 
 
 def test_physics_scale_estimates_are_sane():

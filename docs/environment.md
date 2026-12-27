@@ -71,7 +71,7 @@
 | SSH 密钥 | 未发现 `~/.ssh/id_ed25519` 或 `id_rsa` |
 | GitHub CLI (`gh`) | 未安装 |
 | GitHub 配置目录 | 未发现 `~/.config/gh/hosts.yml` |
-| Docker | 未安装；WSL 和 Windows 路径均未发现 |
+| Docker | 初始检查时未安装；阶段 8 已在 WSL 安装 29.1.3，见第 9 节 |
 | Windows Git | 未安装 |
 | Windows Docker Desktop | 未发现 |
 
@@ -215,6 +215,6 @@ LALSuite versions >= 7.25 require data files from the LALSuite waveform data dis
 - 参数估计：PSO 使用全局最优、RT-PSO-BR 使用环形邻域+反射边界，均在同一粒子数/迭代数/种子下运行；之后使用同一有界 Nelder-Mead 局部精修。PSO 全局搜索后直接精修在 LISA 大质量源上可恢复真值；Bilby+Dynesty 在约 118 个有效频点、40 live、dlogz=2 时后验中位数接近注入真值，但单次约 6.5 分钟，因此页面提供频率抽样步长、nlive、dlogz 和默认中 SNR 源的控制。
 - Docker：已在 WSL 安装 Docker Engine 29.1.3 并运行。Docker Hub registry 连接被重置；已从 `mirror.gcr.io` 和 `public.ecr.aws` 成功拉取同一官方 `python:3.11-slim-bookworm` 基础镜像并本地 tag，镜像构建使用该本地基础。
 - 发现并修复构建期问题：`astropy==8.0.3` 的 PyPI 轮子要求 Python ≥3.12，不能显式写入 Python 3.11 的 requirements；依赖改为由 PyCBC 解析并安装其兼容的 astropy 8.0.3 wheel。
-- SEOBNRv4_ROM 数据：Zenodo 官方记录给出 `SEOBNRv4ROM_v3.0.hdf5` 大小 333,279,176 字节；此前 BITS/curl 下载因连接中断未完成。项目 `data/lal/` 已准备好，若下载完成会自动通过 `LAL_DATA_PATH` 发现。
+- SEOBNRv4_ROM 数据：从 Zenodo 官方记录（14999310）下载 `SEOBNRv4ROM_v3.0.hdf5` 到 `data/lal/`，大小 333,279,176 字节，MD5 `bb0eab9ae721af6abd06c4872b13e477` 与官方记录一致。宿主 WSL 的一次 Python 3.11.18 解释器临时段错误经 WSL 重启后恢复；重启后用项目生成器在恒星级（55 M☉，20–512 Hz）和 LISA 大质量（2×10⁶ M☉，0.4–2.2 mHz）工况均成功生成 SEOBNRv4_ROM（分别得到 1969 与 472 个活动频点）。官方数据自身标注有效总质量 2–500 M☉（f_lower≥20 Hz）；LISA 大质量结果依赖 LAL 对超出数据标称范围行为的处理。
 - GitHub：本地 repo 仍无远程、无 `user.name/user.email`、无 SSH/gh；WSL 中 github.com 解析到回环地址 127.0.0.1。CI 工作流已写入 `.github/workflows/ci.yml`，但远程推送和 Actions 实跑尚不能完成。
-- Docker/跨机器：镜像构建正在运行；第二台物理机器尚未实测。
+- Docker/跨机器：镜像已构建、容器健康检查通过；第二台物理机器尚未实测。

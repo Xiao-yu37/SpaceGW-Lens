@@ -14,4 +14,8 @@ if [ ! -x "$PYTHON" ]; then
 fi
 
 cd "$ROOT"
-exec "$PYTHON" -m streamlit run "$ROOT/app.py" --server.port "$PORT" "$@"
+exec "$PYTHON" -m streamlit run "$ROOT/app.py" \
+  --server.port "$PORT" \
+  --server.headless true \
+  --browser.gatherUsageStats false \
+  "$@"

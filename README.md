@@ -42,11 +42,10 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 - 87 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量/SIS 数值验证、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、六页与表单回归）；
 - Streamlit 实跑与浏览器渲染验证。
 
-尚未完成/受限（阶段 8 与数据依赖）：
+尚未完成/受限：
 
-- SEOBNRv4_ROM：需要官方 LALSuite `SEOBNRv4ROM_v3.0.hdf5`；已从 Zenodo 官方记录开始下载，完成前不声称模板可用；
-- Docker 镜像构建与容器实跑正在收尾（Docker 已安装，Docker Hub 网络受限，已改用公共镜像源）；
-- GitHub 远程仓库/认证与跨机器第二次实跑；CI 工作流已提供，但远程推送需要用户的仓库和认证；
+- Docker 镜像已构建并健康运行；跨机器第二台实跑和 GitHub Actions 实际运行仍需外部环境；
+- GitHub 远程仓库/认证；CI 工作流已提供，但远程推送需要用户的仓库和认证；
 - 完整课程报告/PPT 与发布说明。
 
 ## 3. 已验证环境
@@ -70,11 +69,11 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 
 ### 模板兼容性摘要
 
-- 基础调用成功：TaylorF2、SpinTaylorT4、IMRPhenomD、IMRPhenomXAS、IMRPhenomPv2、SEOBNRv4。
+- 基础调用成功：TaylorF2、SpinTaylorT4、IMRPhenomD、IMRPhenomXAS、IMRPhenomPv2、SEOBNRv4、SEOBNRv4_ROM。
 - 有条件成功：TaylorT4（LAL 非自旋模板，零自旋可生成，非零自旋会报错）。
-- 环境待补数据：SEOBNRv4_ROM（缺少 LAL 官方文件 `SEOBNRv4ROM_v3.0.hdf5`）。
+- SEOBNRv4_ROM 官方数据文件 `SEOBNRv4ROM_v3.0.hdf5`（333 MB，MD5 `bb0eab9ae721af6abd06c4872b13e477`）已放入 `data/lal/` 并通过恒星级与 LISA 工况的真实生成验证。该独立文件不提交到 Git，Docker 运行时挂载 `data/`。
 
-以上只说明当前环境中的调用兼容性，不代表任意质量、自旋或空间探测器波段都适用。后续阶段会补充模板的详细适用范围和数值验证。
+以上只说明当前环境中的调用兼容性，不代表任意质量、自旋或空间探测器波段都适用。ROM 官方数据自身的有效质量范围标注为 2–500 M☉（f_lower≥20 Hz）。
 
 ## 4. 快速开始（已验证的 WSL 环境）
 
@@ -101,8 +100,8 @@ bash scripts/run_app.sh
 
 说明：
 
-- `.venv` 不提交到 Git。换到另一台电脑时，需要在 Python 3.11 环境中安装 `requirements-dev.txt`，或使用阶段 8 提供的 Docker 入口。
-- 干净 Linux 安装与 Docker 尚未在当前阶段实际通过；在此之前请以本 WSL 环境为已验证基线。
+- `.venv` 不提交到 Git。换到另一台电脑时，需要在 Python 3.11 环境中安装 `requirements-dev.txt`，或使用 Docker 入口。
+- Docker 镜像构建与容器健康检查已实际通过；干净 Linux 环境和第二台机器仍建议复核。
 - 安装依赖会产生 PyPI 下载；本项目的依赖清单见 `requirements.txt`、`requirements-dev.txt` 和 `requirements-lisa.txt`。
 
 ## 5. 页面与模块
@@ -110,7 +109,7 @@ bash scripts/run_app.sh
 | 页面 | 当前状态 | 目标阶段 |
 |---|---|---|
 | 01 系统首页 | 可用；模块状态与真实环境/记录联动 | 阶段 1 |
-| 02 波形生成 | 七种模板真实生成；多模板比较、图表、导出和记录可用；ROM 依赖数据 | 阶段 2 |
+| 02 波形生成 | 八种模板真实生成（ROM 官方数据已就绪）；多模板比较、图表、导出和记录可用 | 阶段 2 |
 | 03 透镜模型模拟 | 点质量与 SIS 波光学 F(f)、透镜化频域/时域、诊断和记录 | 阶段 3–4 |
 | 04 透镜化信号分析 | PSD 加权/累计 SNR、参数扫描与透镜前后对比 | 阶段 5 |
 | 05 参数估计 | PSO / RT-PSO-BR 同预算搜索与精修、Bilby+Dynesty 后验 | 阶段 6 |
@@ -178,7 +177,7 @@ bash scripts/run_app.sh
 - 实验记录创建/更新/排序、JSON/二进制产物、损坏清单跳过与路径遍历拒绝；
 - 环境快照与必需包检查；
 - 六页面注册、页面模块导入和 AppTest 逐页渲染；
-- 八种模板目录、自旋模式、LISA 网格、参数边界、七种可用模板逐项真实生成、SEOBNRv4 自适应采样；
+- 八种模板目录、自旋模式、LISA 网格、参数边界、八种模板逐项真实生成、SEOBNRv4 自适应采样；
 - 波形 NPZ/JSON、运行记录、多模板比较、相位对齐与差异指标；
 - 点质量 Kummer/轴上解、SIS 时间尺度、SIS 级数精度、几何极限和点质量第二像时间方向；
 - LISA/Taiji/TianQin 有效 PSD、PSD 加权 SNR、累计 SNR 页面、参数扫描；
@@ -207,6 +206,5 @@ bash scripts/run_app.sh
 ### 当前阻塞
 
 - **GitHub**：本地 Git 仓库在 `main`，环境没有 GitHub 凭据、SSH key 或 `gh`；`github.com` 在 WSL 中解析为本地回环地址，当前无法推送。需要提供仓库地址并完成认证。
-- **SEOBNRv4_ROM**：官方 `SEOBNRv4ROM_v3.0.hdf5` 正在从 Zenodo 下载；完成前该模板保持明确的“缺少 LAL 数据”状态。
-- **Docker Hub**：Docker Engine 已安装并运行，但 `registry-1.docker.io` 连接重置；已成功从 `mirror.gcr.io` / `public.ecr.aws` 拉取同一 `python:3.11-slim-bookworm` 基础镜像并正在本地构建。
+- **Docker Hub**：Docker Engine 已安装并运行，但 `registry-1.docker.io` 连接重置；已从 `mirror.gcr.io` / `public.ecr.aws` 拉取同一 `python:3.11-slim-bookworm` 基础镜像，镜像已成功构建并通过容器健康检查。
 

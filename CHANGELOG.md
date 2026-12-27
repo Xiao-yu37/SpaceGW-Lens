@@ -23,11 +23,13 @@ All notable changes to SpaceGW-Lens are recorded here.
 - AppTest regression covers six pages, waveform/lens/save, analysis SNR and estimation PSO form submission.
 - Chrome UI checks for real waveform generation and saving.
 - Docker Engine 29.1.3 installed and running in WSL.
-- A local `python:3.11-slim-bookworm` base image was obtained from the public mirror because Docker Hub was blocked.
+- Docker image `spacegw-lens:0.7.0` built successfully and the container health endpoint returned `ok`.
+- SEOBNRv4_ROM official data file verified (333,279,176 bytes, MD5 `bb0eab9ae721af6abd06c4872b13e477`) and generated successfully in both stellar and LISA configurations.
+- All 87 tests passed with all eight templates available.
 
 ### Known limitations in 0.7.0
 
-- SEOBNRv4_ROM still depends on the official LAL data file; the download was not complete/validated.
+- SEOBNRv4_ROM requires the official LAL data file (already placed under `data/lal/` locally; not part of Git). Its data file documents a mass range of 2–500 M☉ for f_lower ≥ 20 Hz; the LISA high-mass case is outside that nominal range.
 - The first-version analysis uses effective PSDs without per-source antenna response or full TDI waveform projection.
 - SIS high-w and point-mass high-w branches use geometric optics and report fallback frequencies.
 - Bilby high-SNR posteriors can require minutes; the UI exposes sampling budget and frequency-subsampling controls.
@@ -64,23 +66,4 @@ All notable changes to SpaceGW-Lens are recorded here.
 - Docker and GitHub Actions are not yet implemented; the remote GitHub repository still requires credentials and repository details.
 - `TaylorT4` is non-spinning and rejects non-zero spin.
 
-## [Unreleased]
 
-### Stage 2 progress - 2026-12-27
-
-- Added canonical `WaveformGrid`, `WaveformRequest`, `WaveformResult` and parameter/spin models.
-- Added a PyCBC/LALSuite template adapter with explicit non-spinning, aligned-spin and full 3-D spin validation.
-- Added real single-template generation for the seven currently runnable templates.
-- Added a self-consistent band-limited frequency/time grid with derived `delta_t` and `nyquist_factor >= 2`.
-- Added automatic Nyquist retries for SEOBNRv4 in low-frequency narrow-band cases; the active analysis band remains unchanged.
-- Added band-limited frequency, time and phase plots to the waveform page, with error display for unsupported or unavailable templates.
-- Added NPZ/JSON waveform export and real experiment records containing `manifest.json`, `waveform.json` and `waveform.npz`.
-- Added 32 further tests (56 total) covering real waveform generation, LISA parameters, precessing spins, adaptive sampling, export, waveform-run persistence and Streamlit form/tab/save interactions.
-- Verified the waveform UI end-to-end in Chrome.
-
-### Remaining stage-2 work
-
-- Multi-template comparison UI and summary service.
-- Time-window/taper controls for explicit truncation handling.
-- Official LALSuite data for SEOBNRv4_ROM (still not downloaded).
-- Detailed applicability/validity reporting for every template.

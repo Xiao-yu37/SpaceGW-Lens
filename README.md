@@ -29,7 +29,7 @@
   </tr>
 </table>
 
-界面统一为深色科研工作台风格：左侧带状态卡的导航、带状态标识的页面标题、分段式选择控件、表单与图表仪器面板；所有控件仍绑定真实计算。
+界面统一为深色科研工作台风格：左侧带状态卡的导航、带状态标识的页面标题、分段式选择控件、表单与图表仪器面板；所有控件仍绑定真实计算。[透镜页“理论基础与计算公式”展开截图](docs/images/current_lens_theory.png)。
 
 ## 1. 项目定位
 
@@ -52,11 +52,11 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 - `AppConfig` 统一路径与 `SPACEGWLENS_*` 环境变量覆盖；基于文件的 `RunStore` 记录配置、状态、随机种子和产物；
 - 八种模板分类目录、自旋/频率相容性检查和当前环境实测记录；
 - 统一 `WaveformGrid`/`WaveformRequest`/`WaveformResult`，真实 PyCBC/LALSuite 单模板生成、频域/时域/相位图、NPZ/JSON 导出和波形记录；多模板比较按共同参数/网格生成，失败或跳过的模板会列出原因；
-- 点质量透镜：Kummer 级数精确解、y=0 轴上解和高 w 几何光学分支，时间延迟与第二像方向有数值测试；
+- 点质量透镜：以 Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1 Eq. (17) 为解析定义，保留 Gamma/Kummer 级数与 y=0 轴上解；80 位 mpmath Eq. (17) 作为验证基准和数值困难点回退；Eq. (18) 高频几何极限仅在 Kummer 级数不可靠且满足 `w>300`、`w y²>1000` 工程判据时使用；透镜页提供可折叠的理论与公式说明，时间延迟、第二像方向和复共轭均有数值测试；
 - SIS：由 σ_v、D_L、D_S、D_LS 推导 θ_E/t_E/w，使用 Matsunaga-Yamamoto 级数计算 F(f)，高 w 使用 SIS 自身的几何极限并记录分支；
 - PSD 加权 SNR：单侧、天空/偏振平均有效灵敏度；支持 LISA SciRD、太极、天琴及可调 LISA-like 自定义有效 PSD；
 - 参数扫描、累计 SNR 分析和参数估计：PSO / RT-PSO-BR 的同预算二维透镜搜索与有界局部精修，以及真实的 Bilby+Dynesty 后验采样；
-- 87 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量/SIS 数值验证、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、六页与表单回归）；
+- 100 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量 Eq. (17) 高精度基准与高 w 小 y 回归、SIS 数值验证、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、六页与表单回归）；
 - Streamlit 实跑与浏览器渲染验证。
 - GitHub 公共仓库 [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) 已创建，`main` 分支已推送；GitHub Actions [首次运行](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) 通过，Linux CI 中 `87 passed, 1 warning`。
 
@@ -127,7 +127,7 @@ bash scripts/run_app.sh
 |---|---|---|
 | 01 系统首页 | 可用；模块状态与真实环境/记录联动 | 阶段 1 |
 | 02 波形生成 | 八种模板真实生成（ROM 官方数据已就绪）；多模板比较、图表、导出和记录可用 | 阶段 2 |
-| 03 透镜模型模拟 | 点质量与 SIS 波光学 F(f)、透镜化频域/时域、诊断和记录 | 阶段 3–4 |
+| 03 透镜模型模拟 | 点质量与 SIS 波光学 F(f)、可折叠理论公式、透镜化频域/时域、诊断和记录 | 阶段 3–4 |
 | 04 透镜化信号分析 | PSD 加权/累计 SNR、参数扫描与透镜前后对比 | 阶段 5 |
 | 05 参数估计 | PSO / RT-PSO-BR 同预算搜索与精修、Bilby+Dynesty 后验 | 阶段 6 |
 | 06 探测器分析 | LISA / 太极 / 天琴 / 自定义有效 PSD、ASD 与特征应变 | 阶段 7 |
@@ -186,7 +186,7 @@ bash scripts/run_app.sh
 
 ## 8. 测试
 
-当前测试结果：**87 passed**（2026-12-27，`.venv/bin/python -m pytest -q`）。
+当前测试结果：**100 passed**（2026-12-27，`.venv/bin/python -m pytest -q`）。
 
 覆盖范围：
 
@@ -196,7 +196,7 @@ bash scripts/run_app.sh
 - 六页面注册、页面模块导入和 AppTest 逐页渲染；
 - 八种模板目录、自旋模式、LISA 网格、参数边界、八种模板逐项真实生成、SEOBNRv4 自适应采样；
 - 波形 NPZ/JSON、运行记录、多模板比较、相位对齐与差异指标；
-- 点质量 Kummer/轴上解、SIS 时间尺度、SIS 级数精度、几何极限和点质量第二像时间方向；
+- 点质量 T&N Eq. (17) mpmath 基准、高 w 小 y 分支、轴上解、几何极限和第二像时间方向；SIS 时间尺度与级数精度；
 - LISA/Taiji/TianQin 有效 PSD、PSD 加权 SNR、累计 SNR 页面、参数扫描；
 - PSO/RT-PSO-BR 边界与收敛、2D 透镜参数恢复、Bilby+Dynesty 后验样本；
 - 首页环境体检按钮、波形表单、透镜表单与保存、分析页 SNR、参数估计 PSO 表单回归。

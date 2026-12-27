@@ -30,7 +30,7 @@ Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 pa
   </tr>
 </table>
 
-The interface uses a single dark research-workbench visual language: state-aware navigation, status cards, segmented selectors, and framed forms and plots. Every control remains bound to real computations.
+The interface uses a single dark research-workbench visual language: state-aware navigation, status cards, segmented selectors, and framed forms and plots. Every control remains bound to real computations. [Expanded lens-page theory panel](docs/images/current_lens_theory.png).
 
 ## 1. Purpose
 
@@ -54,10 +54,10 @@ Implemented and verified:
 - Real runtime environment reporting, a file-backed experiment store, atomic artifacts, run states and path safety;
 - A catalogue of the eight required waveform templates with measured environment compatibility;
 - Unified waveform models, real PyCBC/LALSuite generation, band-limited frequency/time/phase plots, NPZ/JSON export, run records and common-grid multi-template comparison with explicit skip/failure reasons;
-- Point-mass Kummer/axial solutions with high-w geometric branch; SIS Einstein-radius/time-scale derivation and Matsunaga-Yamamoto series with explicit branches;
+- Point-mass lens defined by Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1, Eq. (17), retaining the Gamma/Kummer series and y=0 axial solution; an 80-digit mpmath Eq. (17) is the verification baseline and numerical fallback; the Eq. (18) geometric limit is used only when the Kummer series is unreliable and the engineering guards `w>300` and `w y²>1000` hold; the lens page includes a collapsible theory panel, and time delay, second-image direction and conjugation are numerically tested;
 - PSD-weighted and cumulative SNR, parameter scans, PSO / RT-PSO-BR lens-parameter searches with local refinement, and real Bilby+Dynesty posterior sampling;
 - LISA SciRD, Taiji and TianQin sky/polarization-averaged effective PSDs plus a custom LISA-like noise model;
-- 87 automated tests covering the core, pages, numerical branch checks, PSO/Bilby and UI paths;
+- 100 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical checks, PSO/Bilby and UI paths;
 - The Streamlit app was started and exercised in a real browser.
 - The public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) has been created, `main` has been pushed, and the first [Actions run](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) passed with `87 passed, 1 warning` on Linux/Python 3.11.
 
@@ -128,7 +128,7 @@ Notes:
 |---|---|---|
 | 01 Home | Available; live environment and run-record status | Stage 1 |
 | 02 Waveform generation | Eight templates real (ROM data present); comparison/plots/export/records | Stage 2 |
-| 03 Lens models | Point-mass and SIS wave-optics F(f), lensed waveforms, diagnostics, records | Stages 3–4 |
+| 03 Lens models | Point-mass and SIS wave-optics F(f), collapsible theory formulas, lensed waveforms, diagnostics, records | Stages 3–4 |
 | 04 Lensed-signal analysis | PSD-weighted/cumulative SNR, parameter scans and lensed/unlensed comparison | Stage 5 |
 | 05 Parameter estimation | PSO / RT-PSO-BR equal-budget search with refinement, Bilby+Dynesty posterior | Stage 6 |
 | 06 Detector analysis | LISA / Taiji / TianQin / custom effective PSDs, ASD and characteristic strain | Stage 7 |
@@ -178,9 +178,9 @@ bash scripts/run_app.sh
 
 ## 8. Tests
 
-Current result: **87 passed** (2026-12-27, `.venv/bin/python -m pytest -q`).
+Current result: **100 passed** (2026-12-27, `.venv/bin/python -m pytest -q`).
 
-Coverage: configuration/storage/environment; navigation and six-page AppTest rendering; waveform grid/spin/parameter validation; all eight real templates including SEOBNRv4_ROM; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Kummer/axial checks and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
+Coverage: configuration/storage/environment; navigation and six-page AppTest rendering; waveform grid/spin/parameter validation; all eight real templates including SEOBNRv4_ROM; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Eq. (17) mpmath baseline, high-w/small-y branch regressions, axial solution, geometric limit and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
 
 ## 9. License
 

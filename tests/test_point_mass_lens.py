@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import math
 
-import mpmath as mp
 import numpy as np
 import pytest
 
@@ -15,19 +14,6 @@ from core.waveform import (
     generate_waveform,
 )
 from core.waveform.transform import synthesize_time_domain
-
-
-def _mpmath_exact_pycbc(w: float, y: float) -> complex:
-    mp.mp.dps = 60
-    xm = (y + math.sqrt(y * y + 4.0)) / 2.0
-    phim = (xm - y) ** 2 / 2.0 - math.log(xm)
-    pref = (
-        mp.exp(mp.pi * w / 4.0)
-        * mp.gamma(1 - 1j * w / 2.0)
-        * mp.exp(1j * w / 2.0 * (mp.log(w / 2.0) - 2.0 * phim))
-    )
-    old = complex(pref * mp.hyp1f1(1j * w / 2.0, 1, 1j * w * y * y / 2.0))
-    return complex(np.conj(old))
 
 
 def test_point_mass_low_frequency_limit_and_time_delay():
@@ -47,41 +33,77 @@ def test_point_mass_low_frequency_limit_and_time_delay():
 
 
 @pytest.mark.parametrize(
-    "w,y",
+    "w,y,expected_method,max_error",
     [
-        (0.1, 0.3),
-        (1.0, 1.0),
-        (5.0, 1.0),
-        (10.0, 1.0),
-        (5.0, 3.0),
-        (100.0, 0.3),
+        (1.0, 1.0, "exact", 1e-9),
+        (10.0, 1.0, "exact", 1e-9),
+        (30.0, 1.0, "mpmath", 1e-12),
+        (100.0, 0.3, "mpmath", 1e-12),
+        (500.0, 0.03, "exact", 1e-6),
+        (1000.0, 0.01, "exact", 1e-6),
+        (300.0, 0.3, "mpmath", 1e-12),
+        (1000.0, 0.1, "mpmath", 1e-12),
+        (3000.0, 0.03, "mpmath", 1e-12),
+        (3000.0, 0.1, "mpmath", 1e-12),
+        (1000.0, 1.0, "mpmath", 1e-12),
+        (1000.0, 1.1, "geometric", 5e-4),
+        (3000.0, 0.6, "geometric", 1e-4),
+        (3000.0, 1.0, "geometric", 1e-5),
     ],
 )
-def test_point_mass_exact_branch_matches_mpmath(w, y):
+def test_point_mass_analytic_branches_match_mpmath(w, y, expected_method, max_error):
+    """Compare every branch against the 80-digit Eq. (17) reference.
+
+    The high-w, small-y cases at the top of this table are the regression
+    guard for the old ``w > 300 -> geometric`` shortcut.
+    """
     lens = PointMassLens()
     value, method, _largest = lens._amplification_scalar(w, y)
-    assert method in {"exact", "axial", "geometric"}
-    reference = _mpmath_exact_pycbc(w, y)
-    # The geometric branch is intentionally an approximation and is only used
-    # where the Kummer series is unreliable.  It is checked separately below.
-    if method == "exact":
-        # A few large-Kummer-term cases lose some digits through cancellation;
-        # the series is still far more accurate than the geometric fallback.
-        assert abs(value - reference) / abs(reference) < 2e-6
+    assert method == expected_method
+    if method == "geometric":
+        assert w > 300.0
+        assert w * y * y > 1000.0
+    reference = lens.mpmath_reference_amplification(w, y, dps=80)
+    assert abs(reference) > 0.0
+    assert abs(value - reference) / abs(reference) < max_error
 
 
-def test_point_mass_geometric_branch_is_close_and_reported():
+@pytest.mark.parametrize(
+    "w,y,expected_method",
+    [
+        (500.0, 0.03, "exact"),
+        (1000.0, 0.01, "exact"),
+        (1000.0, 0.1, "mpmath"),
+        (3000.0, 0.03, "mpmath"),
+        (3000.0, 0.1, "mpmath"),
+    ],
+)
+def test_point_mass_high_w_small_y_never_uses_geometric(w, y, expected_method):
+    """High w with small y stays on Eq. (17), not the geometric limit."""
     lens = PointMassLens()
-    value, method, largest = lens._amplification_scalar(50.0, 1.0)
+    value, method, _largest = lens._amplification_scalar(w, y)
+    assert method == expected_method
+    assert method != "geometric"
+    reference = lens.mpmath_reference_amplification(w, y, dps=80)
+    assert abs(value - reference) / abs(reference) < 1e-6
+
+
+def test_point_mass_geometric_branch_is_guarded_and_reported():
+    lens = PointMassLens()
+    value, method, largest = lens._amplification_scalar(3000.0, 1.0)
     assert method == "geometric"
     assert math.isfinite(largest)
-    reference = _mpmath_exact_pycbc(50.0, 1.0)
-    assert abs(value - reference) / abs(reference) < 2e-3
-    params = PointMassLensParameters(mass_lens_msun=1.0e8, source_position_y=1.0)
+    reference = lens.mpmath_reference_amplification(3000.0, 1.0, dps=80)
+    assert abs(value - reference) / abs(reference) < 1e-5
+    params = PointMassLensParameters(mass_lens_msun=1.0e10, source_position_y=1.0)
     freqs = np.linspace(4.0e-4, 2.2e-3, 30)
     response = lens.amplification(freqs, params)
     assert "method_counts" in response.diagnostics
     assert sum(response.diagnostics["method_counts"].values()) == freqs.size
+    assert response.diagnostics["geometric_min_w"] > 0.0
+    assert response.diagnostics["geometric_min_w_y2"] > 0.0
+    assert "mpmath_fallback_frequencies_hz" in response.diagnostics
+    assert "geometric_fallback_frequencies_hz" in response.diagnostics
 
 
 def test_point_mass_axial_solution_is_finite():
@@ -89,6 +111,8 @@ def test_point_mass_axial_solution_is_finite():
     value, method, _largest = lens._amplification_scalar(10.0, 0.0)
     assert method == "axial"
     assert math.isfinite(abs(value))
+    reference = lens.mpmath_reference_amplification(10.0, 0.0, dps=80)
+    assert abs(value - reference) / abs(reference) < 1e-12
     params = PointMassLensParameters(mass_lens_msun=1.0e8, source_position_y=0.0)
     response = lens.amplification(np.array([4.0e-4, 1.0e-3]), params)
     assert np.all(np.isfinite(response.amplification))

@@ -102,7 +102,10 @@ def _lens_parameters(kind: str):
             "透镜红移 z_L", min_value=0.0, value=0.0, step=0.01,
             format="%.6g", key="lens_pm_z",
         )
-        st.caption("w = 8πG M_L(1+z_L) f / c³；F(f) 使用 Kummer 级数，并在高 w 分支记录几何光学回退。")
+        st.caption(
+            "无量纲频率、Eq. (17) 解析放大因子、时间延迟和 PyCBC 共轭约定见上方"
+            "“理论基础与计算公式”。计算诊断会逐频点记录 exact / mpmath / geometric 分支。"
+        )
         return PointMassLensParameters(mass_lens_msun=float(mass), source_position_y=float(y), z_lens=float(z))
 
     cols = st.columns(4)
@@ -126,6 +129,10 @@ def _lens_parameters(kind: str):
     st.caption(
         "t_E = (1+z_L) (D_L D_S/(c D_LS)) θ_E²，w = 2π f t_E。"
         "默认 σ_v=20 km/s 使 LISA 波段的 w≈0.4–2.2，处于波光学区；典型星系 σ_v~200 km/s 会进入高 w 几何极限。"
+        "SIS 定义与波动光学背景见 Takahashi & Nakamura (2003), ApJ 595, 1039, §2.2, Eq. (19) "
+        "([DOI](https://doi.org/10.1086/377430), [arXiv](https://arxiv.org/abs/astro-ph/0305055))；"
+        "解析级数采用 Matsunaga & Yamamoto (2006), JCAP 01, 023 "
+        "([DOI](https://doi.org/10.1088/1475-7516/2006/01/023), [arXiv](https://arxiv.org/abs/astro-ph/0601701))。"
     )
     return SISLensParameters(
         sigma_v_kms=float(sigma_v),
@@ -139,6 +146,128 @@ def _lens_parameters(kind: str):
 
 def _lens_label(kind: str) -> str:
     return "点质量透镜" if kind == "point_mass" else "奇异等温球透镜 (SIS)"
+
+
+def _render_point_mass_theory() -> None:
+    """Explain the wave-optics calculation without hiding its engineering choices."""
+    st.markdown(
+        "**点质量透镜**采用 Takahashi & Nakamura (2003), *ApJ* 595, 1039, "
+        "§2.1 的波动光学解析解，Eq. (17)。本页不调用衍射积分数值积分；"
+        "解析式计算使用 Gamma 函数、Kummer 级数和轴上解，另以 mpmath 高精度解析解"
+        "作为准确性基准。原文：[DOI](https://doi.org/10.1086/377430) / "
+        "[arXiv:astro-ph/0305055](https://arxiv.org/abs/astro-ph/0305055)。"
+    )
+    st.markdown("#### 1. 无量纲频率与源位置")
+    st.latex(
+        r"w=\frac{8\pi G M_{Lz} f}{c^3},\qquad M_{Lz}=M_L(1+z_L),"
+        r"\qquad y=\frac{\beta}{\theta_E}"
+    )
+    st.latex(
+        r"x_m=\frac{y+\sqrt{y^2+4}}{2},\qquad "
+        r"\phi_m(y)=\frac{(x_m-y)^2}{2}-\ln x_m"
+    )
+    st.markdown(
+        r"""
+其中 $M_L$ 是透镜质量（输入单位 $M_\odot$），$z_L$ 是透镜红移（无量纲），
+$M_{Lz}$ 是红移质量（$M_\odot$），$f$ 是观测频率（Hz），$w$ 是无量纲频率，
+$y$ 是源在爱因斯坦半径单位下的位置（无量纲）。常数
+$G M_\odot/c^3 = 4.925490947\times10^{-6}\,\mathrm{s}$。
+$y=0$ 时 ${}_1F_1(\ldots)=1$，使用连续有限的轴上解析解。
+"""
+    )
+
+    st.markdown("#### 2. 波动光学放大因子：T&N (2003), Eq. (17)")
+    st.latex(
+        r"F_{\mathrm{TN}}(w,y)=e^{\frac{\pi w}{4}}"
+        r"\exp\!\left[\frac{iw}{2}\left(\ln\frac{w}{2}-2\phi_m(y)\right)\right]"
+        r"\Gamma\!\left(1-\frac{iw}{2}\right)"
+        r"\left.{}_1F_1\!\left(\frac{iw}{2},1;\frac{iwy^2}{2}\right)\right."
+    )
+    st.markdown(
+        r"""
+$\Gamma$ 为 Gamma 函数，${}_1F_1$ 为合流超几何函数（Kummer 函数）；
+该式是 Eq. (17) 的解析形式，适用于全部 $w>0$ 和 $y\ge0$。
+本项目的快速实现使用双精度 Kummer 级数，数值不可靠时回退到 mpmath 80 位解析解，
+而不是直接改用几何光学。
+"""
+    )
+
+    st.markdown("#### 3. 时间延迟与高频极限：T&N (2003), Eq. (18)")
+    st.latex(
+        r"\Delta t_d=\frac{4GM_{Lz}}{c^3}\left["
+        r"\frac{y\sqrt{y^2+4}}{2}+"
+        r"\ln\frac{\sqrt{y^2+4}+y}{\sqrt{y^2+4}-y}\right]"
+    )
+    st.latex(
+        r"\mu_\pm=\frac12\pm\frac{y^2+2}{2y\sqrt{y^2+4}},\qquad "
+        r"F_{\mathrm{geo}}^{\mathrm{TN}}"
+        r"=|\mu_+|^{1/2}-i|\mu_-|^{1/2}e^{i w\tau(y)}"
+    )
+    st.markdown(
+        r"""
+$\Delta t_d$ 是双像时间延迟（s），$\mu_\pm$ 是有符号几何像放大率，
+$\tau(y)$ 是方括号内的无量纲组合。Eq. (18) 只是 Eq. (17) 的高频几何极限，
+不是本页的默认波动光学计算。
+"""
+    )
+
+    st.markdown("#### 4. PyCBC 傅里叶约定与透镜化波形")
+    st.latex(
+        r"F_{\mathrm{PyCBC}}(f)=F_{\mathrm{TN}}(w,y)^*"
+    )
+    st.latex(
+        r"\tilde h_{L,+}(f)=F_{\mathrm{PyCBC}}(f)\tilde h_+(f),"
+        r"\qquad"
+        r"\tilde h_{L,\times}(f)=F_{\mathrm{PyCBC}}(f)\tilde h_\times(f)"
+    )
+    st.markdown(
+        r"""
+T&N Eq. (9) 定义 $F=\tilde\phi_L/\tilde\phi$，因此透镜化波形的频域关系为
+$\tilde h_L=F\tilde h$。PyCBC 对正时间延迟使用 $e^{-2\pi if\Delta t}$；
+T&N Eq. (10)/(11) 使用相反的指数符号 $e^{+2\pi ift_d}$，因此本项目对
+Eq. (17) 取复共轭。这是本项目与 PyCBC 对接的符号约定，不是 T&N 新增的独立公式。
+放大因子乘以频域两个偏振的有效频带，再按 PyCBC 网格逆变换到时域。
+复共轭及第二像到达方向由 `tests/test_point_mass_lens.py` 中的真实时域测试验证。
+"""
+    )
+
+    st.markdown("#### 5. 参数与单位")
+    st.markdown(
+        r"""
+| 符号 | 含义 | 单位/约定 |
+|---|---|---|
+| $M_L$ | 透镜质量 | $M_\odot$ |
+| $z_L$ | 透镜红移 | 无量纲 |
+| $M_{Lz}$ | 红移质量 $M_L(1+z_L)$ | $M_\odot$ |
+| $f$ | 观测引力波频率 | Hz |
+| $w$ | 无量纲频率 | 无量纲 |
+| $y$ | 源位置 $\beta/\theta_E$ | 无量纲 |
+| $x_m$ | 主像位置 | 爱因斯坦半径单位 |
+| $\phi_m$ | Fermat 势常数 | 无量纲 |
+| $\Gamma,\,{}_1F_1$ | Gamma 函数与 Kummer 函数 | 无量纲 |
+| $F$ | 复放大因子 | 无量纲 |
+| $\mu_\pm$ | 几何像有符号放大率 | 无量纲 |
+| $\Delta t_d$ | 双像时间延迟 | s |
+| $h_{+,\times}$ | 引力波应变 | 无量纲 |
+"""
+    )
+
+    st.markdown(
+        r"""
+**工程数值参数（不是 T&N 的物理判据）**：Kummer 级数最大项阈值 $10^{10}$、
+中止阈值 $10^{14}$；高频几何分支仅在 Kummer 级数不可靠且 $w>300$、
+$w y^2>1000$ 时使用；其余数值困难点使用 mpmath 80 位 Eq. (17) 回退。
+这些阈值是经测试标定的数值工程参数，页面诊断会逐频点列出实际分支。
+"""
+    )
+    st.markdown(
+        "**本页 SIS 部分的文献**：SIS 透镜定义与波动光学约定见 Takahashi & Nakamura "
+        "(2003), *ApJ* 595, 1039, §2.2；解析级数采用 Matsunaga & Yamamoto (2006), "
+        "*JCAP* 01, 023。参考链接：[T&N DOI](https://doi.org/10.1086/377430) / "
+        "[T&N arXiv](https://arxiv.org/abs/astro-ph/0305055)；"
+        "[M&Y DOI](https://doi.org/10.1088/1475-7516/2006/01/023) / "
+        "[M&Y arXiv](https://arxiv.org/abs/astro-ph/0601701)。"
+    )
 
 
 def _time_window(source):
@@ -257,18 +386,47 @@ def _render_result(ctx: AppContext, lensed) -> None:
     with tabs[4]:
         method_counts = lensed.diagnostics.get("method_counts", {})
         rows = [{"诊断项": "方法计数", "值": json.dumps(method_counts, ensure_ascii=False)}]
-        for key in ("theta_e_rad", "time_scale_seconds", "max_series_term", "exact_w_limit"):
+        for key in (
+            "theta_e_rad",
+            "time_scale_seconds",
+            "max_series_term",
+            "exact_w_limit",
+            "max_kummer_term",
+            "geometric_min_w",
+            "geometric_min_w_y2",
+            "mpmath_dps",
+        ):
             if key in lensed.diagnostics:
                 value = lensed.diagnostics[key]
                 rows.append({"诊断项": key, "值": f"{value:.6g}" if isinstance(value, (int, float)) else str(value)})
         fallback = lensed.diagnostics.get("geometric_fallback_frequencies_hz", [])
+        mpmath_fallback = lensed.diagnostics.get("mpmath_fallback_frequencies_hz", [])
         rows.append({"诊断项": "几何光学回退频点数", "值": str(len(fallback))})
+        rows.append({"诊断项": "mpmath 回退频点数", "值": str(len(mpmath_fallback))})
+        rule = lensed.diagnostics.get("branch_rule")
+        if rule:
+            rows.append({"诊断项": "分支规则", "值": str(rule)})
         st.dataframe(rows, hide_index=True)
         if fallback:
-            st.warning(
-                f"有 {len(fallback)} 个频点使用了高 w 几何光学分支；这些频点不参与精确波光学级数。"
+            if lensed.lens_name == "point_mass":
+                st.warning(
+                    f"有 {len(fallback)} 个频点使用 T&N Eq. (18) 高频几何极限；"
+                    "只有 Kummer 级数不可靠且 w>300、w y^2>1000 时才启用。"
+                )
+            else:
+                st.warning(
+                    f"有 {len(fallback)} 个频点使用 SIS 高 w 几何极限；逐点分支见上表。"
+                )
+        if mpmath_fallback:
+            st.caption(
+                f"有 {len(mpmath_fallback)} 个频点使用 mpmath 80 位 T&N Eq. (17) 回退；"
+                "这些点仍属于波动光学解析解。"
             )
-        st.caption("点质量透镜：Kummer 级数在数值不稳定时回退几何光学；SIS：自洽的 Matsunaga-Yamamoto 级数在 w≤50 使用，高 w 使用 SIS 几何极限。")
+        st.caption(
+            "点质量透镜主计算为 T&N Eq. (17)：Kummer 级数可靠时使用 exact，数值困难时使用 "
+            "mpmath；Eq. (18) 仅在受控高频、非焦散区域作为加速极限使用。"
+            "SIS：自洽的 Matsunaga-Yamamoto 级数在 w≤50 使用，高 w 使用 SIS 几何极限。"
+        )
 
     if lensed.lens_name == "point_mass":
         lens = PointMassLens()
@@ -336,6 +494,8 @@ def render(ctx: AppContext) -> None:
         badge_text="阶段 3–4 · 波光学透镜",
         badge_tone="ok",
     )
+    with st.expander("理论基础与计算公式", expanded=False):
+        _render_point_mass_theory()
     source = st.session_state.get(SOURCE_KEY)
     if source is None:
         callout(

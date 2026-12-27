@@ -1,32 +1,43 @@
 """Point-mass gravitational lens in the wave-optics regime.
 
-The exact expression follows Takahashi & Nakamura (2003), ApJ 611, 1044,
-Eq. (17), with the Fourier convention conjugated for PyCBC/LALSuite.  PyCBC
-maps a positive time delay ``+dt`` to a frequency-domain factor
-``exp(-2*pi*i*f*dt)``; the conjugate convention is verified by a synthetic
-two-image arrival-time test in the test suite.
+The governing expression is Takahashi & Nakamura (2003), ApJ 595, 1039,
+Section 2.1, Eq. (17), evaluated as an analytic confluent-hypergeometric
+(Kummer) expression.  No numerical diffraction integral is used.  The Fourier
+convention is conjugated for PyCBC/LALSuite: PyCBC maps a positive time delay
+``+dt`` to a frequency-domain factor ``exp(-2*pi*i*f*dt)``; the conjugate
+convention is verified by a synthetic two-image arrival-time test.
 
 Dimensionless frequency:
     w = 8*pi*G*M_Lz*f/c^3,   M_Lz = M_L (1 + z_L).
 
 The complex amplification factor is ``F(w, y)`` and multiplies the unlensed
-one-sided frequency-domain waveform.  The Kummer series is used where it is
-numerically reliable; at high ``w`` the calibrated geometric-optics two-image
-limit is used.  The diagnostics report exactly which branch was taken.
+one-sided frequency-domain waveform.  The fast path keeps the current Gamma
+function, Kummer series and y=0 axial solution.  If the double-precision
+Kummer series is numerically unreliable, the exact Eq. (17) value is evaluated
+with mpmath.  The geometric-optics expression, T&N Eq. (18), is only used as a
+high-frequency limit when the Kummer series is unreliable *and* the
+high-w/non-caustic engineering guard is satisfied.  The diagnostics report the
+branch at every frequency.  The geometric branch is an asymptotic evaluation of
+the same model, not an additional lens model.
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
 
+import mpmath as mp
 import numpy as np
 from scipy.special import loggamma as _complex_loggamma
 
 from ..utils.constants import MTSUN_S
 from .base import LensModel, LensResponse
 
+# Engineering numerical controls, not physical thresholds from T&N (2003).
 _SERIES_MAX_TERM = 1.0e10
 _SERIES_ABORT_TERM = 1.0e14
+_GEOMETRIC_MIN_W = 300.0
+_GEOMETRIC_MIN_W_Y2 = 1.0e3
+_MPMATH_DPS = 80
 
 
 def _finite(value: float) -> bool:
@@ -81,7 +92,12 @@ class PointMassLens(LensModel):
 
     @staticmethod
     def time_delay_seconds(parameters: PointMassLensParameters, y: float | None = None) -> float:
-        """Time delay between the two geometric images, in seconds."""
+        """Time delay between the two geometric images, in seconds.
+
+        This is the T&N (2003) Eq. (18) point-mass delay, with the geometric
+        mass converted to seconds by ``G M_sun / c^3``.  It is a diagnostic
+        high-frequency quantity; the wave-optics calculation uses Eq. (17).
+        """
         yy = float(parameters.source_position_y if y is None else y)
         if yy < 0.0:
             raise ValueError("source_position_y cannot be negative")
@@ -90,7 +106,11 @@ class PointMassLens(LensModel):
         return 4.0 * MTSUN_S * float(parameters.mass_lens_msun) * (1.0 + float(parameters.z_lens)) * tau
 
     def magnifications(self, parameters: PointMassLensParameters) -> tuple[float, float]:
-        """Signed geometric image magnifications (mu_+, mu_-)."""
+        """Signed geometric image magnifications (mu_+, mu_-).
+
+        T&N (2003), Eq. (18).  These are diagnostics and inputs to the
+        high-frequency asymptotic limit, not the wave-optics solution.
+        """
         self.validate(parameters)
         y = float(parameters.source_position_y)
         if y == 0.0:
@@ -102,7 +122,12 @@ class PointMassLens(LensModel):
 
     @staticmethod
     def _geometric_optics_old_convention(w: float, y: float) -> complex:
-        """F_geo in the convention of the Takahashi/Nakamura reference form."""
+        """F_geo in the convention of the Takahashi/Nakamura reference form.
+
+        T&N (2003), Eq. (18): the Eq. (17) high-frequency limit with the
+        reference Fourier convention exp(+i w tau).  The public result below is
+        conjugated for PyCBC.
+        """
         r = math.sqrt(y * y + 4.0)
         mu_plus = 0.5 + (y * y + 2.0) / (2.0 * y * r)
         mu_minus = 0.5 - (y * y + 2.0) / (2.0 * y * r)
@@ -118,7 +143,11 @@ class PointMassLens(LensModel):
 
     @staticmethod
     def _prefactor_old_convention(w: float, y: float) -> complex:
-        """exp(pi w / 4 + i w/2 (ln(w/2) - 2 phi_m)) Gamma(1 - i w/2)."""
+        """exp(pi w / 4 + i w/2 (ln(w/2) - 2 phi_m)) Gamma(1 - i w/2).
+
+        T&N (2003) Eq. (17), before multiplication by the Kummer factor and
+        before the PyCBC conjugation.
+        """
         xm = (y + math.sqrt(y * y + 4.0)) / 2.0
         phi_m = (xm - y) ** 2 / 2.0 - math.log(xm)
         # Use log-gamma for the phase to avoid overflow in |Gamma| at large w.
@@ -126,6 +155,34 @@ class PointMassLens(LensModel):
         modulus = math.sqrt(math.pi * w / (-math.expm1(-math.pi * w)))
         phase = gamma_phase + (w / 2.0) * (math.log(w / 2.0) - 2.0 * phi_m)
         return modulus * np.exp(1j * phase)
+
+    @staticmethod
+    def mpmath_reference_amplification(w: float, y: float, dps: int = 80) -> complex:
+        """Evaluate T&N (2003) Eq. (17) with mpmath as the accuracy baseline.
+
+        This is intentionally a direct, transparent implementation of the
+        analytic formula (Gamma function, exponential prefactor and Kummer
+        function).  It uses the T&N Fourier convention and returns the
+        PyCBC-conjugated value.  The same method is used as a high-precision
+        fallback when the double-precision Kummer series is not reliable.
+        """
+        if not _finite(w) or not _finite(y) or w < 0.0 or y < 0.0:
+            raise ValueError("w and y must be finite and non-negative")
+        if w == 0.0:
+            return 1.0 + 0.0j
+        with mp.workdps(dps):
+            ww = mp.mpf(w)
+            yy = mp.mpf(y)
+            i = mp.mpc(0, 1)
+            xm = (yy + mp.sqrt(yy * yy + 4)) / 2
+            phi_m = (xm - yy) ** 2 / 2 - mp.log(xm)
+            prefactor = (
+                mp.exp(mp.pi * ww / 4)
+                * mp.gamma(1 - i * ww / 2)
+                * mp.exp(i * ww / 2 * (mp.log(ww / 2) - 2 * phi_m))
+            )
+            reference = prefactor * mp.hyp1f1(i * ww / 2, 1, i * ww * yy * yy / 2)
+            return complex(reference).conjugate()
 
     @staticmethod
     def _kummer_series(a: complex, z: complex) -> tuple[complex, float, bool]:
@@ -156,15 +213,29 @@ class PointMassLens(LensModel):
             # diverges.
             old = cls._prefactor_old_convention(w, 0.0)
             return complex(np.conj(old)), "axial", 0.0
-        if w > 300.0:
-            return cls._geometric_optics_pycbc(w, y), "geometric", math.inf
+
+        # Fast exact path: Gamma/Kummer series.  The exact Eq. (17) expression
+        # is preferred whenever the series has retained enough digits.
         a = 1j * w / 2.0
         z = 1j * w * y * y / 2.0
         series, largest, reliable = cls._kummer_series(a, z)
         if reliable:
             old = cls._prefactor_old_convention(w, y) * series
             return complex(np.conj(old)), "exact", largest
-        return cls._geometric_optics_pycbc(w, y), "geometric", largest
+
+        # Only after the exact series is numerically unreliable do we invoke
+        # the high-frequency geometric limit.  The w*y^2 guard excludes the
+        # caustic neighbourhood where the geometric amplitude diverges.
+        if w > _GEOMETRIC_MIN_W and w * y * y > _GEOMETRIC_MIN_W_Y2:
+            return cls._geometric_optics_pycbc(w, y), "geometric", largest
+
+        # Numerically difficult but not in the validated geometric regime:
+        # evaluate the same Eq. (17) with high precision.
+        return (
+            cls.mpmath_reference_amplification(w, y, dps=_MPMATH_DPS),
+            "mpmath",
+            largest,
+        )
 
     def amplification(
         self, frequencies_hz: np.ndarray, parameters: PointMassLensParameters
@@ -191,11 +262,23 @@ class PointMassLens(LensModel):
             "geometric_fallback_frequencies_hz": [
                 float(frequencies[i]) for i, method in enumerate(methods) if method == "geometric"
             ],
+            "mpmath_fallback_frequencies_hz": [
+                float(frequencies[i]) for i, method in enumerate(methods) if method == "mpmath"
+            ],
             "max_kummer_term": float(max(max_terms) if max_terms else 0.0),
             "series_max_term_limit": _SERIES_MAX_TERM,
+            "geometric_min_w": _GEOMETRIC_MIN_W,
+            "geometric_min_w_y2": _GEOMETRIC_MIN_W_Y2,
+            "mpmath_dps": _MPMATH_DPS,
+            "branch_rule": (
+                "Kummer exact if series reliable; geometric T&N Eq. (18) only if series "
+                "unreliable and w > geometric_min_w and w*y^2 > geometric_min_w_y2; "
+                "otherwise high-precision mpmath evaluation of T&N Eq. (17)."
+            ),
             "note": (
-                "Exact Kummer/axial branches are used where stable; high-w geometric branch "
-                "is calibrated against the exact solution and records the fallback frequencies."
+                "The wave-optics result follows T&N (2003) Eq. (17). The geometric branch is "
+                "the Eq. (18) high-frequency limit. Thresholds are engineering parameters, "
+                "not physical thresholds stated by T&N."
             ),
         }
         return LensResponse(frequencies_hz=frequencies, amplification=values, diagnostics=diagnostics)

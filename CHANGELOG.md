@@ -2,6 +2,18 @@
 
 All notable changes to SpaceGW-Lens are recorded here.
 
+## [Unreleased]
+
+### Changed
+
+- Point-mass lens now explicitly implements Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1 Eq. (17), with the existing Gamma/Kummer and y=0 axial paths preserved. The old `w>300` geometric shortcut was removed: exact Kummer remains the fast path, unreliable cases use an 80-digit mpmath Eq. (17) reference/fallback, and the Eq. (18) high-frequency limit is used only with the engineering guards `w>300` and `w y²>1000`.
+- Added a page-level collapsible "理论基础与计算公式" panel with Eq. (17)/(18), PyCBC conjugation, lensed-waveform relations, parameter units and explicit engineering thresholds.
+- Corrected the point-mass citation to Takahashi & Nakamura (2003), ApJ 595, 1039 (previously mis-cited as ApJ 611, 1044).
+
+### Verified
+
+- 100 tests pass locally, including mpmath Eq. (17) accuracy checks, high-w/small-y regressions, axial solution, geometric-limit guard and second-image direction.
+
 ## [0.7.0] - 2026-12-27
 
 ### Added

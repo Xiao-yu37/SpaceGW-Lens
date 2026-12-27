@@ -37,6 +37,10 @@
 
 ![理论基础与参考文献页](docs/images/current_theory.png)
 
+![波形页理论面板：公式已由 KaTeX 排版](docs/images/current_waveform_theory.png)
+
+> 波形对比与透镜前后对比统一使用高对比蓝/橙配色（未透镜为蓝色虚线、透镜化为橙色实线），降低深色背景下的辨认难度。
+
 ## 1. 项目定位
 
 SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标是把以下环节连接为一条可验证、可复现的科研计算流程：

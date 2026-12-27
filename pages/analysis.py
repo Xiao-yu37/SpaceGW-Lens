@@ -13,7 +13,7 @@ from core.detector import compute_detector_psd
 from core.lens import PointMassLens, PointMassLensParameters, SISLens, SISLensParameters
 from ui.components import callout, flow_step, page_header, section_header, stat_card
 from ui.detector_controls import custom_detector_parameters, last_detector_choice
-from ui.plots import base_layout
+from ui.plots import LENSED_COLOR, SERIES_COLORS, UNLENSED_COLOR, base_layout
 from ui.session_state import invalidate_analysis_results
 from ui.theory_blocks import analysis_theory
 
@@ -21,7 +21,7 @@ LENS_RESULT_KEY = "lensing_last_result"
 SNR_RESULT_KEY = "analysis_last_snr"
 SCAN_RESULT_KEY = "analysis_last_scan"
 
-COLORS = ["#6dd3ce", "#f2c14e", "#82baf2", "#ff9a86", "#b48cf2", "#8ce99a", "#f78fb3", "#ffd166"]
+COLORS = list(SERIES_COLORS)
 
 
 def _lens_label(kind: str) -> str:
@@ -51,9 +51,9 @@ def _snr_figure(lensed, unlensed, psd_result, mode, df):
     cumulative_u = np.sqrt(np.cumsum(4.0 * power_u / psd_active * df))
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=frequencies, y=cumulative_u, mode="lines", name="未透镜",
-                             line=dict(color="#8b9bb0", width=1.3)))
+                             line=dict(color=UNLENSED_COLOR, width=1.2, dash="dash")))
     fig.add_trace(go.Scatter(x=frequencies, y=cumulative_l, mode="lines", name="透镜化",
-                             line=dict(color="#6dd3ce", width=1.5)))
+                             line=dict(color=LENSED_COLOR, width=1.6)))
     base_layout(fig, "频率 f [Hz]", "累积 SNR", x_log=True)
     return fig
 

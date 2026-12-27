@@ -29,7 +29,7 @@ from core.waveform import (
     newtonian_time_to_merger_s,
 )
 from ui.components import callout, page_header, section_header, stat_card
-from ui.plots import base_layout
+from ui.plots import UNLENSED_COLOR, LENSED_COLOR, base_layout
 from ui.session_state import invalidate_after_lensing, invalidate_lens_and_downstream
 
 SOURCE_KEY = "waveform_last_result"
@@ -365,11 +365,11 @@ def _plot_spectra(source, lensed) -> go.Figure:
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(x=frequencies, y=np.abs(source_hp), mode="lines", name="未透镜 |h₊|",
-                   line=dict(color="#8b9bb0", width=1.2))
+                   line=dict(color=UNLENSED_COLOR, width=1.1, dash="dash"))
     )
     fig.add_trace(
         go.Scatter(x=frequencies, y=np.abs(lensed_hp), mode="lines", name="透镜化 |h₊|",
-                   line=dict(color="#f78fb3", width=1.3))
+                   line=dict(color=LENSED_COLOR, width=1.4))
     )
     base_layout(fig, "频率 f [Hz]", "|h̃₊(f)|", x_log=True, y_log=True)
     return fig
@@ -383,13 +383,13 @@ def _plot_time(source, lensed) -> go.Figure:
     fig.add_trace(
         go.Scatter(
             x=source.times_s[source_mask], y=source.hp_td[source_mask], mode="lines",
-            name="未透镜 h₊(t)", line=dict(color="#8b9bb0", width=1.0),
+            name="未透镜 h₊(t)", line=dict(color=UNLENSED_COLOR, width=1.0, dash="dash"),
         )
     )
     fig.add_trace(
         go.Scatter(
             x=lensed.times_s[lensed_mask], y=lensed.hp_td[lensed_mask], mode="lines",
-            name="透镜化 h₊(t)", line=dict(color="#6dd3ce", width=1.1),
+            name="透镜化 h₊(t)", line=dict(color=LENSED_COLOR, width=1.2),
         )
     )
     base_layout(fig, "时间 t [s]（PyCBC 原生并合时间约定）", "应变 h₊(t)")

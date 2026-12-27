@@ -17,7 +17,7 @@ from core.estimation.sampling import BilbyDynestyResult, run_bilby_dynesty
 from core.waveform import BinaryParameters, WaveformGrid, WaveformRequest, generate_waveform
 from ui.components import callout, page_header, section_header, stat_card
 from ui.detector_controls import custom_detector_parameters, last_detector_choice
-from ui.plots import base_layout
+from ui.plots import LENSED_COLOR, SERIES_COLORS, base_layout
 from ui.session_state import invalidate_estimation_result
 from ui.theory_blocks import estimation_theory
 
@@ -85,7 +85,7 @@ def _source_line(source, source_label: str) -> None:
 
 def _convergence_figure(histories: dict[str, tuple[float, ...]]) -> go.Figure:
     fig = go.Figure()
-    colors = {"PSO": "#6dd3ce", "RT-PSO-BR": "#f2c14e"}
+    colors = {"PSO": SERIES_COLORS[0], "RT-PSO-BR": SERIES_COLORS[1]}
     for name, history in histories.items():
         fig.add_trace(
             go.Scatter(
@@ -299,7 +299,7 @@ def _render_pso_repeats(problem: LensingEstimationProblem, repeats: dict) -> Non
     for name in repeats:
         scaled = [record["尺度恢复值"] for record in records if record["算法"] == name]
         fig.add_trace(go.Box(y=scaled, name=name, boxmean=True))
-    fig.add_hline(y=true_scale, line_dash="dash", line_color="#f2c14e", annotation_text="真值")
+    fig.add_hline(y=true_scale, line_dash="dash", line_color=LENSED_COLOR, annotation_text="真值")
     base_layout(fig, "算法", f"{scale_label} 恢复值")
     st.plotly_chart(fig, width="stretch", theme=None, key="estimation_pso_repeats_box", config={"displaylogo": False})
 

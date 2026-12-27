@@ -39,6 +39,10 @@ The interface uses a single dark research-workbench visual language: state-aware
 
 ![Theory and references page](docs/images/current_theory.png)
 
+![Waveform-page theory panel with KaTeX-rendered formulas](docs/images/current_waveform_theory.png)
+
+> Waveform/lensing comparisons now use a high-contrast blue/orange pair (unlensed dashed blue, lensed solid orange) to improve readability on the dark background.
+
 ## 1. Purpose
 
 SpaceGW-Lens aims to connect the following into a verifiable and reproducible research workflow:

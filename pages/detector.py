@@ -10,10 +10,10 @@ from core.detector import DETECTOR_BY_KEY, DETECTOR_KEYS, compute_detector_psd
 from ui.components import page_header, section_header, stat_card
 from ui.detector_controls import custom_detector_parameters
 from ui.theory_blocks import detector_theory
-from ui.plots import base_layout
+from ui.plots import SERIES_COLORS, base_layout
 
 VIEW_GRID = None
-COLORS = ["#6dd3ce", "#f2c14e", "#82baf2", "#ff9a86"]
+COLORS = list(SERIES_COLORS)
 
 
 def _detector_grid():

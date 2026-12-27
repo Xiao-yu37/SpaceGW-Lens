@@ -41,6 +41,8 @@ from core.waveform.catalog import (
     templates_for_category,
 )
 from ui.components import callout, page_header, pill, safe, section_header, stat_card
+from ui.plots import base_layout as _shared_base_layout
+from ui.plots import CROSS_COLOR, PLUS_COLOR, SERIES_COLORS
 from ui.session_state import invalidate_after_waveform
 from ui.theory_blocks import waveform_theory
 
@@ -48,16 +50,7 @@ RESULT_KEY = "waveform_last_result"
 SAVED_RUN_KEY = "waveform_saved_run_id"
 COMPARISON_KEY = "waveform_last_comparison"
 
-COMPARISON_COLORS = [
-    "#6dd3ce",
-    "#f2c14e",
-    "#82baf2",
-    "#ff9a86",
-    "#b48cf2",
-    "#8ce99a",
-    "#f78fb3",
-    "#ffd166",
-]
+COMPARISON_COLORS = list(SERIES_COLORS)
 
 STATUS_TONES = {
     "verified": "ok",
@@ -139,32 +132,7 @@ def _time_series_view(result):
 
 
 def _base_layout(fig, x_title: str, y_title: str, *, x_log: bool = False, y_log: bool = False) -> None:
-    fig.update_layout(
-        template="plotly_dark",
-        height=410,
-        margin=dict(l=68, r=18, t=26, b=58),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(color="#d9e6f2", size=12),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
-        hovermode="x unified",
-    )
-    fig.update_xaxes(
-        title_text=x_title,
-        showgrid=True,
-        gridcolor="rgba(139,189,225,0.12)",
-        zeroline=False,
-    )
-    fig.update_yaxes(
-        title_text=y_title,
-        showgrid=True,
-        gridcolor="rgba(139,189,225,0.12)",
-        zeroline=False,
-    )
-    if x_log:
-        fig.update_xaxes(type="log")
-    if y_log:
-        fig.update_yaxes(type="log")
+    _shared_base_layout(fig, x_title, y_title, x_log=x_log, y_log=y_log)
 
 
 def _time_figure(result):
@@ -176,7 +144,7 @@ def _time_figure(result):
             y=hp,
             mode="lines",
             name="h<sub>+</sub>",
-            line=dict(color="#6dd3ce", width=1.1),
+            line=dict(color=PLUS_COLOR, width=1.2),
             hovertemplate="t=%{x:.5g} s<br>h<sub>+</sub>=%{y:.3e}<extra></extra>",
         )
     )
@@ -187,7 +155,7 @@ def _time_figure(result):
                 y=hc,
                 mode="lines",
                 name="h<sub>×</sub>",
-                line=dict(color="#f2c14e", width=0.9, dash="dot"),
+                line=dict(color=CROSS_COLOR, width=1.0, dash="dot"),
                 hovertemplate="t=%{x:.5g} s<br>h<sub>×</sub>=%{y:.3e}<extra></extra>",
             )
         )
@@ -213,7 +181,7 @@ def _amplitude_figure(result):
                 y=hp_abs[hp_mask],
                 mode="lines",
                 name="|h<sub>+</sub>|",
-                line=dict(color="#6dd3ce", width=1.2),
+                line=dict(color=PLUS_COLOR, width=1.25),
                 hovertemplate="f=%{x:.5g} Hz<br>|h<sub>+</sub>|=%{y:.3e}<extra></extra>",
             )
         )
@@ -224,7 +192,7 @@ def _amplitude_figure(result):
                 y=hc_abs[hc_mask],
                 mode="lines",
                 name="|h<sub>×</sub>|",
-                line=dict(color="#f2c14e", width=0.9, dash="dot"),
+                line=dict(color=CROSS_COLOR, width=1.0, dash="dot"),
                 hovertemplate="f=%{x:.5g} Hz<br>|h<sub>×</sub>|=%{y:.3e}<extra></extra>",
             )
         )

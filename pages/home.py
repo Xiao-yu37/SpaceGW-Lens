@@ -4,9 +4,17 @@ from __future__ import annotations
 import streamlit as st
 
 from core.context import AppContext
+from core.examples import run_point_mass_demo
 from core.navigation import NAVIGATION
+from core.report import build_session_report
 from core.waveform.catalog import PROBE_DATE, status_counts, TESTED_LALSUITE_VERSION, TESTED_PYCBC_VERSION
 from ui.components import flow_step, module_card, pill, safe, section_header, stat_card
+from ui.session_state import (
+    ANALYSIS_SNR_KEY,
+    LENSING_RESULT_KEY,
+    WAVEFORM_RESULT_KEY,
+    invalidate_after_waveform,
+)
 
 FLASH_KEY = "spacegw_home_flash"
 
@@ -124,6 +132,40 @@ def render(ctx: AppContext) -> None:
         unsafe_allow_html=True,
     )
 
+    st.markdown(
+        """
+        <div class="sgw-card" style="margin-bottom:.7rem;">
+          <div class="sgw-kicker">One-click experiment</div>
+          <p><strong>开始一次完整模拟实验</strong>：真实生成 IMRPhenomD 3e4+3e4 M☉ 波形，
+          应用点质量透镜（M_L=1e8 M☉, y=1），计算 LISA PSD 加权 SNR，并跳转到分析页；
+          参数估计可继续在 05 模块运行。</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    if st.button("开始一次完整模拟实验", type="primary", key="home_full_demo"):
+        try:
+            with st.spinner("正在运行波形 → 点质量透镜 → LISA SNR 示例..."):
+                demo = run_point_mass_demo()
+            invalidate_after_waveform()
+            st.session_state[WAVEFORM_RESULT_KEY] = demo["source"]
+            st.session_state[LENSING_RESULT_KEY] = demo["lensed"]
+            st.session_state[ANALYSIS_SNR_KEY] = {
+                "detector": "lisa",
+                "mode": "plus",
+                "psd_result": demo["psd_result"],
+                "lensed": demo["lensed_snr"],
+                "unlensed": demo["unlensed_snr"],
+            }
+            st.session_state["analysis_detector"] = "lisa"
+            st.session_state["analysis_mode"] = "plus"
+            st.session_state.pop("waveform_saved_run_id", None)
+            st.session_state.pop("waveform_last_comparison", None)
+            st.query_params["page"] = "analysis"
+            st.rerun()
+        except Exception as exc:
+            st.error(f"一键示例失败：{type(exc).__name__}: {exc}")
+
     runs_total = len(ctx.run_store.list_runs())
     stats = st.columns(4)
     with stats[0]:
@@ -224,6 +266,54 @@ def render(ctx: AppContext) -> None:
             f'LALSuite {safe(TESTED_LALSUITE_VERSION)}，检查日期 {safe(PROBE_DATE)}。'
             "检查只确认调用兼容性，不代表模板在任意质量、自旋或空间探测器波段都适用。</div>",
             unsafe_allow_html=True,
+        )
+
+    section_header("实验报告", "从当前会话的真实结果生成 Markdown 并保存")
+    report_run_id = st.session_state.get("home_report_run_id")
+    if st.button("生成当前实验报告", key="generate_session_report"):
+        report_run = None
+        try:
+            report = build_session_report(ctx, st.session_state)
+            report_run = ctx.run_store.create(
+                module="session-report",
+                name="当前会话实验报告",
+                description="根据当前浏览器会话中最后一次有效计算结果生成的 Markdown 报告。",
+                config={
+                    "generated_at_utc": report.splitlines()[2] if len(report.splitlines()) > 2 else "",
+                    "scope": "current_session",
+                },
+                tags=("report", "session"),
+            )
+            ctx.run_store.set_status(report_run.run_id, "running")
+            ctx.run_store.save_bytes_artifact(
+                report_run.run_id,
+                "report.md",
+                report.encode("utf-8"),
+                kind="markdown",
+                description="当前会话实验报告",
+            )
+            ctx.run_store.set_status(report_run.run_id, "completed")
+            st.session_state["home_report_markdown"] = report
+            st.session_state["home_report_run_id"] = report_run.run_id
+            st.session_state[FLASH_KEY] = ("success", f"实验报告已保存：{report_run.run_id}")
+            st.rerun()
+        except Exception as exc:
+            if report_run is not None:
+                try:
+                    ctx.run_store.set_status(report_run.run_id, "failed", error=str(exc))
+                except Exception:
+                    pass
+            st.error(f"生成实验报告失败：{type(exc).__name__}: {exc}")
+    report_markdown = st.session_state.get("home_report_markdown")
+    if report_run_id:
+        st.caption(f"最近报告运行：{report_run_id}（results/runs/.../artifacts/report.md）")
+    if report_markdown:
+        st.download_button(
+            "下载实验报告 Markdown",
+            data=report_markdown,
+            file_name="spacegw_lens_report.md",
+            mime="text/markdown",
+            key="download_session_report",
         )
 
     section_header("实验记录", "每个运行目录包含 manifest.json 与 artifacts/")

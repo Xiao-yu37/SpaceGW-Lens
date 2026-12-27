@@ -2,29 +2,32 @@
 from __future__ import annotations
 
 import plotly.graph_objects as go
+import streamlit as st
 
 
 def base_layout(fig: go.Figure, x_title: str, y_title: str, *, x_log: bool = False, y_log: bool = False) -> None:
+    paper = bool(st.session_state.get("chart_theme_paper", False))
     fig.update_layout(
-        template="plotly_dark",
+        template="plotly_white" if paper else "plotly_dark",
         height=410,
         margin=dict(l=72, r=18, t=26, b=58),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(color="#d9e6f2", size=12),
+        paper_bgcolor="#ffffff" if paper else "rgba(0,0,0,0)",
+        plot_bgcolor="#ffffff" if paper else "rgba(0,0,0,0)",
+        font=dict(color="#1c2733" if paper else "#d9e6f2", size=12),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
         hovermode="x unified",
     )
+    grid_color = "rgba(40,65,90,0.16)" if paper else "rgba(139,189,225,0.12)"
     fig.update_xaxes(
         title_text=x_title,
         showgrid=True,
-        gridcolor="rgba(139,189,225,0.12)",
+        gridcolor=grid_color,
         zeroline=False,
     )
     fig.update_yaxes(
         title_text=y_title,
         showgrid=True,
-        gridcolor="rgba(139,189,225,0.12)",
+        gridcolor=grid_color,
         zeroline=False,
     )
     if x_log:

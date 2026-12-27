@@ -1,6 +1,7 @@
 """Page 05: real lens-parameter estimation with PSO, RT-PSO-BR and Bilby."""
 from __future__ import annotations
 
+import csv
 import io
 import json
 import math
@@ -223,6 +224,80 @@ def _render_pso(problem, results: dict) -> None:
             stat_card("χ²", f"{refined.objective:.5g}", "局部精修后")
 
 
+def _render_pso_repeats(problem: LensingEstimationProblem, repeats: dict) -> None:
+    records = []
+    for name, runs in repeats.items():
+        for run in runs:
+            params = problem.lens_parameters_from_vector(run["refined_vector"])
+            scale = params.mass_lens_msun if problem.lens_kind == "point_mass" else params.sigma_v_kms
+            records.append(
+                {
+                    "算法": name,
+                    "重复": int(run["repeat_index"]) + 1,
+                    "种子": int(run["seed"]),
+                    "精修 χ²": float(run["refined_chi2"]),
+                    "尺度恢复值": float(scale),
+                    "y 恢复值": float(params.source_position_y),
+                    "评估次数": int(run["evaluations"]),
+                    "耗时 [s]": float(run["elapsed_seconds"]),
+                    "精修成功": bool(run["refined_success"]),
+                }
+            )
+    st.markdown("#### PSO / RT-PSO-BR 重复实验")
+    st.caption(
+        "每次重复独立初始化；种子为 pso_seed + 重复编号，粒子数、迭代数和边界相同。"
+        "重复统计仅描述当前预算下的波动，不替代后验采样。"
+    )
+    st.dataframe(records, hide_index=True)
+
+    scale_label = "M_L [M☉]" if problem.lens_kind == "point_mass" else "σ_v [km/s]"
+    true_scale = (
+        problem.true_parameters.mass_lens_msun
+        if problem.lens_kind == "point_mass"
+        else problem.true_parameters.sigma_v_kms
+    )
+    stats = []
+    for name, runs in repeats.items():
+        scaled = [record["尺度恢复值"] for record in records if record["算法"] == name]
+        chi2 = [record["精修 χ²"] for record in records if record["算法"] == name]
+        ys = [record["y 恢复值"] for record in records if record["算法"] == name]
+        stats.append(
+            {
+                "算法": name,
+                "重复次数": len(runs),
+                "χ² 均值": float(np.mean(chi2)),
+                "χ² 标准差": float(np.std(chi2, ddof=0)),
+                "尺度均值": float(np.mean(scaled)),
+                "尺度标准差": float(np.std(scaled, ddof=0)),
+                "尺度中位数": float(np.median(scaled)),
+                "y 均值": float(np.mean(ys)),
+                "y 标准差": float(np.std(ys, ddof=0)),
+            }
+        )
+    st.dataframe(stats, hide_index=True)
+
+    fig = go.Figure()
+    for name in repeats:
+        scaled = [record["尺度恢复值"] for record in records if record["算法"] == name]
+        fig.add_trace(go.Box(y=scaled, name=name, boxmean=True))
+    fig.add_hline(y=true_scale, line_dash="dash", line_color="#f2c14e", annotation_text="真值")
+    base_layout(fig, "算法", f"{scale_label} 恢复值")
+    st.plotly_chart(fig, width="stretch", theme=None, key="estimation_pso_repeats_box", config={"displaylogo": False})
+
+    buffer = io.StringIO()
+    buffer.write("\ufeff")
+    writer = csv.DictWriter(buffer, fieldnames=list(records[0].keys()))
+    writer.writeheader()
+    writer.writerows(records)
+    st.download_button(
+        "下载重复实验 CSV",
+        data=buffer.getvalue().encode("utf-8-sig"),
+        file_name="spacegw_lens_pso_repeats.csv",
+        mime="text/csv",
+        key="download_pso_repeats",
+    )
+
+
 def _render_bilby(problem, result: BilbyDynestyResult) -> None:
     cards = st.columns(4)
     with cards[0]:
@@ -429,6 +504,13 @@ def render(ctx: AppContext) -> None:
             nlive = bilby_cols[0].number_input("Bilby nlive", min_value=10, value=40, step=10, key="est_nlive")
             dlogz = bilby_cols[1].number_input("Bilby dlogz", min_value=0.1, value=5.0, step=0.5, key="est_dlogz")
             bilby_seed = bilby_cols[2].number_input("Bilby 随机种子", min_value=0, value=77, step=1, key="est_bilby_seed")
+            repeat_count = st.selectbox(
+                "PSO 重复次数",
+                options=[1, 5, 10, 20],
+                index=0,
+                key="est_pso_repeats",
+                help="重复实验使用 pso_seed + index；每次运行独立初始化粒子，预算保持不变。",
+            )
             st.caption(
                 "Bilby+Dynesty 的真实采样时间随 SNR、nlive、dlogz 与频率步长变化；高 SNR、小 dlogz 会明显更慢。"
                 "完整计算默认步长为 1；若用步长 4/8/16 做演示，请把它视为快速近似，不能与步长 1 的结果直接等价比较。"
@@ -469,6 +551,7 @@ def render(ctx: AppContext) -> None:
                     "pso_particles": int(particles),
                     "pso_iterations": int(iterations),
                     "pso_seed": int(pso_seed),
+                    "pso_repeats": int(repeat_count),
                     "bilby_nlive": int(nlive),
                     "bilby_dlogz": float(dlogz),
                     "bilby_seed": int(bilby_seed),
@@ -482,17 +565,42 @@ def render(ctx: AppContext) -> None:
                 names = ["PSO", "RT-PSO-BR"] if algorithm == "PSO vs RT-PSO-BR" else [algorithm]
                 pso_results = {}
                 histories = {}
-                with st.spinner("PSO/RT-PSO-BR 全局搜索及局部精修中..."):
+                repeat_records: dict[str, list[dict]] = {}
+                with st.spinner(f"PSO/RT-PSO-BR 全局搜索及局部精修中（每算法 {repeat_count} 次）..."):
                     for name in names:
-                        raw, refined, config = _run_pso_for_problem(
-                            problem, name, int(particles), int(iterations), int(pso_seed)
-                        )
+                        runs: list[dict] = []
+                        first = None
+                        for repeat_index in range(int(repeat_count)):
+                            seed = int(pso_seed) + repeat_index
+                            raw, refined, config = _run_pso_for_problem(
+                                problem, name, int(particles), int(iterations), seed
+                            )
+                            if first is None:
+                                first = (raw, refined, config)
+                            runs.append(
+                                {
+                                    "algorithm": name,
+                                    "repeat_index": repeat_index,
+                                    "seed": seed,
+                                    "raw_chi2": float(raw.best_objective),
+                                    "refined_chi2": float(refined.objective),
+                                    "raw_vector": raw.best_vector.tolist(),
+                                    "refined_vector": refined.vector.tolist(),
+                                    "evaluations": int(raw.evaluations),
+                                    "elapsed_seconds": float(raw.elapsed_seconds),
+                                    "refined_success": bool(refined.success),
+                                    "topology": config.topology,
+                                    "reflection": bool(config.reflection),
+                                }
+                            )
+                        raw, refined, config = first
                         pso_results[name] = {
                             "raw": raw,
                             "refined": refined,
                             "config": config,
                         }
                         histories[name] = np.asarray(raw.history).tolist()
+                        repeat_records[name] = runs
                 run_payload["pso"] = {
                     name: {
                         "raw_best_vector": data["raw"].best_vector.tolist(),
@@ -510,6 +618,7 @@ def render(ctx: AppContext) -> None:
                 }
                 run_payload["pso_results"] = pso_results
                 run_payload["pso_histories"] = histories
+                run_payload["pso_repeats"] = repeat_records
             elif algorithm == "Bilby + Dynesty":
                 with st.spinner("Bilby + Dynesty 嵌套采样中；高 SNR 或小 dlogz 可能需要数分钟..."):
                     bilby = run_bilby_dynesty(
@@ -567,6 +676,8 @@ def render(ctx: AppContext) -> None:
 
     if "pso_results" in payload:
         _render_pso(problem, payload["pso_results"])
+    if payload.get("pso_repeats"):
+        _render_pso_repeats(problem, payload["pso_repeats"])
     if "bilby" in payload:
         _render_bilby(problem, payload["bilby"])
 

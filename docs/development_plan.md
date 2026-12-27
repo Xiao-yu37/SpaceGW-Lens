@@ -33,11 +33,11 @@
 - [x] 建立其余五页面的阶段状态、目录信息和接口说明，明确标识尚未实现的物理计算。
 - [x] 建立模板元数据目录，记录八种模板的分类、域、阶段和实测兼容性。
 - [x] 在项目 `.venv` 中安装 UI/测试依赖（用户确认后执行）。
-- [x] 编写第一阶段测试并在 WSL 实际运行（当前全量 106 passed）。
+- [x] 编写第一阶段测试并在 WSL 实际运行（当前全量 108 passed）。
 - [x] 启动 Streamlit 并验证六页面可运行（AppTest、真实 HTTP 与 Chrome 渲染）。
 - [x] 建立本地 Git 仓库、`.gitignore`、`.gitattributes` 与 GPL-3.0 许可说明。
 - [x] 完成 GitHub 仓库创建、认证、首次推送和 CI 工作流实跑（<https://github.com/Xiao-yu37/SpaceGW-Lens>；首次 CI 87 passed）。
-- [x] 阶段 2–7 的初版集成：多模板比较、点质量/SIS 波光学、PSD/SNR、PSO/RT-PSO-BR/Bilby 与探测器有效 PSD；当前全量 106 passed。
+- [x] 阶段 2–7 的初版集成：多模板比较、点质量/SIS 波光学、PSD/SNR、PSO/RT-PSO-BR/Bilby 与探测器有效 PSD；当前全量 108 passed。
 - [ ] 阶段 8：Docker 镜像/容器与 GitHub 已完成；剩余干净 Linux 第二环境、跨机器复跑、报告与 PPT。
 
 ### 交付物

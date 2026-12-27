@@ -159,7 +159,7 @@ LALSuite versions >= 7.25 require data files from the LALSuite waveform data dis
 - **LISA 大质量窄带**：`m1=m2=1e6 M_sun`、`D_L=6608 Mpc`、`f=4e-4–2.2e-3 Hz`、`delta_f=1/2^18 Hz`、`nyquist_factor=2`。TaylorF2、TaylorT4、SpinTaylorT4、IMRPhenomD、IMRPhenomXAS、IMRPhenomPv2 直接生成成功；有效频点 472 个。SEOBNRv4 在 `nyquist_factor=2` 和 4 时因 `Ringdown frequency > Nyquist frequency` 失败，自动重试到 8 后成功，时间样点由 2304 增加到 9216，活动频带与分析频率网格不变。
 - **三维自旋/进动**：`m1=30 M_sun`、`m2=25 M_sun`、`spin1=(0.2,0.1,0.1)`、`spin2=(-0.1,0.05,0)`；SpinTaylorT4 和 IMRPhenomPv2 均成功生成。TaylorT4 在零自旋下成功，非零自旋失败。
 - **频域/时域约定**：IMRPhenomD 的原生时域波形与 PyCBC 频域逆变换的峰值时间一致（约 `t=-0.004883 s`），瞬时频率均随时间升高；旧脚本中的手工 `np.fft.fft` 约定得到镜像的时间序列（瞬时频率随时间降低），因此阶段 2 采用 PyCBC 的 `to_timeseries`/`to_frequencyseries` 约定，没有复用旧脚本的时域转换函数。
-- **自动测试**：上述路径已进入 `tests/test_waveform.py` 和 `tests/test_app.py`；当前整套测试 106 passed。
+- **自动测试**：上述路径已进入 `tests/test_waveform.py` 和 `tests/test_app.py`；当前整套测试 108 passed。
 - **界面实跑**：真实 Chrome 中打开 `?page=waveform`，提交默认 LISA 参数，页面显示真实时域/频域/相位图；切换标签页并点击“保存到实验记录”后，创建包含 `manifest.json`、`waveform.json` 和 `waveform.npz` 的真实运行记录。
 
 ## 6. 许可检查
@@ -190,7 +190,7 @@ LALSuite versions >= 7.25 require data files from the LALSuite waveform data dis
 
 安装后运行状态：
 
-- 当前全量测试：`106 passed`，命令：`.venv/bin/python -m pytest -q`（2026-12-27，第二轮自定义探测器与第七页/理论面板后）。
+- 当前全量测试：`108 passed`，命令：`.venv/bin/python -m pytest -q`（2026-12-27，第二轮一键示例/报告/PSO 重复实验后）。
 - 七页面 AppTest 逐页通过；首页环境体检按钮能创建真实运行记录和产物；波形页面可通过表单真实生成并保存运行记录。
 - `scripts/check_env.py` 与 `scripts/run_app.sh` 已提供。
 - 实际 Streamlit 服务于 2026-12-27 启动在 `http://127.0.0.1:8501`，`/_stcore/health` 返回 `ok`，根路径 HTTP 200。
@@ -208,7 +208,7 @@ LALSuite versions >= 7.25 require data files from the LALSuite waveform data dis
 
 ## 9. 阶段 3–8 实施更新（2026-12-27 晚间）
 
-- 当前测试：`106 passed`；真实 AppTest 覆盖七页渲染、波形表单/保存、透镜表单/保存、分析页 SNR、探测器切换后的结果失效和参数估计 PSO 表单。
+- 当前测试：`108 passed`；真实 AppTest 覆盖七页渲染、波形表单/保存、透镜表单/保存、分析页 SNR、探测器切换后的结果失效、一键示例、报告生成和参数估计 PSO 表单。
 - 点质量透镜：以 Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1 Eq. (17) 为解析定义，保留 Gamma/Kummer 级数、y=0 轴上解和 PyCBC 共轭约定；增加 mpmath 80 位 Eq. (17) 基准。Kummer 级数不可靠时优先使用 mpmath Eq. (17)，Eq. (18) 高频几何极限仅在 `w>300` 且 `w y²>1000` 时使用；高 w、小 y 有专门回归测试；第二像时间方向测试保留。
 - SIS：使用 Matsunaga & Yamamoto 级数；F 对 PyCBC 同样取共轭。`w≤50` 尝试精确级数（双精度不足时转 mpmath），高 w 使用 SIS 自身的几何极限并在诊断中列出回退频点。典型 LISA SIS 参数在 σ_v≈200 km/s 时位于高 w，σ_v≈20 km/s 时进入 w≈0.4–2.2 的波光学区。
 - PSD/SNR：采用 PyCBC `analytical_space` 的天空/偏振平均有效灵敏度：LISA SciRD 解析曲线、Taiji 解析曲线、TianQin 拟合曲线。曾尝试调用 LISA 半解析曲线，但它内部需要从 Zenodo 获取 `AvFXp2_Raw.npy`，网络失败；未成功下载该文件，随后改用不需要该数据的 SciRD 曲线。项目不将 TDI X 通道 PSD 直接套在未做 TDI 响应的源端波形上。

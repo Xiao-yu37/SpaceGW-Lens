@@ -15,10 +15,13 @@ All notable changes to SpaceGW-Lens are recorded here.
 - Added shared session-state invalidation so a new waveform clears lensing/SNR/estimation payloads, a new lens result clears analysis/estimation, and detector/polarization changes clear SNR and scan results; saved experiment records are untouched.
 - Connected the custom detector's arm length, acceleration noise and OMS noise to detector-page PSDs, lensed/unlensed SNR and cumulative SNR, parameter-estimation PSD/noise generation, and estimation result metadata.
 - Added the seventh "理论基础与参考文献" page with grouped, DOI/arXiv-linked references and explicit code mappings, plus compact citation-backed theory panels on the waveform, analysis, estimation and detector pages.
+- Added a one-click home experiment (IMRPhenomD 3e4+3e4 M☉ → point-mass lens → LISA SNR) that uses the same real calculation path and jumps to the analysis page.
+- Added a session report generator that writes the current real results to a Markdown artifact and run record, and a white-background chart toggle for paper/report figures.
+- Added PSO/RT-PSO-BR repeated experiments (1/5/10/20), a statistics table, a recovered-scale box plot, and CSV download.
 
 ### Verified
 
-- 106 tests pass locally, including mpmath Eq. (17) accuracy checks, high-w/small-y regressions, axial solution, geometric-limit guard, second-image direction, Gaussian-noise statistics, SIS timing guards, noisy/noiseless recovery, and custom-detector propagation into estimation.
+- 108 tests pass locally, including mpmath Eq. (17) accuracy checks, high-w/small-y regressions, axial solution, geometric-limit guard, second-image direction, Gaussian-noise statistics, SIS timing guards, noisy/noiseless recovery, custom-detector propagation into estimation, the one-click demo, and session report artifacts.
 
 ## [0.7.0] - 2026-12-27
 

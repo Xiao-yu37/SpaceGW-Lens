@@ -54,7 +54,9 @@ def test_initial_home_and_seven_pages_render(isolated_app_env):
 def test_home_environment_snapshot_button_creates_real_run(isolated_app_env):
     at = _new_app().run()
     assert not at.exception
-    at.button[0].click().run()
+    buttons = [item for item in at.button if item.label == "保存当前环境体检记录"]
+    assert buttons
+    buttons[0].click().run()
     assert not at.exception
     assert any("环境体检记录已保存" in str(item.value) for item in at.success)
 
@@ -66,6 +68,33 @@ def test_home_environment_snapshot_button_creates_real_run(isolated_app_env):
     assert record.status == "completed"
     assert record.artifacts
     assert record.artifacts[0].path == "artifacts/environment.json"
+
+
+def test_home_session_report_generation_saves_markdown(isolated_app_env):
+    at = _new_app().run()
+    buttons = [item for item in at.button if item.label == "生成当前实验报告"]
+    assert buttons
+    buttons[0].click().run()
+    assert not at.exception
+    assert any("实验报告已保存" in str(item.value) for item in at.success)
+    runs = RunStore(isolated_app_env / "results" / "runs").list_runs()
+    reports = [run for run in runs if run.module == "session-report"]
+    assert reports
+    assert any(artifact.path == "artifacts/report.md" for artifact in reports[0].artifacts)
+
+
+def test_home_one_click_demo_populates_analysis(isolated_app_env):
+    at = _new_app().run()
+    assert not at.exception
+    starters = [item for item in at.button if item.label == "开始一次完整模拟实验"]
+    assert starters
+    starters[0].click().run()
+    assert not at.exception
+    assert at.sidebar.radio[0].value == "04 透镜化信号分析"
+    markdown_text = _markdown_text(at)
+    assert "透镜化信号分析" in markdown_text
+    assert "透镜化 SNR" in markdown_text
+    assert not at.error
 
 
 def test_waveform_form_generates_and_saves_a_real_run(isolated_app_env):

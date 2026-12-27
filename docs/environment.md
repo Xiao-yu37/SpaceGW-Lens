@@ -10,9 +10,9 @@
 1. WSL 科研环境可用，`/root/pycbc-env` 中 PyCBC、LALSuite、Bilby、Dynesty 和主要 LISA 工具包均可导入，`pip check` 无损坏依赖。
 2. 初始缺失的 Python 包：`streamlit`、`plotly`、`pytest`。
 3. WSL 中有可参考的旧科研脚本，但没有名为 SpaceGW-Lens 的完整六页面平台。
-4. 在快速兼容性测试中，八种模板有 7 种能生成测试波形；`SEOBNRv4_ROM` 因缺少 LAL 官方数据文件 `SEOBNRv4ROM_v3.0.hdf5` 失败。
+4. 在初始快速兼容性测试中，八种模板有 7 种能生成测试波形；`SEOBNRv4_ROM` 当时因缺少 LAL 官方数据文件 `SEOBNRv4ROM_v3.0.hdf5` 失败。该文件现已补齐并验证，见第 9 节。
 5. `TaylorT4` 是 LAL 的非自旋模板：非零自旋会报错，零自旋可以生成。
-6. Docker、GitHub CLI、Git 全局身份和 GitHub 认证当前不存在。Docker 部署和远程 GitHub 推送必须等这些条件补齐并取得用户确认。
+6. 初始检查时 Docker、GitHub CLI、Git 全局身份和 GitHub 认证不存在；阶段 8 已补齐 Docker、GitHub CLI 与 GitHub 授权，见第 9 节。
 
 ## 2. Python 与依赖
 
@@ -69,7 +69,7 @@
 | Git 全局 `user.email` | 未设置 |
 | Git 凭据文件 | 未发现 `~/.git-credentials` |
 | SSH 密钥 | 未发现 `~/.ssh/id_ed25519` 或 `id_rsa` |
-| GitHub CLI (`gh`) | 未安装 |
+| GitHub CLI (`gh`) | 初始未安装；阶段 8 安装 2.108.0 |
 | GitHub 配置目录 | 未发现 `~/.config/gh/hosts.yml` |
 | Docker | 初始检查时未安装；阶段 8 已在 WSL 安装 29.1.3，见第 9 节 |
 | Windows Git | 未安装 |
@@ -216,5 +216,5 @@ LALSuite versions >= 7.25 require data files from the LALSuite waveform data dis
 - Docker：已在 WSL 安装 Docker Engine 29.1.3 并运行。Docker Hub registry 连接被重置；已从 `mirror.gcr.io` 和 `public.ecr.aws` 成功拉取同一官方 `python:3.11-slim-bookworm` 基础镜像并本地 tag，镜像构建使用该本地基础。
 - 发现并修复构建期问题：`astropy==8.0.3` 的 PyPI 轮子要求 Python ≥3.12，不能显式写入 Python 3.11 的 requirements；依赖改为由 PyCBC 解析并安装其兼容的 astropy 8.0.3 wheel。
 - SEOBNRv4_ROM 数据：从 Zenodo 官方记录（14999310）下载 `SEOBNRv4ROM_v3.0.hdf5` 到 `data/lal/`，大小 333,279,176 字节，MD5 `bb0eab9ae721af6abd06c4872b13e477` 与官方记录一致。宿主 WSL 的一次 Python 3.11.18 解释器临时段错误经 WSL 重启后恢复；重启后用项目生成器在恒星级（55 M☉，20–512 Hz）和 LISA 大质量（2×10⁶ M☉，0.4–2.2 mHz）工况均成功生成 SEOBNRv4_ROM（分别得到 1969 与 472 个活动频点）。官方数据自身标注有效总质量 2–500 M☉（f_lower≥20 Hz）；LISA 大质量结果依赖 LAL 对超出数据标称范围行为的处理。
-- GitHub：本地 repo 仍无远程、无 `user.name/user.email`、无 SSH/gh；WSL 中 github.com 解析到回环地址 127.0.0.1。CI 工作流已写入 `.github/workflows/ci.yml`，但远程推送和 Actions 实跑尚不能完成。
+- GitHub：安装 GitHub CLI 2.108.0；通过设备码授权 `Xiao-yu37`，追加 `workflow` scope 后，已创建公共仓库 <https://github.com/Xiao-yu37/SpaceGW-Lens> 并推送 `main`。CI 工作流 `.github/workflows/ci.yml` 首次运行 [52084463326](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) 已通过（Ubuntu 22.04 / Python 3.11，`87 passed, 1 warning`）。
 - Docker/跨机器：镜像已构建、容器健康检查通过；第二台物理机器尚未实测。

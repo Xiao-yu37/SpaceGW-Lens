@@ -5,6 +5,10 @@
 
 当前版本：**v0.7.0（阶段 2–7 真实计算已接入，阶段 8 部署与交付收尾）**
 
+[![tests](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/workflows/ci.yml/badge.svg)](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/workflows/ci.yml)
+
+**GitHub 仓库：** <https://github.com/Xiao-yu37/SpaceGW-Lens>
+
 > 当前版本已完成六个真实科研页面：PyCBC/LALSuite 波形生成与多模板比较、点质量与 SIS
 > 波动光学放大因子、PSD 加权 SNR 与参数扫描、PSO / RT-PSO-BR / Bilby+Dynesty 透镜参数估计，
 > 以及 LISA / 太极 / 天琴 / 自定义有效 PSD。未实现或受数据限制的部分会明确标注，
@@ -54,12 +58,12 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 - 参数扫描、累计 SNR 分析和参数估计：PSO / RT-PSO-BR 的同预算二维透镜搜索与有界局部精修，以及真实的 Bilby+Dynesty 后验采样；
 - 87 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量/SIS 数值验证、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、六页与表单回归）；
 - Streamlit 实跑与浏览器渲染验证。
+- GitHub 公共仓库 [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) 已创建，`main` 分支已推送；GitHub Actions [首次运行](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) 通过，Linux CI 中 `87 passed, 1 warning`。
 
 尚未完成/受限：
 
-- Docker 镜像已构建并健康运行；跨机器第二台实跑和 GitHub Actions 实际运行仍需外部环境；
-- GitHub 账号已收到（[Xiao-yu37](https://github.com/Xiao-yu37)），但该账号下尚无 `SpaceGW-Lens` 仓库，本机也没有可用的 GitHub 认证；创建仓库和推送需要在本机完成一次 GitHub 授权；
-- 完整课程报告/PPT 与发布说明。
+- 跨机器第二台设备实跑和完整课程报告/PPT 仍需外部环境或后续工作；
+- LALSuite 的 SEOBNRv4_ROM 官方数据文件不随 Git 分发，干净环境需要按上方说明单独放入 `data/lal/`。
 
 ## 3. 已验证环境
 
@@ -207,17 +211,16 @@ bash scripts/run_app.sh
 
 ## 10. 当前阶段限制与下一步
 
-本仓库当前定位为课程/科研原型，不应直接用于真实探测结论的发布。阶段 8 收尾事项：
+本仓库当前定位为课程/科研原型，不应直接用于真实探测结论的发布。已完成的阶段 8 交付包括 Docker 镜像、GitHub 仓库与 CI 工作流；剩余事项：
 
-- Docker 镜像构建、容器启动和健康检查；
-- 干净 Linux 安装与跨机器第二次实跑；
-- GitHub 远程仓库、Actions 实际运行和发布标签；
+- 干净 Linux 第二环境与第二台机器实跑；
+- GitHub Release 标签与发布说明；
 - 课程报告/PPT 与最终理论/实验说明。
 
 单个 Bilby+Dynesty 高 SNR 后验可能需要数分钟；页面提供可调 `nlive`、`dlogz`、频率抽样步长和中 SNR 默认源。第一版估计只搜索透镜尺度参数与 y，源参数、透镜红移和 SIS 距离固定。
 
 ### 当前阻塞
 
-- **GitHub**：本地 Git 仓库在 `main`，环境没有 GitHub 凭据、SSH key 或 `gh`；`github.com` 在 WSL 中解析为本地回环地址，当前无法推送。需要提供仓库地址并完成认证。
-- **Docker Hub**：Docker Engine 已安装并运行，但 `registry-1.docker.io` 连接重置；已从 `mirror.gcr.io` / `public.ecr.aws` 拉取同一 `python:3.11-slim-bookworm` 基础镜像，镜像已成功构建并通过容器健康检查。
+- **外部第二环境**：没有第二台物理机器可做交叉验收；Docker 容器作为同一宿主机上的独立运行环境已通过健康检查。
+- **Docker Hub**：`registry-1.docker.io` 连接仍可能被重置；镜像使用本地缓存的官方 `python:3.11-slim-bookworm` 基础层构建，当前镜像和容器已可用。
 

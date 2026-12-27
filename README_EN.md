@@ -4,6 +4,10 @@
 
 Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 packaging in progress)**
 
+[![tests](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/workflows/ci.yml/badge.svg)](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/workflows/ci.yml)
+
+**GitHub repository:** <https://github.com/Xiao-yu37/SpaceGW-Lens>
+
 > The six working pages cover PyCBC/LALSuite waveform generation and template
 > comparison, point-mass and SIS wave optics, PSD-weighted SNR and parameter
 > scans, lens-parameter inference with PSO / RT-PSO-BR / Bilby+Dynesty, and
@@ -55,11 +59,12 @@ Implemented and verified:
 - LISA SciRD, Taiji and TianQin sky/polarization-averaged effective PSDs plus a custom LISA-like noise model;
 - 87 automated tests covering the core, pages, numerical branch checks, PSO/Bilby and UI paths;
 - The Streamlit app was started and exercised in a real browser.
+- The public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) has been created, `main` has been pushed, and the first [Actions run](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) passed with `87 passed, 1 warning` on Linux/Python 3.11.
 
 Remaining:
 
-- GitHub remote/authentication, a second-machine run and actual Actions execution; CI workflow is provided;
-- Final course report/presentation and release notes.
+- A second-machine run and the final course report/presentation;
+- The official SEOBNRv4_ROM LALSuite data file is not distributed with Git and must be placed under `data/lal/` in a clean checkout.
 
 ## 3. Verified environment
 
@@ -185,15 +190,15 @@ Core dependency licenses were checked: PyCBC is GPLv3, LALSuite is GPL-2.0-or-la
 
 ## 10. Current limitations and next steps
 
-This repository is a course/research prototype and must not be used directly for published detection claims. Remaining stage-8 work:
+This repository is a course/research prototype and must not be used directly for published detection claims. Docker, the GitHub repository and the Actions workflow are in place; remaining stage-8 work:
 
-- Clean Linux installation and a second-machine run;
-- GitHub remote, Actions execution and release tag;
+- A clean Linux second environment and a second-machine run;
+- A GitHub release tag and release notes;
 - Course report/presentation and final theory/experiment notes.
 
 Bilby+Dynesty on a high-SNR injection can take minutes; the page exposes `nlive`, `dlogz` and a frequency-subsampling stride and defaults to a moderate-SNR source. Version 1 searches only the lens scale and y; source, lens redshift and SIS distances are fixed.
 
 ### Current blockers
 
-- **GitHub**: the account [Xiao-yu37](https://github.com/Xiao-yu37) is known, but it does not yet contain a `SpaceGW-Lens` repository and this machine has no GitHub authentication. Creating the repository and pushing require one local GitHub authorization.
-- **Docker Hub**: Docker Engine is installed and running, but `registry-1.docker.io` resets connections. The same official `python:3.11-slim-bookworm` base was pulled from `mirror.gcr.io` / `public.ecr.aws`; the image was built and the container health check passed.
+- **External second environment**: no second physical machine is available for cross-machine verification. The Docker container on this host provides a separate runtime and passed the health check.
+- **Docker Hub**: `registry-1.docker.io` may still reset connections; the image was built from a locally cached official `python:3.11-slim-bookworm` base and the current image/container are usable.

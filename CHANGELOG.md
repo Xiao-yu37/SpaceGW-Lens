@@ -27,6 +27,7 @@ All notable changes to SpaceGW-Lens are recorded here.
 - Docker image `spacegw-lens:0.7.0` built successfully and the container health endpoint returned `ok`.
 - SEOBNRv4_ROM official data file verified (333,279,176 bytes, MD5 `bb0eab9ae721af6abd06c4872b13e477`) and generated successfully in both stellar and LISA configurations.
 - All 87 tests passed with all eight templates available.
+- Public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) created and `main` pushed; first GitHub Actions run [52084463326](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) passed in 55 s with `87 passed, 1 warning` on Ubuntu 22.04/Python 3.11.
 
 ### Known limitations in 0.7.0
 
@@ -34,7 +35,7 @@ All notable changes to SpaceGW-Lens are recorded here.
 - The first-version analysis uses effective PSDs without per-source antenna response or full TDI waveform projection.
 - SIS high-w and point-mass high-w branches use geometric optics and report fallback frequencies.
 - Bilby high-SNR posteriors can require minutes; the UI exposes sampling budget and frequency-subsampling controls.
-- GitHub remote, second-machine run, report and PPT remain stage-8 items.
+- A second-machine run, report and PPT remain stage-8 items.
 
 ## [0.1.0] - 2026-12-27
 

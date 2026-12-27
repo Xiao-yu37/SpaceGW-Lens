@@ -350,14 +350,14 @@ SpaceGW-Lens/
 ## 7. GitHub 与许可
 
 - 本地初始化 Git 仓库，默认分支 `main`，附 `.gitignore`、`.gitattributes`。
-- GitHub 远程创建/推送需要用户的仓库地址和认证信息。当前环境没有 Git 全局身份、GitHub 认证、SSH 密钥，因此远程推送必须先补齐这些信息；不得虚构远程地址或提交身份。
+- GitHub 远程已创建为 <https://github.com/Xiao-yu37/SpaceGW-Lens>；通过 GitHub CLI 设备码完成账号授权，`main` 已推送，CI 工作流 [首次运行](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) 已通过（`87 passed, 1 warning`）。仓库地址、提交身份和认证均经过实际验证。
 - 依赖许可实测结果：PyCBC 为 GPLv3，LALSuite 为 GPL-2.0-or-later，Bilby 为 MIT，NumPy/SciPy/pandas/h5py 为 BSD 类许可。项目采用 `GPL-3.0-or-later`，后续加入的可选 LISA 依赖在发布前逐一复核。
-- CI 工作流将在测试与依赖安装可复现后加入，区分快速测试和慢速科研测试。
+- CI 工作流已加入 `.github/workflows/ci.yml`，在 push、pull_request 和手动触发时运行 Python 3.11 测试；本地 WSL 结果与远程 CI 结果分开记录。
 
 ## 8. 测试策略
 
 - 阶段 1：配置、目录覆盖、实验记录、环境快照、页面注册、六页面 AppTest 快速启动测试。
-- 阶段 2–7（已接入）：八种模板（含官方 ROM 数据）逐项真实生成、统一网格、自旋/参数校验、LISA 工况、多模板比较（共同网格与相位对齐）、点质量/SIS 波光学 F(f) 与透镜化波形、PSD 加权/累计 SNR 与参数扫描、PSO/RT-PSO-BR 二维透镜参数搜索与精修、Bilby+Dynesty 后验、LISA/Taiji/TianQin/自定义有效 PSD；真实 AppTest 覆盖六页与关键表单。阶段 8 的 GitHub 远程/跨机器验收仍在收尾。
+- 阶段 2–7（已接入）：八种模板（含官方 ROM 数据）逐项真实生成、统一网格、自旋/参数校验、LISA 工况、多模板比较（共同网格与相位对齐）、点质量/SIS 波光学 F(f) 与透镜化波形、PSD 加权/累计 SNR 与参数扫描、PSO/RT-PSO-BR 二维透镜参数搜索与精修、Bilby+Dynesty 后验、LISA/Taiji/TianQin/自定义有效 PSD；真实 AppTest 覆盖六页与关键表单。GitHub 远程已推送；阶段 8 的跨机器验收仍在收尾。
 - 阶段 3–4：点质量解析/积分/几何光学极限、SIS 自身公式的极限与收敛测试、缓存一致性。
 - 阶段 5：傅里叶约定（啁啾方向、第二像延迟）、SNR 归一化、单边 PSD 和积分频带。
 - 阶段 6：PSO 基础收敛、边界、环形邻域、反射策略、随机种子复现、PSO/RT-PSO-BR 同预算比较、Bilby 后验样本输出。
@@ -376,8 +376,8 @@ SpaceGW-Lens/
 | 相位/时间干扰未建模 | 参数估计偏差 | 第一版明确固定条件；后续联合估计和边缘化必须同步更新 PSO 与贝叶斯 |
 | PSD 单位/单双边混用 | SNR 错误 | PSD 元数据强制记录，接口只接收明确约定 |
 | 贝叶斯计算成本高 | 运行超时 | 控制采样预算，支持后台任务/记录，慢速测试分离 |
-| 缺少 Docker/GitHub 认证 | 无法完成部署和远程交付 | 列出阻塞项，等用户提供认证或确认安装；不虚构结果 |
+| 缺少 Docker/远程认证 | 无法完成部署和远程交付 | 已补齐 Docker Engine、GitHub CLI 设备码授权、远程仓库和 CI；不得虚构结果 |
 
 ## 10. 当前阶段结论
 
-阶段 1 建立了目录、配置、环境快照、实验记录、页面注册表和可验证的界面运行。阶段 2–7 已把真实计算接入：八模板波形生成/比较、点质量/SIS 波光学、PSD/SNR 与参数扫描、PSO/RT-PSO-BR/Bilby、探测器有效 PSD。第一版 SNR 使用天空/偏振平均有效灵敏度，不包含逐源天线方向图或完整 TDI 波形响应；Bilby 高 SNR 后验可能耗时较长。Docker 镜像已构建并健康运行；GitHub 远程与跨机器第二次验证仍待外部认证/环境。
+阶段 1 建立了目录、配置、环境快照、实验记录、页面注册表和可验证的界面运行。阶段 2–7 已把真实计算接入：八模板波形生成/比较、点质量/SIS 波光学、PSD/SNR 与参数扫描、PSO/RT-PSO-BR/Bilby、探测器有效 PSD。第一版 SNR 使用天空/偏振平均有效灵敏度，不包含逐源天线方向图或完整 TDI 波形响应；Bilby 高 SNR 后验可能耗时较长。Docker 镜像已构建并健康运行；公共仓库 `Xiao-yu37/SpaceGW-Lens` 已推送 `main` 并触发 CI；跨机器第二次验证仍待外部环境。

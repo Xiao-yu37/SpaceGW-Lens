@@ -3,7 +3,7 @@
 - 文档版本：1.0
 - 日期：2026-12-27
 - 对应需求：完整项目需求规格说明书 V1.0
-- 当前阶段：阶段 2–7 已接入真实计算；阶段 8 部署与交付收尾，远程 GitHub 推送待用户提供仓库与认证
+- 当前阶段：阶段 2–7 已接入真实计算；阶段 8 的 Docker、GitHub 仓库与 CI 工作流已交付，跨机器复跑与报告待收尾
 
 ## 1. 执行原则
 
@@ -36,9 +36,9 @@
 - [x] 编写第一阶段测试并在 WSL 实际运行（当前全量 87 passed）。
 - [x] 启动 Streamlit 并验证六页面可运行（AppTest、真实 HTTP 与 Chrome 渲染）。
 - [x] 建立本地 Git 仓库、`.gitignore`、`.gitattributes` 与 GPL-3.0 许可说明。
-- [ ] 准备 GitHub 远程创建所需的仓库信息和认证（当前阻塞，见第 5 节；本地首次提交同样等待提交身份）。
+- [x] 完成 GitHub 仓库创建、认证、首次推送和 CI 工作流实跑（<https://github.com/Xiao-yu37/SpaceGW-Lens>；首次 CI 87 passed）。
 - [x] 阶段 2–7 的初版集成：多模板比较、点质量/SIS 波光学、PSD/SNR、PSO/RT-PSO-BR/Bilby 与探测器有效 PSD；当前全量 87 passed。
-- [ ] 阶段 8：Docker 镜像/容器、干净 Linux、GitHub 远程/Actions、报告与 PPT。
+- [ ] 阶段 8：Docker 镜像/容器与 GitHub 已完成；剩余干净 Linux 第二环境、跨机器复跑、报告与 PPT。
 
 ### 交付物
 
@@ -286,7 +286,7 @@
 ## 11. 当前状态与剩余阻塞
 
 1. **Streamlit/Plotly/pytest 与运行时依赖**：已安装到项目 `.venv`，未修改 `/root/pycbc-env`。
-2. **GitHub**：本地仓库已有首次提交，但没有 GitHub 仓库地址、凭据、SSH key 或 `gh`；WSL 中 `github.com` 解析到回环地址。远程推送、Actions 实跑需要提供认证；不能虚构远程。
+2. **GitHub**：账号 `Xiao-yu37` 已通过 GitHub CLI 设备码授权；公共仓库 `https://github.com/Xiao-yu37/SpaceGW-Lens` 已创建并推送 `main`，CI 工作流首次运行已通过（`87 passed, 1 warning`）。真实运行历史以仓库 Actions 页面为准。
 3. **Docker**：Docker Engine 29.1.3 已在 WSL 安装并运行；已从公共镜像源取得基础镜像，本地镜像构建成功，容器健康端点返回 `ok`。Docker Hub 直连仍被重置。
 4. **SEOBNRv4_ROM 数据**：官方 333,279,176 字节文件已下载，MD5 `bb0eab9ae721af6abd06c4872b13e477` 与 Zenodo 记录一致，并已在波形模板真实生成中验证。
 5. **Windows 原生**：第一版推荐 WSL2/Docker；PyCBC/LALSuite 的 Windows 原生安装未作为支持路径。

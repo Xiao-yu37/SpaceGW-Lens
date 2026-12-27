@@ -66,7 +66,7 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 - 侧栏“白底论文图表”开关将 Plotly 图切换为白底深色字，便于论文/课程报告截图；各计算页提供可折叠的理论公式与文献入口；
 - 113 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量 Eq. (17) 高精度基准与高 w 小 y 回归、SIS 数值与时间混叠检查、高斯噪声/似然统计、自定义探测器联动、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、七页、三个示例预设、报告与工作流继承回归）；
 - Streamlit 实跑与浏览器渲染验证。
-- GitHub 公共仓库 [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) 已创建，`main` 分支已推送；GitHub Actions [首次运行](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) 通过，Linux CI 中 `87 passed, 1 warning`。
+- GitHub 公共仓库 [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) 已创建，`main` 分支已推送；GitHub Actions [最新主干运行](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52097700505) 通过，Linux CI 中 `113 passed, 1 warning`。
 
 尚未完成/受限：
 

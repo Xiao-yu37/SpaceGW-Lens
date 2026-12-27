@@ -67,7 +67,7 @@ Implemented and verified:
 - LISA SciRD, Taiji and TianQin sky/polarization-averaged effective PSDs plus a custom LISA-like noise model;
 - 113 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical and timing-alias checks, Gaussian-noise/likelihood statistics, custom-detector propagation, PSO/Bilby, seven-page, three home presets, pipeline inheritance and report paths;
 - The Streamlit app was started and exercised in a real browser.
-- The public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) has been created, `main` has been pushed, and the first [Actions run](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) passed with `87 passed, 1 warning` on Linux/Python 3.11.
+- The public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) has been created, `main` has been pushed, and the latest [Actions run](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52097700505) passed with `113 passed, 1 warning` on Linux/Python 3.11.
 
 Remaining:
 
@@ -157,7 +157,7 @@ SpaceGW-Lens/
 ├── data/                       user data (ignored by Git by default)
 ├── results/                    run records and artifacts (ignored by default)
 ├── docker/                     Dockerfile, compose file and deployment notes
-├── .github/workflows/          CI placeholder
+├── .github/workflows/          Linux CI workflow
 ├── .streamlit/config.toml
 ├── requirements*.txt
 ├── pyproject.toml

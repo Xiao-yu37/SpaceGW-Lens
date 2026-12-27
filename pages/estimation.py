@@ -186,26 +186,44 @@ def _render_pso(problem, results: dict) -> None:
         histories[name] = tuple(np.maximum(np.asarray(raw.history, dtype=float), 1e-12))
         params = problem.lens_parameters_from_vector(refined.vector)
         raw_params = problem.lens_parameters_from_vector(raw.best_vector)
+        true_scale = (
+            problem.true_parameters.mass_lens_msun
+            if problem.lens_kind == "point_mass"
+            else problem.true_parameters.sigma_v_kms
+        )
+        recovered_scale = params.mass_lens_msun if problem.lens_kind == "point_mass" else params.sigma_v_kms
+        bounds = np.asarray(problem.bounds, dtype=float)
+        spans = bounds[:, 1] - bounds[:, 0]
+        hit_boundary = [
+            parameter.label
+            for index, parameter in enumerate(problem.search_parameters)
+            if abs(refined.vector[index] - bounds[index, 0]) <= 1e-5 * spans[index]
+            or abs(refined.vector[index] - bounds[index, 1]) <= 1e-5 * spans[index]
+        ]
+        config = data["config"]
         rows.append(
             {
                 "算法": name,
+                "种子": config.seed,
+                "粒子/迭代": f"{config.particles}/{config.iterations}",
                 "原始最优 χ²": f"{raw.best_objective:.6g}",
                 "精修后 χ²": f"{refined.objective:.6g}",
-                "精修质量/σ": (
-                    f"M_L={params.mass_lens_msun:.6g}"
-                    if problem.lens_kind == "point_mass"
-                    else f"σ_v={params.sigma_v_kms:.6g} km/s"
-                ),
-                "y（精修）": f"{params.source_position_y:.6g}",
-                "原始 y": f"{raw_params.source_position_y:.6g}",
+                "真值尺度": f"{true_scale:.6g}",
+                "恢复尺度": f"{recovered_scale:.6g}",
+                "尺度相对误差": f"{100.0 * (recovered_scale - true_scale) / true_scale:.3g}%",
+                "真值 y": f"{problem.true_parameters.source_position_y:.6g}",
+                "恢复 y": f"{params.source_position_y:.6g}",
+                "y 相对误差": f"{100.0 * (params.source_position_y - problem.true_parameters.source_position_y) / problem.true_parameters.source_position_y:.3g}%",
+                "边界命中": "、".join(hit_boundary) if hit_boundary else "—",
                 "评估次数": str(raw.evaluations),
                 "耗时 [s]": f"{raw.elapsed_seconds:.2f}",
+                "局部精修": "成功" if refined.success else "失败",
             }
         )
     st.dataframe(rows, hide_index=True)
     st.caption(
         "PSO 使用全局最优 + 边界截断；RT-PSO-BR 使用环形邻域 + 反射边界。两者使用相同粒子数、迭代数和种子。"
-        "最终值均经过同一套有界 Nelder-Mead 确定性精修；原始 PSO 结果也保留在表中。"
+        "表中同时给出真值、恢复值、相对误差、边界命中和局部精修状态；原始 PSO 结果也保留在表中。"
     )
     fig = _convergence_figure(histories)
     st.plotly_chart(fig, width="stretch", theme=None, key="estimation_pso_convergence", config={"displaylogo": False})

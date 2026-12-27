@@ -97,6 +97,55 @@ def test_home_one_click_demo_populates_analysis(isolated_app_env):
     assert not at.error
 
 
+def test_home_sis_demo_populates_analysis(isolated_app_env):
+    at = _new_app().run()
+    buttons = [item for item in at.button if item.label == "SIS 波光学示例"]
+    assert buttons
+    buttons[0].click().run()
+    assert not at.exception
+    assert at.sidebar.radio[0].value == "04 透镜化信号分析"
+    assert "SIS" in _markdown_text(at)
+    assert "透镜化 SNR" in _markdown_text(at)
+    assert not at.error
+
+
+def test_home_pso_preview_prefills_estimation(isolated_app_env):
+    at = _new_app().run()
+    buttons = [item for item in at.button if item.label == "高速 PSO 预览"]
+    assert buttons
+    buttons[0].click().run()
+    assert not at.exception
+    assert at.sidebar.radio[0].value == "05 参数估计"
+    algorithm = [item for item in at.selectbox if item.label == "算法"][0]
+    assert algorithm.value == "PSO vs RT-PSO-BR"
+    assert [item for item in at.number_input if item.label == "PSO 粒子数"][0].value == 8
+    assert [item for item in at.number_input if item.label == "PSO 迭代数"][0].value == 10
+    assert [item for item in at.selectbox if item.label == "频率抽样步长"][0].value == 8
+    assert not at.error
+
+
+def test_estimation_pipeline_mode_inherits_previous_lens_result(isolated_app_env):
+    at = _new_app().run()
+    starters = [item for item in at.button if item.label == "开始一次完整模拟实验"]
+    assert starters
+    starters[0].click().run()
+    assert not at.exception
+    assert at.sidebar.radio[0].value == "04 透镜化信号分析"
+
+    at.sidebar.radio[0].set_value("05 参数估计").run()
+    source_radio = [item for item in at.radio if item.label == "注入源"]
+    assert source_radio
+    source_radio[0].set_value("last_lens").run()
+    assert not at.exception
+    lens_radio = [item for item in at.radio if item.label == "透镜模型"]
+    assert lens_radio and lens_radio[0].value == "point_mass"
+    true_mass = [item for item in at.number_input if item.label == "真实 M_L [M☉]"]
+    assert true_mass and true_mass[0].value == pytest.approx(1.0e8)
+    detector = [item for item in at.selectbox if item.label == "探测器有效 PSD"]
+    assert detector and detector[0].value == "lisa"
+    assert not at.error
+
+
 def test_waveform_form_generates_and_saves_a_real_run(isolated_app_env):
     at = _new_app().run()
     at.sidebar.radio[0].set_value("02 波形生成").run()

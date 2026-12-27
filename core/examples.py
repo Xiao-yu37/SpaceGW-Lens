@@ -5,16 +5,16 @@ import math
 
 from core.analysis import snr_from_active_band
 from core.detector import compute_detector_psd
-from core.lens import PointMassLens, PointMassLensParameters
+from core.lens import (
+    PointMassLens,
+    PointMassLensParameters,
+    SISLens,
+    SISLensParameters,
+)
 from core.waveform import BinaryParameters, WaveformGrid, WaveformRequest, generate_waveform
 
 
-def run_point_mass_demo() -> dict:
-    """Generate IMRPhenomD -> point-mass lens -> LISA PSD-weighted SNR.
-
-    This is the same calculation path as the individual pages; it exists only
-    to provide a reproducible course-demo entry point.
-    """
+def _demo_source():
     grid = WaveformGrid(4.0e-4, 2.2e-3, 1.0 / 2.0**18, 2)
     source = generate_waveform(
         WaveformRequest(
@@ -24,10 +24,11 @@ def run_point_mass_demo() -> dict:
             max_nyquist_factor=16,
         )
     )
-    lensed = PointMassLens().apply(
-        source,
-        PointMassLensParameters(mass_lens_msun=1.0e8, source_position_y=1.0, z_lens=0.0),
-    )
+    return source
+
+
+def _demo_snr(source, lensed):
+    grid = source.grid
     psd_result = compute_detector_psd("lisa", grid)
     frequencies, hp_l, hc_l = lensed.active_band()
     _frequencies, hp_u, hc_u = lensed.unlensed.active_band()
@@ -63,3 +64,30 @@ def run_point_mass_demo() -> dict:
         "lensed_snr": lensed_snr,
         "unlensed_snr": unlensed_snr,
     }
+
+
+def run_point_mass_demo() -> dict:
+    """Generate IMRPhenomD -> point-mass lens -> LISA PSD-weighted SNR."""
+    source = _demo_source()
+    lensed = PointMassLens().apply(
+        source,
+        PointMassLensParameters(mass_lens_msun=1.0e8, source_position_y=1.0, z_lens=0.0),
+    )
+    return _demo_snr(source, lensed)
+
+
+def run_sis_demo() -> dict:
+    """Generate the wave-optics SIS low-delay example and its LISA SNR."""
+    source = _demo_source()
+    lensed = SISLens().apply(
+        source,
+        SISLensParameters(
+            sigma_v_kms=20.0,
+            source_position_y=0.5,
+            z_lens=0.0,
+            d_l_mpc=1000.0,
+            d_s_mpc=2000.0,
+            d_ls_mpc=1000.0,
+        ),
+    )
+    return _demo_snr(source, lensed)

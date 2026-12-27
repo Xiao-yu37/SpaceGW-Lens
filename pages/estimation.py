@@ -25,6 +25,7 @@ RESULT_KEY = "estimation_last_result"
 SAVED_KEY = "estimation_saved_run_id"
 DEFAULT_SOURCE_KEY = "estimation_default_source"
 WAVEFORM_SOURCE_KEY = "waveform_last_result"
+LENS_RESULT_KEY = "lensing_last_result"
 
 DEFAULT_SOURCE = {
     "template": "IMRPhenomD",
@@ -57,11 +58,11 @@ def _default_source():
 
 
 def _get_source(mode: str):
-    if mode == "last":
-        source = st.session_state.get(WAVEFORM_SOURCE_KEY)
-        if source is None:
-            raise ValueError("波形页尚无最近生成结果；请先到 02 波形生成页生成，或选择默认中 SNR 源。")
-        return source, "波形生成页最近结果"
+    if mode == "last_lens":
+        lensed = st.session_state.get(LENS_RESULT_KEY)
+        if lensed is None:
+            raise ValueError("尚无透镜页结果；请先到 03 透镜模型模拟页计算，或选择独立模拟实验。")
+        return lensed.unlensed, "上一步透镜结果的未透镜源"
     source = st.session_state.get(DEFAULT_SOURCE_KEY)
     if source is None:
         with st.spinner("正在生成参数估计默认中 SNR LISA 源..."):
@@ -316,6 +317,7 @@ def _render_bilby(problem, result: BilbyDynestyResult) -> None:
     st.caption(
         "二维后验散点来自真实的 Bilby 自定义似然与 Dynesty 嵌套采样。"
         "先验在 log10(M_L) 或 log10(σ_v) 以及 y 上均匀；图中坐标为搜索坐标。"
+        "自动模式采用固定的低预算；完整模式提高 nlive 并减小 dlogz；自定义模式使用输入值。"
     )
 
 
@@ -376,16 +378,54 @@ def render(ctx: AppContext) -> None:
     )
     estimation_theory()
 
+    if st.session_state.get("estimation_source_mode") not in {"default", "last_lens"}:
+        st.session_state["estimation_source_mode"] = "default"
     source_mode = st.radio(
         "注入源",
-        options=["default", "last"],
+        options=["default", "last_lens"],
         format_func=lambda value: (
-            "独立模拟实验（默认中 SNR LISA 源）" if value == "default" else "使用上一步计算结果（波形页最近结果）"
+            "独立模拟实验（默认中 SNR LISA 源）"
+            if value == "default"
+            else "使用上一步计算结果（03 透镜 → 04 分析）"
         ),
         horizontal=True,
         key="estimation_source_mode",
         on_change=invalidate_estimation_result,
     )
+    pipeline_lensed = st.session_state.get(LENS_RESULT_KEY) if source_mode == "last_lens" else None
+    if source_mode == "last_lens" and pipeline_lensed is None:
+        callout(
+            "尚无上一步透镜结果",
+            "请先到 03 透镜模型模拟页计算透镜化波形，再回到本页使用“上一步计算结果”；"
+            "或者切换到独立模拟实验。",
+            tone="warn",
+        )
+        return
+    pipeline_active = pipeline_lensed is not None
+    pipeline_params = dict(pipeline_lensed.parameters) if pipeline_lensed is not None else {}
+    if pipeline_active:
+        st.session_state["estimation_lens_kind"] = pipeline_lensed.lens_name
+        st.session_state["est_true_mass"] = float(pipeline_params.get("mass_lens_msun", 1.0e8))
+        st.session_state["est_true_sigma"] = float(pipeline_params.get("sigma_v_kms", 20.0))
+        st.session_state["est_pm_y"] = float(pipeline_params.get("source_position_y", 1.0))
+        st.session_state["est_sis_y"] = float(pipeline_params.get("source_position_y", 0.5))
+        analysis = st.session_state.get("analysis_last_snr")
+        if analysis:
+            st.session_state["est_detector"] = analysis.get("detector", "lisa")
+            st.session_state["est_mode"] = analysis.get("mode", "plus")
+            psd = analysis.get("psd_result")
+            if st.session_state["est_detector"] == "custom" and psd is not None:
+                for key, widget_key in {
+                    "arm_length_m": "det_arm",
+                    "acc_noise_level": "det_acc",
+                    "oms_noise_level": "det_oms",
+                }.items():
+                    if key in psd.parameters:
+                        st.session_state[widget_key] = float(psd.parameters[key])
+        st.caption(
+            "上一步模式继承：未透镜源波形、透镜模型与真值、透镜红移/SIS 距离、频率网格和"
+            "分析页探测器/偏振配置；仍可修改搜索边界、噪声、频率抽样和算法预算。"
+        )
     lens_kind = st.radio(
         "透镜模型",
         options=["point_mass", "sis"],
@@ -393,13 +433,15 @@ def render(ctx: AppContext) -> None:
         horizontal=True,
         key="estimation_lens_kind",
         on_change=invalidate_estimation_result,
+        disabled=pipeline_active,
     )
 
     with st.form("estimation_form", border=True):
         if lens_kind == "point_mass":
             cols = st.columns(4)
             true_scale = cols[0].number_input(
-                "真实 M_L [M☉]", min_value=1e2, value=1.0e8, step=None, format="%.6g", key="est_true_mass"
+                "真实 M_L [M☉]", min_value=1e2, value=1.0e8, step=None, format="%.6g",
+                key="est_true_mass", disabled=pipeline_active,
             )
             lower = cols[1].number_input(
                 "M_L 下界 [M☉]", min_value=1e2, value=1.0e6, step=None, format="%.6g", key="est_mass_low"
@@ -410,11 +452,15 @@ def render(ctx: AppContext) -> None:
             y_bounds_cols = cols[3].columns(2)
             y_low = y_bounds_cols[0].number_input("y 下界", min_value=1e-4, value=0.05, step=None, format="%.4g", key="est_y_low")
             y_high = y_bounds_cols[1].number_input("y 上界", min_value=1e-4, value=5.0, step=None, format="%.4g", key="est_y_high")
-            true_y = cols[0].number_input("真实 y", min_value=1e-4, value=1.0, step=None, format="%.4g", key="est_pm_y")
+            true_y = cols[0].number_input(
+                "真实 y", min_value=1e-4, value=1.0, step=None, format="%.4g",
+                key="est_pm_y", disabled=pipeline_active,
+            )
         else:
             cols = st.columns(4)
             true_scale = cols[0].number_input(
-                "真实 σ_v [km/s]", min_value=1.0, value=20.0, step=None, format="%.6g", key="est_true_sigma"
+                "真实 σ_v [km/s]", min_value=1.0, value=20.0, step=None, format="%.6g",
+                key="est_true_sigma", disabled=pipeline_active,
             )
             lower = cols[1].number_input(
                 "σ_v 下界 [km/s]", min_value=1.0, value=10.0, step=None, format="%.6g", key="est_sigma_low"
@@ -425,9 +471,13 @@ def render(ctx: AppContext) -> None:
             y_bounds_cols = cols[3].columns(2)
             y_low = y_bounds_cols[0].number_input("y 下界", min_value=1e-4, value=0.05, step=None, format="%.4g", key="est_y_low_sis")
             y_high = y_bounds_cols[1].number_input("y 上界", min_value=1e-4, value=5.0, step=None, format="%.4g", key="est_y_high_sis")
-            true_y = cols[0].number_input("真实 y", min_value=1e-4, value=0.5, step=None, format="%.4g", key="est_sis_y")
+            true_y = cols[0].number_input(
+                "真实 y", min_value=1e-4, value=0.5, step=None, format="%.4g",
+                key="est_sis_y", disabled=pipeline_active,
+            )
             st.caption(
-                "SIS 固定 z_L=0、D_L=1000 Mpc、D_S=2000 Mpc、D_LS=1000 Mpc。"
+                "独立模式固定 z_L=0、D_L=1000 Mpc、D_S=2000 Mpc、D_LS=1000 Mpc；"
+                "上一步模式继承透镜页的红移与距离。"
                 "默认 σ_v=20 km/s 处于 LISA 波段波光学区；高 σ_v 会使双像延迟超过 T_FFT 并被限制。"
             )
             if float(true_y) >= 1.0:
@@ -500,10 +550,32 @@ def render(ctx: AppContext) -> None:
             particles = budget_cols[0].number_input("PSO 粒子数", min_value=4, value=32, step=4, key="est_particles")
             iterations = budget_cols[1].number_input("PSO 迭代数", min_value=5, value=80, step=5, key="est_iterations")
             pso_seed = budget_cols[2].number_input("PSO 随机种子", min_value=0, value=42, step=1, key="est_pso_seed")
+            bilby_mode = st.selectbox(
+                "Bilby 预算模式",
+                options=["auto", "full", "custom"],
+                index=0,
+                format_func=lambda value: {
+                    "auto": "自动 · 低预算（二维任务）",
+                    "full": "完整 · 提高 nlive/减小 dlogz",
+                    "custom": "自定义 nlive/dlogz",
+                }[value],
+                key="est_bilby_mode",
+            )
+            custom_bilby = bilby_mode == "custom"
             bilby_cols = st.columns(3)
-            nlive = bilby_cols[0].number_input("Bilby nlive", min_value=10, value=40, step=10, key="est_nlive")
-            dlogz = bilby_cols[1].number_input("Bilby dlogz", min_value=0.1, value=5.0, step=0.5, key="est_dlogz")
+            nlive = bilby_cols[0].number_input(
+                "Bilby nlive", min_value=10, value=40, step=10, key="est_nlive", disabled=not custom_bilby
+            )
+            dlogz = bilby_cols[1].number_input(
+                "Bilby dlogz", min_value=0.1, value=5.0, step=0.5, key="est_dlogz", disabled=not custom_bilby
+            )
             bilby_seed = bilby_cols[2].number_input("Bilby 随机种子", min_value=0, value=77, step=1, key="est_bilby_seed")
+            if bilby_mode == "auto":
+                nlive_eff, dlogz_eff = 30, 5.0
+            elif bilby_mode == "full":
+                nlive_eff, dlogz_eff = 100, 1.0
+            else:
+                nlive_eff, dlogz_eff = int(nlive), float(dlogz)
             repeat_count = st.selectbox(
                 "PSO 重复次数",
                 options=[1, 5, 10, 20],
@@ -535,6 +607,10 @@ def render(ctx: AppContext) -> None:
                     mass_bounds_msun=scale_bounds if lens_kind == "point_mass" else (1.0e6, 1.0e10),
                     sigma_bounds_kms=scale_bounds if lens_kind == "sis" else (100.0, 1000.0),
                     y_bounds=y_bounds,
+                    true_z_lens=float(pipeline_params.get("z_lens", 0.0)),
+                    true_d_l_mpc=float(pipeline_params.get("d_l_mpc", 1000.0)),
+                    true_d_s_mpc=float(pipeline_params.get("d_s_mpc", 2000.0)),
+                    true_d_ls_mpc=float(pipeline_params.get("d_ls_mpc", 1000.0)),
                     detector_key=detector,
                     detector_parameters=custom_params,
                     mode=mode,
@@ -552,8 +628,9 @@ def render(ctx: AppContext) -> None:
                     "pso_iterations": int(iterations),
                     "pso_seed": int(pso_seed),
                     "pso_repeats": int(repeat_count),
-                    "bilby_nlive": int(nlive),
-                    "bilby_dlogz": float(dlogz),
+                    "bilby_mode": bilby_mode,
+                    "bilby_nlive": int(nlive_eff),
+                    "bilby_dlogz": float(dlogz_eff),
                     "bilby_seed": int(bilby_seed),
                     "stride": int(stride),
                     "noise": bool(noise),
@@ -622,7 +699,7 @@ def render(ctx: AppContext) -> None:
             elif algorithm == "Bilby + Dynesty":
                 with st.spinner("Bilby + Dynesty 嵌套采样中；高 SNR 或小 dlogz 可能需要数分钟..."):
                     bilby = run_bilby_dynesty(
-                        problem, nlive=int(nlive), dlogz=float(dlogz), seed=int(bilby_seed)
+                        problem, nlive=int(nlive_eff), dlogz=float(dlogz_eff), seed=int(bilby_seed)
                     )
                 run_payload["bilby"] = bilby
                 run_payload["bilby_samples"] = bilby.samples

@@ -164,6 +164,26 @@ def test_noisy_and_noiseless_point_mass_recovery_agree():
     assert abs(recovered[0][1] - recovered[1][1]) < 8e-2
 
 
+def test_estimation_problem_accepts_lens_redshift_and_sis_distances():
+    source = _lisa_source()
+    problem = build_lensing_problem(
+        "sis",
+        source,
+        true_sigma_v_kms=20.0,
+        true_y=0.5,
+        true_z_lens=0.1,
+        true_d_l_mpc=800.0,
+        true_d_s_mpc=1600.0,
+        true_d_ls_mpc=800.0,
+        noise=False,
+        frequency_stride=8,
+    )
+    assert problem.true_parameters.z_lens == pytest.approx(0.1)
+    assert problem.true_parameters.d_l_mpc == pytest.approx(800.0)
+    assert problem.true_parameters.d_s_mpc == pytest.approx(1600.0)
+    assert problem.true_parameters.d_ls_mpc == pytest.approx(800.0)
+
+
 def test_custom_detector_flows_through_problem_noise_and_summary():
     source = _lisa_source()
     custom = {

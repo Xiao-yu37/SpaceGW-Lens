@@ -25,6 +25,7 @@ from core.waveform import (
     waveform_metadata_document,
     waveform_to_npz_bytes,
 )
+from core.waveform.derived import derived_quantities
 from core.waveform.catalog import (
     CATEGORY_ORDER,
     CATEGORY_TITLES,
@@ -306,6 +307,25 @@ def _render_result(ctx: AppContext, result) -> None:
             f"{summary['nyquist_factor']}×",
             f"f_Nyq={summary['f_nyquist_hz']:.6g} Hz",
         )
+
+    derived = derived_quantities(result)
+    section_header("波形派生量与频段阶段", "真实结果计算；f_ISCO 仅作尺度参考")
+    derived_cols = st.columns(4)
+    with derived_cols[0]:
+        stat_card(
+            "质量",
+            f"{derived['total_mass_msun']:.5g} M☉",
+            f"啁啾质量 {derived['chirp_mass_msun']:.5g} M☉",
+        )
+    with derived_cols[1]:
+        stat_card("对称质量比 η", f"{derived['symmetric_mass_ratio']:.5g}", "0 < η ≤ 0.25")
+    with derived_cols[2]:
+        cycles = "—" if derived["phase_cycles_in_band"] is None else f"{derived['phase_cycles_in_band']:.4g}"
+        stat_card("有效频带相位覆盖", f"{cycles} cycles", f"f_ISCO={derived['f_isco_hz']:.5g} Hz")
+    with derived_cols[3]:
+        stat_card("FFT 时长", f"{derived['fft_duration_s']:.5g} s", f"f_Nyq={derived['nyquist_hz']:.5g} Hz")
+    st.caption(derived["stage_hint"])
+    st.caption(derived["source_frame_note"])
 
     if result.warnings:
         with st.expander(f"生成警告与限制（{len(result.warnings)}）", expanded=True):

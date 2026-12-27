@@ -4,7 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 from core.context import AppContext
-from core.examples import run_point_mass_demo
+from core.examples import run_point_mass_demo, run_sis_demo
 from core.navigation import NAVIGATION
 from core.report import build_session_report
 from core.waveform.catalog import PROBE_DATE, status_counts, TESTED_LALSUITE_VERSION, TESTED_PYCBC_VERSION
@@ -14,6 +14,7 @@ from ui.session_state import (
     LENSING_RESULT_KEY,
     WAVEFORM_RESULT_KEY,
     invalidate_after_waveform,
+    invalidate_estimation_result,
 )
 
 FLASH_KEY = "spacegw_home_flash"
@@ -60,6 +61,23 @@ def _save_environment_snapshot(ctx: AppContext) -> None:
             "error",
             f"保存环境体检记录失败：{type(exc).__name__}: {exc}",
         )
+
+
+def _activate_demo(demo: dict) -> None:
+    invalidate_after_waveform()
+    st.session_state[WAVEFORM_RESULT_KEY] = demo["source"]
+    st.session_state[LENSING_RESULT_KEY] = demo["lensed"]
+    st.session_state[ANALYSIS_SNR_KEY] = {
+        "detector": "lisa",
+        "mode": "plus",
+        "psd_result": demo["psd_result"],
+        "lensed": demo["lensed_snr"],
+        "unlensed": demo["unlensed_snr"],
+    }
+    st.session_state["analysis_detector"] = "lisa"
+    st.session_state["analysis_mode"] = "plus"
+    st.session_state.pop("waveform_saved_run_id", None)
+    st.session_state.pop("waveform_last_comparison", None)
 
 
 def _package_rows(ctx: AppContext) -> list[dict[str, str]]:
@@ -121,11 +139,11 @@ def render(ctx: AppContext) -> None:
     st.markdown(
         f"""
         <div class="sgw-callout">
-          <div class="sgw-callout-title">当前阶段：阶段 2–7 真实计算已接入，阶段 8 部署与交付收尾中</div>
+          <div class="sgw-callout-title">当前阶段：第二轮核心功能已完成，正在做最终截图与交付验收</div>
           <div class="sgw-callout-body">
-            八种波形模板（含 SEOBNRv4_ROM 官方数据）、多模板比较、点质量与 SIS 波动光学、
-            PSD 加权 SNR 与参数扫描、PSO / RT-PSO-BR / Bilby+Dynesty、LISA / 太极 / 天琴有效 PSD
-            均已接入真实计算。Docker 镜像已构建并通过容器健康检查；GitHub 远程和跨机器验证仍需外部环境。
+            八种波形模板、点质量/SIS 波动光学、PSD 加权 SNR、PSO / RT-PSO-BR / Bilby+Dynesty、
+            LISA / 太极 / 天琴及自定义探测器、理论文献页、上一步工作流和三个示例预设均已接入真实计算。
+            GitHub 已推送并通过 CI；最终截图、Docker 重建与验收记录仍在收尾。
           </div>
         </div>
         """,
@@ -136,40 +154,51 @@ def render(ctx: AppContext) -> None:
         """
         <div class="sgw-card" style="margin-bottom:.7rem;">
           <div class="sgw-kicker">One-click experiment</div>
-          <p><strong>开始一次完整模拟实验</strong>：真实生成 IMRPhenomD 3e4+3e4 M☉ 波形，
-          应用点质量透镜（M_L=1e8 M☉, y=1），计算 LISA PSD 加权 SNR，并跳转到分析页；
-          参数估计可继续在 05 模块运行。</p>
+          <p><strong>示例实验</strong>：点质量中等 SNR、SIS 波光学低延迟、PSO/RT 小预算预览。
+          前两者真实运行到 LISA SNR 并跳转分析页；PSO 预览预填表单并跳转估计页。</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    if st.button("开始一次完整模拟实验", type="primary", key="home_full_demo"):
-        try:
-            with st.spinner("正在运行波形 → 点质量透镜 → LISA SNR 示例..."):
-                demo = run_point_mass_demo()
-            invalidate_after_waveform()
-            st.session_state[WAVEFORM_RESULT_KEY] = demo["source"]
-            st.session_state[LENSING_RESULT_KEY] = demo["lensed"]
-            st.session_state[ANALYSIS_SNR_KEY] = {
-                "detector": "lisa",
-                "mode": "plus",
-                "psd_result": demo["psd_result"],
-                "lensed": demo["lensed_snr"],
-                "unlensed": demo["unlensed_snr"],
-            }
-            st.session_state["analysis_detector"] = "lisa"
-            st.session_state["analysis_mode"] = "plus"
-            st.session_state.pop("waveform_saved_run_id", None)
-            st.session_state.pop("waveform_last_comparison", None)
-            st.query_params["page"] = "analysis"
+    demo_cols = st.columns(3)
+    with demo_cols[0]:
+        if st.button("开始一次完整模拟实验", type="primary", key="home_full_demo"):
+            try:
+                with st.spinner("正在运行波形 → 点质量透镜 → LISA SNR 示例..."):
+                    demo = run_point_mass_demo()
+                _activate_demo(demo)
+                st.query_params["page"] = "analysis"
+                st.rerun()
+            except Exception as exc:
+                st.error(f"一键示例失败：{type(exc).__name__}: {exc}")
+    with demo_cols[1]:
+        if st.button("SIS 波光学示例", key="home_sis_demo"):
+            try:
+                with st.spinner("正在运行波形 → SIS 波光学透镜 → LISA SNR 示例..."):
+                    demo = run_sis_demo()
+                _activate_demo(demo)
+                st.query_params["page"] = "analysis"
+                st.rerun()
+            except Exception as exc:
+                st.error(f"SIS 示例失败：{type(exc).__name__}: {exc}")
+    with demo_cols[2]:
+        if st.button("高速 PSO 预览", key="home_pso_preview"):
+            invalidate_estimation_result()
+            st.session_state["estimation_source_mode"] = "default"
+            st.session_state["estimation_lens_kind"] = "point_mass"
+            st.session_state["est_algorithm"] = "PSO vs RT-PSO-BR"
+            st.session_state["est_particles"] = 8
+            st.session_state["est_iterations"] = 10
+            st.session_state["est_stride"] = 8
+            st.session_state["est_noise"] = False
+            st.session_state["est_pso_repeats"] = 1
+            st.query_params["page"] = "estimation"
             st.rerun()
-        except Exception as exc:
-            st.error(f"一键示例失败：{type(exc).__name__}: {exc}")
 
     runs_total = len(ctx.run_store.list_runs())
     stats = st.columns(4)
     with stats[0]:
-        stat_card("项目版本", f"v{ctx.config.version}", "阶段 7 / 8 · 部署与交付收尾")
+        stat_card("项目版本", f"v{ctx.config.version}", "第二轮 · 课程项目交付")
     with stats[1]:
         stat_card(
             "模板目录",

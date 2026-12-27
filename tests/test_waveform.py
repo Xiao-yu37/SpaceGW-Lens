@@ -194,6 +194,29 @@ def test_all_available_templates_generate_real_waveforms(template_name):
     assert result.metadata["conversion"]
 
 
+def test_waveform_derived_quantities_match_grid_and_physics():
+    from core.waveform.derived import derived_quantities
+
+    params = BinaryParameters(
+        mass1_msun=1.0e6,
+        mass2_msun=1.0e6,
+        distance_mpc=6608.0,
+        inclination_rad=math.pi / 3.0,
+    )
+    result = generate_waveform(WaveformRequest("IMRPhenomD", params, LISA_GRID))
+    derived = derived_quantities(result)
+    assert derived["total_mass_msun"] == pytest.approx(2.0e6)
+    assert derived["symmetric_mass_ratio"] == pytest.approx(0.25)
+    assert derived["chirp_mass_msun"] == pytest.approx(2.0e6 * 0.25**0.6)
+    assert derived["f_isco_hz"] == pytest.approx(f_isco_hz(2.0e6), rel=1e-6)
+    assert derived["fft_duration_s"] == pytest.approx(LISA_GRID.duration_s)
+    assert derived["active_bins"] == 472
+    assert derived["phase_cycles_in_band"] is not None
+    assert derived["phase_cycles_in_band"] > 0.0
+    assert "f_ISCO" in derived["stage_hint"]
+    assert "z=0" in derived["source_frame_note"]
+
+
 def test_generation_metadata_is_json_serialisable():
     result = generate_waveform(WaveformRequest("TaylorF2", STELLAR_PARAMS, STELLAR_GRID))
     encoded = json.dumps(result.metadata, ensure_ascii=False)

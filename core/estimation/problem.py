@@ -262,6 +262,10 @@ def build_lensing_problem(
     mass_bounds_msun: tuple[float, float] = (1.0e6, 1.0e10),
     sigma_bounds_kms: tuple[float, float] = (10.0, 1000.0),
     y_bounds: tuple[float, float] = (0.05, 5.0),
+    true_z_lens: float = 0.0,
+    true_d_l_mpc: float = 1000.0,
+    true_d_s_mpc: float = 2000.0,
+    true_d_ls_mpc: float = 1000.0,
     detector_key: str = "lisa",
     detector_parameters: dict[str, Any] | None = None,
     mode: str = "plus",
@@ -297,17 +301,17 @@ def build_lensing_problem(
 
     if lens_kind == "point_mass":
         true_parameters = PointMassLensParameters(
-            mass_lens_msun=true_scale, source_position_y=true_y, z_lens=0.0
+            mass_lens_msun=true_scale, source_position_y=true_y, z_lens=float(true_z_lens)
         )
         lens_model: LensModel = PointMassLens()
     else:
         true_parameters = SISLensParameters(
             sigma_v_kms=true_scale,
             source_position_y=true_y,
-            z_lens=0.0,
-            d_l_mpc=1000.0,
-            d_s_mpc=2000.0,
-            d_ls_mpc=1000.0,
+            z_lens=float(true_z_lens),
+            d_l_mpc=float(true_d_l_mpc),
+            d_s_mpc=float(true_d_s_mpc),
+            d_ls_mpc=float(true_d_ls_mpc),
         )
         lens_model = SISLens()
     lens_model.validate(true_parameters)

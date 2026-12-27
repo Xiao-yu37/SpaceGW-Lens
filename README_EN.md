@@ -23,15 +23,21 @@ Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 pa
 <table>
   <tr>
     <td width="50%"><img src="docs/images/current_waveform.png" alt="Waveform page"></td>
-    <td width="50%"><img src="docs/images/current_analysis.png" alt="Analysis page empty state"></td>
+    <td width="50%"><img src="docs/images/current_analysis.png" alt="Analysis page after the one-click demo"></td>
   </tr>
   <tr>
     <td align="center">Waveform generation: modes, parameters, grid and the real-result entry point</td>
-    <td align="center">Signal analysis: an actionable workflow when no result exists yet</td>
+    <td align="center">Signal analysis: LISA SNR after the one-click demo</td>
   </tr>
 </table>
 
 The interface uses a single dark research-workbench visual language: state-aware navigation, status cards, segmented selectors, and framed forms and plots. Every control remains bound to real computations. [Expanded lens-page theory panel](docs/images/current_lens_theory.png).
+
+![White-background paper chart mode for the same analysis result](docs/images/current_analysis_white.png)
+
+> Screenshots were recaptured from the running Streamlit app and Chrome for round two. White chart mode changes only Plotly figure styling, not the page theme or any numerical result.
+
+![Theory and references page](docs/images/current_theory.png)
 
 ## 1. Purpose
 
@@ -56,10 +62,10 @@ Implemented and verified:
 - A catalogue of the eight required waveform templates with measured environment compatibility;
 - Unified waveform models, real PyCBC/LALSuite generation, band-limited frequency/time/phase plots, NPZ/JSON export, run records and common-grid multi-template comparison with explicit skip/failure reasons;
 - Point-mass lens defined by Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1, Eq. (17), retaining the Gamma/Kummer series and y=0 axial solution; an 80-digit mpmath Eq. (17) is the verification baseline and numerical fallback; the Eq. (18) geometric limit is used only when the Kummer series is unreliable and the engineering guards `w>300` and `w y²>1000` hold; the lens page includes a collapsible theory panel, and time delay, second-image direction and conjugation are numerically tested;
-- PSD-weighted and cumulative SNR, parameter scans, PSO / RT-PSO-BR lens-parameter searches with local refinement (1/5/10/20 repeated runs, statistics, box plots and CSV), and real Bilby+Dynesty posterior sampling;
+- PSD-weighted and cumulative SNR, parameter scans, PSO / RT-PSO-BR lens-parameter searches with local refinement (1/5/10/20 repeated runs, statistics, box plots and CSV), and real Bilby+Dynesty posterior sampling with auto/full/custom budgets; the pipeline mode inherits the previous source, lens truth, redshift/SIS distances, grid and detector;
 - A one-click real home demo, session-Markdown report artifacts, a white-background paper chart mode, and per-page theory panels;
 - LISA SciRD, Taiji and TianQin sky/polarization-averaged effective PSDs plus a custom LISA-like noise model;
-- 108 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical and timing-alias checks, Gaussian-noise/likelihood statistics, custom-detector propagation, PSO/Bilby, seven-page, one-click-demo and report paths;
+- 113 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical and timing-alias checks, Gaussian-noise/likelihood statistics, custom-detector propagation, PSO/Bilby, seven-page, three home presets, pipeline inheritance and report paths;
 - The Streamlit app was started and exercised in a real browser.
 - The public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) has been created, `main` has been pushed, and the first [Actions run](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) passed with `87 passed, 1 warning` on Linux/Python 3.11.
 
@@ -180,7 +186,7 @@ bash scripts/run_app.sh
 
 ## 8. Tests
 
-Current result: **108 passed** (2026-12-27, `.venv/bin/python -m pytest -q`).
+Current result: **113 passed** (2026-12-27, `.venv/bin/python -m pytest -q`).
 
 Coverage: configuration/storage/environment; navigation and seven-page AppTest rendering; waveform grid/spin/parameter validation; all eight real templates including SEOBNRv4_ROM; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Eq. (17) mpmath baseline, high-w/small-y branch regressions, axial solution, geometric limit and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
 

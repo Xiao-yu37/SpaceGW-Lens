@@ -14,6 +14,19 @@
 
 > 上图为 2026-12-27 在真实 Streamlit 服务与 Chrome 中截取的首页；首页内容来自实际环境检查、模板和实验记录。
 
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/current_waveform.png" alt="波形生成页"></td>
+    <td width="50%"><img src="docs/images/current_analysis.png" alt="透镜化信号分析页空状态"></td>
+  </tr>
+  <tr>
+    <td align="center">波形生成：模式、参数、频率网格与真实结果入口</td>
+    <td align="center">透镜化信号分析：无结果时的可执行数据流</td>
+  </tr>
+</table>
+
+界面统一为深色科研工作台风格：左侧带状态卡的导航、带状态标识的页面标题、分段式选择控件、表单与图表仪器面板；所有控件仍绑定真实计算。
+
 ## 1. 项目定位
 
 SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标是把以下环节连接为一条可验证、可复现的科研计算流程：
@@ -45,7 +58,7 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 尚未完成/受限：
 
 - Docker 镜像已构建并健康运行；跨机器第二台实跑和 GitHub Actions 实际运行仍需外部环境；
-- GitHub 远程仓库/认证；CI 工作流已提供，但远程推送需要用户的仓库和认证；
+- GitHub 账号已收到（[Xiao-yu37](https://github.com/Xiao-yu37)），但该账号下尚无 `SpaceGW-Lens` 仓库，本机也没有可用的 GitHub 认证；创建仓库和推送需要在本机完成一次 GitHub 授权；
 - 完整课程报告/PPT 与发布说明。
 
 ## 3. 已验证环境

@@ -11,7 +11,7 @@ from core.analysis import snr_from_active_band
 from core.context import AppContext
 from core.detector import compute_detector_psd
 from core.lens import PointMassLens, PointMassLensParameters, SISLens, SISLensParameters
-from ui.components import callout, page_header, section_header, stat_card
+from ui.components import callout, flow_step, page_header, section_header, stat_card
 from ui.plots import base_layout
 
 LENS_RESULT_KEY = "lensing_last_result"
@@ -98,6 +98,34 @@ def render(ctx: AppContext) -> None:
             "不会在缺少波形时伪造 SNR 或放大因子曲线。",
             tone="warn",
         )
+        section_header("从这里开始", "先准备真实波形，再施加透镜，最后回到本页")
+        steps = st.columns(3)
+        with steps[0]:
+            flow_step(
+                1,
+                "准备未透镜波形",
+                "在波形生成页选择模板、质量、距离和频带，得到真实的未透镜波形。",
+            )
+            st.markdown(
+                '<a class="sgw-link-button" href="?page=waveform">打开波形生成 →</a>',
+                unsafe_allow_html=True,
+            )
+        with steps[1]:
+            flow_step(
+                2,
+                "施加点质量或 SIS 透镜",
+                "在透镜模型模拟页输入透镜参数，计算波光学放大因子 F(f) 与透镜化波形。",
+            )
+            st.markdown(
+                '<a class="sgw-link-button" href="?page=lens">打开透镜模型模拟 →</a>',
+                unsafe_allow_html=True,
+            )
+        with steps[2]:
+            flow_step(
+                3,
+                "返回本页进行 SNR 分析",
+                "计算 PSD 加权 SNR、累计 SNR 和透镜参数扫描；所有曲线都来自上一步的真实结果。",
+            )
         return
 
     lens_label = _lens_label(lensed.lens_name)

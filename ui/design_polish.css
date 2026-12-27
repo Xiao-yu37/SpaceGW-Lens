@@ -1,0 +1,510 @@
+/* --- Workbench visual refinement pass --- */
+:root {
+  --sgw-surface: rgba(10, 27, 47, 0.72);
+  --sgw-surface-soft: rgba(8, 22, 38, 0.44);
+  --sgw-hairline: rgba(139, 189, 225, 0.12);
+  --sgw-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+.stApp {
+  font-family: "Inter", "Segoe UI", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  background-color: #050d18;
+  background-image:
+    linear-gradient(rgba(139, 189, 225, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 189, 225, 0.022) 1px, transparent 1px),
+    radial-gradient(1100px 750px at 10% -12%, rgba(42, 130, 194, 0.22), transparent 58%),
+    radial-gradient(1000px 700px at 100% 0%, rgba(34, 165, 148, 0.11), transparent 56%),
+    linear-gradient(180deg, #071322 0%, #050d18 58%, #03080f 100%);
+  background-size: 52px 52px, 52px 52px, auto, auto, auto;
+  background-attachment: fixed;
+}
+
+.block-container {
+  max-width: 1540px;
+  padding-top: 1.55rem;
+  padding-bottom: 4.5rem;
+}
+
+header[data-testid="stHeader"] {
+  background: linear-gradient(180deg, rgba(5, 13, 24, 0.72), rgba(5, 13, 24, 0));
+  border-bottom: 1px solid rgba(139, 189, 225, 0.05);
+  backdrop-filter: blur(12px);
+}
+
+[data-testid="stSidebar"] {
+  background:
+    radial-gradient(600px 400px at 0% -10%, rgba(58, 156, 203, 0.12), transparent 60%),
+    linear-gradient(180deg, rgba(7, 19, 33, 0.98), rgba(3, 10, 18, 0.995));
+  border-right: 1px solid rgba(139, 189, 225, 0.12);
+  box-shadow: 14px 0 50px rgba(0, 0, 0, 0.18);
+}
+
+.sgw-brand {
+  padding-bottom: 1.0rem;
+  border-bottom: 1px solid rgba(139, 189, 225, 0.12);
+}
+
+.sgw-brand-mark {
+  box-shadow: 0 0 0 1px rgba(183, 246, 236, 0.2), 0 0 34px rgba(109, 211, 206, 0.28);
+}
+
+.sgw-sidebar-label {
+  margin-top: 0.85rem;
+}
+
+/* Sidebar: numbered navigation cards rather than radio bullets. */
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] {
+  gap: 0.22rem;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadioOption"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.62rem 0.72rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #95abbf;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child {
+  display: none;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadioOption"]::before {
+  content: "";
+  width: 0.18rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  background: rgba(139, 189, 225, 0.16);
+  transition: background 150ms ease, box-shadow 150ms ease;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover {
+  background: rgba(109, 211, 206, 0.07);
+  border-color: rgba(109, 211, 206, 0.18);
+  color: #e7f0fa;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {
+  background: linear-gradient(90deg, rgba(109, 211, 206, 0.16), rgba(109, 211, 206, 0.025));
+  border-color: rgba(109, 211, 206, 0.24);
+  color: #f0faff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"]::before {
+  background: var(--sgw-accent);
+  box-shadow: 0 0 12px rgba(109, 211, 206, 0.65);
+}
+
+[data-testid="stSidebar"] [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p {
+  color: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.sgw-sidebar-footer {
+  margin-top: 1.15rem;
+  padding: 0.82rem 0.88rem;
+  border: 1px solid rgba(139, 189, 225, 0.14);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(11, 31, 52, 0.78), rgba(5, 17, 30, 0.55));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  font-size: 0.7rem;
+  line-height: 1.7;
+}
+
+.sgw-sidebar-status {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.38rem;
+  color: #c4d7e6;
+  font-size: 0.74rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.sgw-status-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--sgw-ok);
+  box-shadow: 0 0 10px rgba(131, 230, 194, 0.75);
+}
+
+.sgw-status-dot--warn {
+  background: var(--sgw-warn);
+  box-shadow: 0 0 10px rgba(242, 193, 78, 0.7);
+}
+
+.sgw-sidebar-footer-note {
+  margin-top: 0.3rem;
+  color: #738a9f;
+}
+
+/* Kicker markers and section anchors. */
+.sgw-kicker::before,
+.sgw-hero-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 0.38rem;
+  height: 0.38rem;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+  vertical-align: 0.06em;
+  opacity: 0.85;
+}
+
+.sgw-section-header {
+  margin-top: 1.65rem;
+}
+
+.sgw-section-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1.08rem;
+  font-weight: 660;
+  letter-spacing: -0.012em;
+}
+
+.sgw-section-header h2::before {
+  content: "";
+  width: 0.18rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--sgw-accent), rgba(109, 211, 206, 0.26));
+  box-shadow: 0 0 10px rgba(109, 211, 206, 0.28);
+}
+
+.sgw-section-header .sgw-section-hint {
+  color: #849aae;
+  font-size: 0.75rem;
+}
+
+/* Hero: a little more atmosphere without animating the content. */
+.sgw-hero {
+  border-color: rgba(109, 211, 206, 0.20);
+  border-radius: 24px;
+  box-shadow:
+    0 28px 85px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.sgw-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(139, 189, 225, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 189, 225, 0.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.8) 30%, rgba(0, 0, 0, 0.8) 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.8) 30%, rgba(0, 0, 0, 0.8) 78%, transparent 100%);
+}
+
+.sgw-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sgw-hero::after {
+  border-color: rgba(109, 211, 206, 0.20);
+  box-shadow:
+    0 0 0 2.0rem rgba(109, 211, 206, 0.035),
+    0 0 0 4.5rem rgba(109, 211, 206, 0.022),
+    0 0 90px rgba(109, 211, 206, 0.08);
+}
+
+.sgw-hero h1 {
+  color: transparent;
+  background: linear-gradient(100deg, #ffffff 0%, #d9f0ff 58%, #7bd3db 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.sgw-hero p.sgw-lead {
+  color: #aec2d4;
+}
+
+/* Page header becomes a lightweight instrument plate on every subpage. */
+.sgw-page-header {
+  position: relative;
+  overflow: hidden;
+  padding: 1.35rem 1.45rem 1.25rem 1.55rem;
+  margin-bottom: 1.35rem;
+  border: 1px solid rgba(139, 189, 225, 0.14);
+  border-radius: 20px;
+  background:
+    radial-gradient(600px 300px at 95% 0%, rgba(109, 211, 206, 0.08), transparent 65%),
+    linear-gradient(120deg, rgba(12, 35, 58, 0.86), rgba(7, 22, 38, 0.62));
+  box-shadow: var(--sgw-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+.sgw-page-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--sgw-accent), rgba(109, 211, 206, 0.05));
+}
+
+.sgw-page-header::after {
+  content: "";
+  position: absolute;
+  width: 20rem;
+  height: 20rem;
+  right: -7rem;
+  top: -11rem;
+  border-radius: 50%;
+  border: 1px solid rgba(109, 211, 206, 0.10);
+  box-shadow:
+    0 0 0 2.5rem rgba(109, 211, 206, 0.025),
+    0 0 0 5rem rgba(109, 211, 206, 0.015);
+  pointer-events: none;
+}
+
+.sgw-page-header-row {
+  position: relative;
+  z-index: 1;
+}
+
+.sgw-page-header-row > div:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sgw-page-header-row > div:last-child:not(:first-child) {
+  flex: 0 0 auto;
+}
+
+.sgw-link-button {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.35rem;
+  padding: 0.32rem 0.68rem;
+  border: 1px solid rgba(109, 211, 206, 0.22);
+  border-radius: 999px;
+  background: rgba(109, 211, 206, 0.06);
+  color: #8be7e0 !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.sgw-link-button:hover {
+  border-color: rgba(109, 211, 206, 0.50);
+  background: rgba(109, 211, 206, 0.13);
+  color: #f0ffff !important;
+}
+
+.sgw-page-header h1 {
+  font-size: clamp(1.7rem, 2.5vw, 2.25rem);
+  margin: 0.15rem 0 0.45rem;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+
+.sgw-page-header .sgw-lead {
+  color: #a2b8cc;
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+/* Main-content radio buttons as compact segmented chips. */
+[data-testid="stMain"] [data-testid="stRadioGroup"] {
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+[data-testid="stMain"] [data-testid="stRadioOption"] {
+  padding: 0.46rem 0.78rem;
+  border: 1px solid rgba(139, 189, 225, 0.14);
+  border-radius: 999px;
+  background: rgba(8, 23, 40, 0.56);
+  color: #a6bccf;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+[data-testid="stMain"] [data-testid="stRadioOption"] > div > div:first-child {
+  display: none;
+}
+
+[data-testid="stMain"] [data-testid="stRadioOption"]:hover {
+  border-color: rgba(109, 211, 206, 0.30);
+  background: rgba(109, 211, 206, 0.07);
+  color: #e7f0fa;
+}
+
+[data-testid="stMain"] [data-testid="stRadioOption"][data-selected="true"] {
+  border-color: rgba(109, 211, 206, 0.42);
+  background: linear-gradient(135deg, rgba(109, 211, 206, 0.18), rgba(109, 211, 206, 0.04));
+  color: #f0fbff;
+  box-shadow: 0 0 0 2px rgba(109, 211, 206, 0.04);
+}
+
+[data-testid="stMain"] [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p {
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Forms, inputs and primary actions. */
+[data-testid="stForm"] {
+  background: linear-gradient(165deg, rgba(10, 28, 47, 0.84), rgba(5, 17, 30, 0.60));
+  border: 1px solid rgba(139, 189, 225, 0.14);
+  border-radius: 20px;
+  padding: 1.15rem 1.2rem 0.9rem;
+  box-shadow: var(--sgw-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+[data-testid="stWidgetLabel"] p {
+  color: #a8bdd1 !important;
+  font-size: 0.78rem !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+[data-testid="stNumberInputContainer"] {
+  background: rgba(4, 15, 27, 0.70) !important;
+  border: 1px solid rgba(139, 189, 225, 0.15) !important;
+  border-radius: 10px !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+[data-testid="stNumberInputContainer"]:focus-within {
+  border-color: rgba(109, 211, 206, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(109, 211, 206, 0.08) !important;
+}
+
+[data-testid="stNumberInputField"] {
+  color: #e9f4ff !important;
+  background: transparent !important;
+  font-variant-numeric: tabular-nums;
+}
+
+button[kind="primaryFormSubmit"],
+button[kind="primary"] {
+  background: linear-gradient(135deg, #8be7e0 0%, #4eb8c6 100%) !important;
+  color: #03121c !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 10px 30px rgba(109, 211, 206, 0.22) !important;
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+button[kind="primaryFormSubmit"]:hover,
+button[kind="primary"]:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 36px rgba(109, 211, 206, 0.28) !important;
+}
+
+/* Charts and tables sit in coherent instrument panels. */
+[data-testid="stPlotlyChart"] {
+  border: 1px solid rgba(139, 189, 225, 0.12);
+  border-radius: 16px;
+  background: rgba(5, 17, 30, 0.35);
+  padding: 0.45rem 0.35rem 0.15rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.018);
+}
+
+[data-testid="stDataFrame"] {
+  border: 1px solid rgba(139, 189, 225, 0.12) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.018);
+}
+
+/* Slightly stronger stat cards and module cards. */
+.sgw-stat {
+  position: relative;
+  overflow: hidden;
+}
+
+.sgw-stat::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(109, 211, 206, 0.55), transparent 70%);
+}
+
+.sgw-module-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.sgw-module-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(109, 211, 206, 0.5), transparent 75%);
+  opacity: 0.75;
+}
+
+.sgw-module-card:hover::before {
+  background: linear-gradient(90deg, var(--sgw-accent), transparent 80%);
+  opacity: 1;
+}
+
+/* Captions and expansion panels. */
+[data-testid="stCaptionContainer"] p {
+  color: #8197ab !important;
+}
+
+[data-testid="stExpander"] {
+  background: rgba(4, 15, 27, 0.34);
+  border-radius: 14px;
+}
+
+[data-testid="stExpander"] summary {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+::selection {
+  background: rgba(109, 211, 206, 0.28);
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .block-container {
+    padding-left: 1.0rem;
+    padding-right: 1.0rem;
+  }
+  .sgw-page-header {
+    padding: 1.15rem 1.1rem 1.05rem 1.25rem;
+  }
+  .sgw-page-header h1 {
+    font-size: 1.7rem;
+  }
+  .sgw-hero h1 {
+    font-size: 2.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

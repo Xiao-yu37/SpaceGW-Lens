@@ -15,6 +15,19 @@ Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 pa
 > Captured on 2026-12-27 from the real Streamlit application in Chrome. The page
 > content comes from live environment checks, template metadata and run records.
 
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/current_waveform.png" alt="Waveform page"></td>
+    <td width="50%"><img src="docs/images/current_analysis.png" alt="Analysis page empty state"></td>
+  </tr>
+  <tr>
+    <td align="center">Waveform generation: modes, parameters, grid and the real-result entry point</td>
+    <td align="center">Signal analysis: an actionable workflow when no result exists yet</td>
+  </tr>
+</table>
+
+The interface uses a single dark research-workbench visual language: state-aware navigation, status cards, segmented selectors, and framed forms and plots. Every control remains bound to real computations.
+
 ## 1. Purpose
 
 SpaceGW-Lens aims to connect the following into a verifiable and reproducible research workflow:
@@ -182,5 +195,5 @@ Bilby+Dynesty on a high-SNR injection can take minutes; the page exposes `nlive`
 
 ### Current blockers
 
-- **GitHub**: local repo is on `main`; there is no GitHub credential, SSH key or `gh`, and `github.com` resolves to loopback in WSL. Remote delivery needs a repository URL and authentication.
+- **GitHub**: the account [Xiao-yu37](https://github.com/Xiao-yu37) is known, but it does not yet contain a `SpaceGW-Lens` repository and this machine has no GitHub authentication. Creating the repository and pushing require one local GitHub authorization.
 - **Docker Hub**: Docker Engine is installed and running, but `registry-1.docker.io` resets connections. The same official `python:3.11-slim-bookworm` base was pulled from `mirror.gcr.io` / `public.ecr.aws`; the image was built and the container health check passed.

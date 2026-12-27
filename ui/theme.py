@@ -5,7 +5,11 @@ scientific computation or hide incomplete features.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import streamlit as st
+
+_POLISH_CSS_PATH = Path(__file__).with_name("design_polish.css")
 
 THEME_CSS = """
 <style>
@@ -580,5 +584,8 @@ header[data-testid="stHeader"] {
 
 
 def inject_theme() -> None:
-    """Inject the shared scientific workbench styling."""
+    """Inject the shared scientific workbench styling and its polish pass."""
     st.markdown(THEME_CSS, unsafe_allow_html=True)
+    if _POLISH_CSS_PATH.is_file():
+        polish_css = _POLISH_CSS_PATH.read_text(encoding="utf-8")
+        st.markdown(f"<style>{polish_css}</style>", unsafe_allow_html=True)

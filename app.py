@@ -80,12 +80,17 @@ with st.sidebar:
         on_change=_handle_navigation_change,
     )
     env = context.environment
+    ready = not env.missing_required
+    status_label = "环境就绪" if ready else f"缺少 {len(env.missing_required)} 项依赖"
+    status_class = "sgw-status-dot" if ready else "sgw-status-dot sgw-status-dot--warn"
+    commit = f" · {env.git_commit[:7]}" if env.git_commit else ""
     st.markdown(
         f"""
         <div class="sgw-sidebar-footer">
-          <div><strong>v{context.config.version}</strong> · 环境快照</div>
-          <div>Python {env.python_version} · CPU</div>
-          <div>当前显示均为真实检查或已运行的模块</div>
+          <div class="sgw-sidebar-status"><span class="{status_class}"></span>{status_label}</div>
+          <div><strong>v{context.config.version}</strong> · Python {env.python_version}</div>
+          <div>CPU 计算{commit}</div>
+          <div class="sgw-sidebar-footer-note">真实检查 · 可复现实验记录</div>
         </div>
         """,
         unsafe_allow_html=True,

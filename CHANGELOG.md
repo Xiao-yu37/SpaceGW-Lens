@@ -14,6 +14,7 @@ All notable changes to SpaceGW-Lens are recorded here.
 - PSD-weighted single- and two-polarization SNR, cumulative SNR and parameter scans for lens scale/y.
 - Fixed-source 2-D lens inference: PSO and RT-PSO-BR equal-budget search, bounded Nelder-Mead polishing, and real Bilby+Dynesty sampling.
 - Streamlit pages for waveform generation/comparison, lensing, analysis, parameter estimation and detectors, plus live home status.
+- Refined interface: active-state sidebar navigation, environment status card, instrument-style page headers, segmented radio controls, framed forms and plots, a subtle workbench grid, and a guided no-result workflow on the analysis page.
 - Dockerfile, compose file, `.dockerignore`, Docker deployment notes and GitHub Actions test workflow.
 - mpmath pinned as an explicit runtime dependency.
 

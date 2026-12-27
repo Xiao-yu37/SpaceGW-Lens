@@ -46,7 +46,7 @@ SpaceGW-Lens 的计算主线是：
 ## 2. 分层结构
 
 ```text
-pages/                六页面表现层
+pages/                七页面表现层
    |  render(AppContext)
    v
 ui/                  可复用的 Streamlit 视觉组件
@@ -339,7 +339,7 @@ SpaceGW-Lens/
 - 目标入口：`docker compose up --build`。
 - Dockerfile 使用 Python 3.11，安装系统运行时依赖和 `requirements.txt`。
 - Compose 映射 8501 端口，挂载 `./data`、`./results` 为卷；应用使用非个人绝对路径。
-- 容器提供健康检查；启动后验证 HTTP 响应和六个页面。
+- 容器提供健康检查；启动后验证 HTTP 响应和七个页面。
 - 由于当前 WSL 和 Windows 均未发现 Docker，Docker 构建测试在当前阶段处于待办状态；不得声称已经测试。
 
 ### 6.4 Windows
@@ -356,8 +356,8 @@ SpaceGW-Lens/
 
 ## 8. 测试策略
 
-- 阶段 1：配置、目录覆盖、实验记录、环境快照、页面注册、六页面 AppTest 快速启动测试。
-- 阶段 2–7（已接入）：八种模板（含官方 ROM 数据）逐项真实生成、统一网格、自旋/参数校验、LISA 工况、多模板比较（共同网格与相位对齐）、点质量/SIS 波光学 F(f) 与透镜化波形、PSD 加权/累计 SNR 与参数扫描、PSO/RT-PSO-BR 二维透镜参数搜索与精修、Bilby+Dynesty 后验、LISA/Taiji/TianQin/自定义有效 PSD；真实 AppTest 覆盖六页与关键表单。GitHub 远程已推送；阶段 8 的跨机器验收仍在收尾。
+- 阶段 1：配置、目录覆盖、实验记录、环境快照、页面注册、AppTest 快速启动测试；第二轮新增第七页与理论面板。
+- 阶段 2–7（已接入）：八种模板（含官方 ROM 数据）逐项真实生成、统一网格、自旋/参数校验、LISA 工况、多模板比较（共同网格与相位对齐）、点质量/SIS 波光学 F(f) 与透镜化波形、PSD 加权/累计 SNR 与参数扫描、PSO/RT-PSO-BR 二维透镜参数搜索与精修、Bilby+Dynesty 后验、LISA/Taiji/TianQin/自定义有效 PSD；真实 AppTest 覆盖七页与关键表单。GitHub 远程已推送；阶段 8 的跨机器验收仍在收尾。
 - 阶段 3–4：点质量 Eq. (17) 解析解、mpmath 基准、几何极限、误差分支和 SIS 自身公式的极限/收敛测试。
 - 阶段 5：傅里叶约定（啁啾方向、第二像延迟）、SNR 归一化、单边 PSD 和积分频带。
 - 阶段 6：PSO 基础收敛、边界、环形邻域、反射策略、随机种子复现、PSO/RT-PSO-BR 同预算比较、Bilby 后验样本输出。

@@ -107,6 +107,48 @@ def test_sis_geometric_branch_matches_known_limit(wave_optics_parameters):
     )
 
 
+def test_sis_timing_diagnostics_flags_alias_and_single_image(wave_optics_parameters):
+    lens = SISLens()
+    delta_f = 1.0 / 2.0**18
+    t_e = lens.time_scale_seconds(wave_optics_parameters)
+    default = lens.timing_diagnostics(wave_optics_parameters, delta_f)
+    assert default["sis_two_images"] is True
+    assert default["sis_time_delay_seconds"] == pytest.approx(t_e)
+    assert default["sis_fft_duration_seconds"] == pytest.approx(1.0 / delta_f)
+    assert default["sis_fringe_spacing_hz"] == pytest.approx(1.0 / t_e)
+    assert default["sis_alias_risk"] is False
+    assert default["sis_fringe_resolved"] is True
+
+    aliased = SISLensParameters(
+        sigma_v_kms=200.0,
+        source_position_y=0.5,
+        z_lens=0.0,
+        d_l_mpc=1000.0,
+        d_s_mpc=2000.0,
+        d_ls_mpc=1000.0,
+    )
+    bad = lens.timing_diagnostics(aliased, delta_f)
+    assert bad["sis_alias_risk"] is True
+    assert bad["sis_time_delay_seconds"] >= bad["sis_fft_duration_seconds"]
+    assert bad["sis_fringe_resolved"] is False
+    assert any("混叠" in message for message in bad["sis_timing_messages"])
+
+    single = SISLensParameters(
+        sigma_v_kms=20.0,
+        source_position_y=2.0,
+        z_lens=0.0,
+        d_l_mpc=1000.0,
+        d_s_mpc=2000.0,
+        d_ls_mpc=1000.0,
+    )
+    one_image = lens.timing_diagnostics(single, delta_f)
+    assert one_image["sis_two_images"] is False
+    assert one_image["sis_time_delay_seconds"] is None
+    assert one_image["sis_fringe_spacing_hz"] is None
+    assert one_image["sis_alias_risk"] is False
+    assert any("单像" in message for message in one_image["sis_timing_messages"])
+
+
 def test_sis_rejects_invalid_parameters(wave_optics_parameters):
     lens = SISLens()
     with pytest.raises(ValueError):

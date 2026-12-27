@@ -30,6 +30,7 @@ from core.waveform import (
 )
 from ui.components import callout, page_header, section_header, stat_card
 from ui.plots import base_layout
+from ui.session_state import invalidate_after_lensing, invalidate_lens_and_downstream
 
 SOURCE_KEY = "waveform_last_result"
 LENS_RESULT_KEY = "lensing_last_result"
@@ -134,6 +135,11 @@ def _lens_parameters(kind: str):
         "解析级数采用 Matsunaga & Yamamoto (2006), JCAP 01, 023 "
         "([DOI](https://doi.org/10.1088/1475-7516/2006/01/023), [arXiv](https://arxiv.org/abs/astro-ph/0601701))。"
     )
+    if float(y) >= 1.0:
+        st.warning(
+            "SIS y≥1：几何光学下只有单个外像，2y t_E 不是实际双像时间延迟；"
+            "σ_v 可能无法由双像/条纹信息恢复。结果页将显示单像状态和 FFT 时间窗检查。"
+        )
     return SISLensParameters(
         sigma_v_kms=float(sigma_v),
         source_position_y=float(y),
@@ -267,6 +273,47 @@ $w y^2>1000$ 时使用；其余数值困难点使用 mpmath 80 位 Eq. (17) 回�
         "[T&N arXiv](https://arxiv.org/abs/astro-ph/0305055)；"
         "[M&Y DOI](https://doi.org/10.1088/1475-7516/2006/01/023) / "
         "[M&Y arXiv](https://arxiv.org/abs/astro-ph/0601701)。"
+    )
+
+
+def _render_sis_timing(lensed) -> None:
+    diagnostics = lensed.diagnostics
+    if "sis_two_images" not in diagnostics:
+        return
+    two_images = bool(diagnostics["sis_two_images"])
+    alias = bool(diagnostics["sis_alias_risk"])
+    resolved = diagnostics.get("sis_fringe_resolved")
+    messages = diagnostics.get("sis_timing_messages", [])
+    st.markdown("**SIS 时间延迟与 FFT 采样检查**")
+    rows = [
+        {"检查项": "几何像结构", "值": "双像（y<1）" if two_images else "单像（y≥1，无第二像）"},
+        {"检查项": "t_E [s]", "值": f"{diagnostics.get('sis_time_scale_seconds', float('nan')):.6g}"},
+        {"检查项": "T_FFT = 1/Δf [s]", "值": f"{diagnostics.get('sis_fft_duration_seconds', float('nan')):.6g}"},
+        {
+            "检查项": "形式 Δt = 2y t_E [s]",
+            "值": f"{diagnostics['sis_time_delay_seconds']:.6g}" if two_images else "不适用（无第二像）",
+        },
+        {
+            "检查项": "Δf_fringe = 1/Δt [Hz]",
+            "值": f"{diagnostics['sis_fringe_spacing_hz']:.6g}" if two_images else "不适用",
+        },
+        {"检查项": "有效频率采样 Δf_eff [Hz]", "值": f"{diagnostics.get('sis_effective_delta_f_hz', float('nan')):.6g}"},
+        {"检查项": "混叠风险", "值": "是" if alias else "否"},
+        {
+            "检查项": "条纹分辨率",
+            "值": "可分辨" if resolved is True else ("不足" if resolved is False else "不适用"),
+        },
+    ]
+    st.dataframe(rows, hide_index=True)
+    if alias:
+        st.error("SIS 时间延迟混叠：" + " ".join(messages))
+    elif resolved is False:
+        st.warning("SIS 频率条纹分辨不足：" + " ".join(messages))
+    elif not two_images:
+        st.info(" ".join(messages))
+    st.caption(
+        "判据：Δt≥T_FFT 为混叠风险；有效频率采样需至少每条纹两个采样点，"
+        "即 Δf_eff≤0.5/Δt。y≥1 时只显示单像，不把 2y t_E 显示为实际双像时间延迟。"
     )
 
 
@@ -442,14 +489,21 @@ def _render_result(ctx: AppContext, lensed) -> None:
         lens = SISLens()
         params = SISLensParameters(**lensed.parameters)
         mu_plus, mu_minus = lens.magnifications(params)
-        delay = lens.time_delay_seconds(params)
         geometry = [
             {"几何量": "爱因斯坦半径 θ_E [rad]", "值": f"{lens.einstein_radius_rad(params):.6g}"},
             {"几何量": "时间尺度 t_E [s]", "值": f"{lens.time_scale_seconds(params):.6g}"},
             {"几何量": "像放大率 μ₊", "值": f"{mu_plus:.6g}"},
-            {"几何量": "像放大率 μ₋", "值": f"{mu_minus:.6g}"},
-            {"几何量": "像间时间延迟 [s]", "值": f"{delay:.6g}"},
         ]
+        if params.source_position_y < 1.0:
+            geometry.append({"几何量": "像放大率 μ₋", "值": f"{mu_minus:.6g}"})
+            geometry.append(
+                {"几何量": "像间时间延迟 [s]", "值": f"{lens.time_delay_seconds(params):.6g}"}
+            )
+        else:
+            geometry.append({"几何量": "几何像结构", "值": "单像（y≥1），无第二像"})
+            geometry.append({"几何量": "双像时间延迟 [s]", "值": "不适用"})
+    if lensed.lens_name == "sis":
+        _render_sis_timing(lensed)
     with st.expander("几何光学像与时间延迟（仅作尺度诊断）", expanded=False):
         st.dataframe(geometry, hide_index=True)
         st.caption("这些是几何光学极限量；实际波形使用上方 F(f) 波光学结果。")
@@ -520,6 +574,7 @@ def render(ctx: AppContext) -> None:
         format_func=_lens_label,
         horizontal=True,
         key="lens_model_kind",
+        on_change=invalidate_lens_and_downstream,
     )
     with st.form("lensing_form", border=True):
         st.markdown("**透镜参数**")
@@ -529,6 +584,7 @@ def render(ctx: AppContext) -> None:
     if submitted:
         st.session_state.pop(LENS_RESULT_KEY, None)
         st.session_state.pop(LENS_SAVED_KEY, None)
+        invalidate_after_lensing()
         try:
             source = _ensure_source()
             lens = PointMassLens() if kind == "point_mass" else SISLens()

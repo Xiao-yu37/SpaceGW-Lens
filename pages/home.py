@@ -161,7 +161,7 @@ def render(ctx: AppContext) -> None:
             with columns[index - row_start - 1]:
                 flow_step(index, title, body)
 
-    section_header("六大模块", "统一导航、共享数据契约、独立计算服务")
+    section_header("七大模块", "统一导航、共享数据契约、独立计算服务")
     module_status = {
         "home": ("运行中", "ok", "项目概览、环境状态与实验记录。"),
         "waveform": (
@@ -173,6 +173,7 @@ def render(ctx: AppContext) -> None:
         "analysis": ("阶段 5 · 已接入", "ok", "PSD 加权 SNR、累计 SNR、参数扫描和透镜前后对比。"),
         "estimation": ("阶段 6 · 已接入", "ok", "PSO / RT-PSO-BR 二维透镜参数搜索与局部精修，以及 Bilby+Dynesty 后验采样。"),
         "detector": ("阶段 7 · 已接入", "ok", "LISA SciRD、太极和天琴解析有效 PSD，以及自定义 LISA-like 噪声参数。"),
+        "theory": ("参考", "info", "理论公式、文献来源和实际代码模块的对照。"),
     }
     for row_start in range(0, len(NAVIGATION), 3):
         columns = st.columns(3)
@@ -250,6 +251,6 @@ def render(ctx: AppContext) -> None:
 
     st.markdown(
         f'<div class="sgw-note" style="margin-top:1.25rem;">'
-        f"{safe(ctx.config.project_name)} · 六页面科研计算框架 · 所有数值结果必须来自已运行的模块。</div>",
+        f"{safe(ctx.config.project_name)} · 七页面科研计算框架 · 所有数值结果必须来自已运行的模块。</div>",
         unsafe_allow_html=True,
     )

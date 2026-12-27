@@ -12,7 +12,10 @@ from core.context import AppContext
 from core.detector import compute_detector_psd
 from core.lens import PointMassLens, PointMassLensParameters, SISLens, SISLensParameters
 from ui.components import callout, flow_step, page_header, section_header, stat_card
+from ui.detector_controls import custom_detector_parameters, last_detector_choice
 from ui.plots import base_layout
+from ui.session_state import invalidate_analysis_results
+from ui.theory_blocks import analysis_theory
 
 LENS_RESULT_KEY = "lensing_last_result"
 SNR_RESULT_KEY = "analysis_last_snr"
@@ -90,6 +93,7 @@ def render(ctx: AppContext) -> None:
         badge_text="阶段 5 · PSD 加权分析",
         badge_tone="ok",
     )
+    analysis_theory()
     lensed = st.session_state.get(LENS_RESULT_KEY)
     if lensed is None:
         callout(
@@ -137,24 +141,39 @@ def render(ctx: AppContext) -> None:
         unsafe_allow_html=True,
     )
 
-    with st.form("analysis_snr_form", border=True):
-        cols = st.columns(3)
-        detector = cols[0].selectbox(
-            "探测器有效 PSD", options=["lisa", "taiji", "tianqin"],
-            format_func=lambda key: {"lisa": "LISA", "taiji": "太极 (Taiji)", "tianqin": "天琴 (TianQin)"}[key],
-            key="analysis_detector",
-        )
-        mode = cols[1].selectbox(
-            "SNR 偏振模式", options=["plus", "both"],
-            format_func=lambda value: "单偏振 h+" if value == "plus" else "双偏振功率和",
-            key="analysis_mode",
-        )
-        submitted = cols[2].form_submit_button("计算 SNR", type="primary", width="content")
+    detector_options = ["lisa", "taiji", "tianqin", "custom"]
+    previous_detector = last_detector_choice()
+    cols = st.columns(3)
+    detector = cols[0].selectbox(
+        "探测器有效 PSD", options=detector_options,
+        index=detector_options.index(previous_detector),
+        format_func=lambda key: {
+            "lisa": "LISA",
+            "taiji": "太极 (Taiji)",
+            "tianqin": "天琴 (TianQin)",
+            "custom": "自定义探测器",
+        }[key],
+        key="analysis_detector",
+        on_change=invalidate_analysis_results,
+    )
+    mode = cols[1].selectbox(
+        "SNR 偏振模式", options=["plus", "both"],
+        format_func=lambda value: "单偏振 h+" if value == "plus" else "双偏振功率和",
+        key="analysis_mode",
+        on_change=invalidate_analysis_results,
+    )
+    submitted = cols[2].button("计算 SNR", type="primary", width="content")
+    custom_params = custom_detector_parameters() if detector == "custom" else {}
+    st.caption(
+        "切换探测器或偏振模式会自动清除上一次 SNR 和参数扫描结果；"
+        "新的图表、数值仍来自当前透镜化结果和本页同一套参数。"
+        "自定义探测器的臂长和噪声参数会写入 PSD 结果元数据并用于 lensed/unlensed SNR 与累计 SNR。"
+    )
 
     psd_result = None
     if submitted:
         with st.spinner("正在计算探测器 PSD 与 PSD 加权 SNR..."):
-            psd_result = compute_detector_psd(detector, lensed.grid)
+            psd_result = compute_detector_psd(detector, lensed.grid, **custom_params)
             psd_active = psd_result.psd[lensed.band_mask]
             frequencies, hp_l, hc_l = lensed.active_band()
             _f, hp_u, hc_u = lensed.unlensed.active_band()
@@ -244,9 +263,7 @@ def render(ctx: AppContext) -> None:
                     labels = [f"σ={value:g} km/s" for value in scan_values]
                     variants = [replace(base, sigma_v_kms=float(value)) for value in scan_values]
             with st.spinner("正在计算参数扫描与每个扫描点的 SNR..."):
-                psd_result = compute_detector_psd(
-                    st.session_state.get("analysis_detector", "lisa"), lensed.grid
-                )
+                psd_result = compute_detector_psd(detector, lensed.grid, **custom_params)
                 psd_active = psd_result.psd[lensed.band_mask]
                 frequencies, hp_u, hc_u = lensed.unlensed.active_band()
                 traces = []

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Any
 
 import mpmath as mp
 import numpy as np
@@ -99,8 +100,84 @@ class SISLens(LensModel):
         return (1.0 + parameters.z_lens) * d_eff_seconds * theta_e * theta_e
 
     def time_delay_seconds(self, parameters: SISLensParameters) -> float:
+        """Formal 2*y*t_E.
+
+        For y >= 1 the SIS lens equation has only one geometric image, so this
+        formal expression is not a physical two-image delay.  Use
+        ``timing_diagnostics`` and the page display for the applicable status.
+        """
         self.validate(parameters)
         return 2.0 * parameters.source_position_y * self.time_scale_seconds(parameters)
+
+    def timing_diagnostics(
+        self,
+        parameters: SISLensParameters,
+        delta_f_hz: float,
+        *,
+        effective_delta_f_hz: float | None = None,
+    ) -> dict[str, Any]:
+        """Check SIS two-image timing against the FFT window and fringe sampling.
+
+        T_FFT is the inverse frequency spacing.  For y < 1 the two geometric
+        images have delta_t = 2*y*t_E and a frequency fringe spacing
+        1/delta_t.  y >= 1 is the single-image regime, where the formal delay
+        must not be presented as an actual double-image delay.
+        """
+        self.validate(parameters)
+        if not math.isfinite(delta_f_hz) or delta_f_hz <= 0.0:
+            raise ValueError("delta_f_hz must be positive")
+        effective_delta_f = float(delta_f_hz if effective_delta_f_hz is None else effective_delta_f_hz)
+        if not math.isfinite(effective_delta_f) or effective_delta_f <= 0.0:
+            raise ValueError("effective_delta_f_hz must be positive")
+        y = float(parameters.source_position_y)
+        t_e = self.time_scale_seconds(parameters)
+        t_fft = 1.0 / float(delta_f_hz)
+        messages: list[str] = []
+        has_two_images = y < 1.0
+        delay: float | None = None
+        fringe_spacing: float | None = None
+        alias_risk = False
+        fringe_resolved: bool | None = None
+        if has_two_images:
+            delay = 2.0 * y * t_e
+            fringe_spacing = 1.0 / delay
+            alias_risk = delay >= t_fft
+            # At least two samples per fringe period are required.
+            fringe_resolved = effective_delta_f <= 0.5 * fringe_spacing
+            if alias_risk:
+                messages.append(
+                    "SIS 双像时间延迟 Δt=2y t_E 不短于 FFT 时间窗 T_FFT=1/Δf："
+                    "频域条纹会发生混叠，第二像在时域可能循环回绕；请减小 y 或 σ_v、减小 Δf，"
+                    "或改用更保守的估计参数。"
+                )
+            elif not fringe_resolved:
+                messages.append(
+                    "SIS 双像干涉条纹周期 1/Δt 小于当前有效频率采样间隔 2Δf_eff："
+                    "当前频率步长无法可靠分辨条纹；请减小频率抽样步长或减小 Δf。"
+                )
+        else:
+            messages.append(
+                "SIS y≥1：几何光学下只有单像（单个外像），2y t_E 不是实际双像时间延迟；"
+                "σ_v 可能无法由双像/条纹信息恢复，参数估计结果应谨慎解释。"
+            )
+        return {
+            "sis_two_images": has_two_images,
+            "sis_time_scale_seconds": t_e,
+            "sis_fft_duration_seconds": t_fft,
+            "sis_time_delay_seconds": delay,
+            "sis_fringe_spacing_hz": fringe_spacing,
+            "sis_delta_f_hz": float(delta_f_hz),
+            "sis_effective_delta_f_hz": effective_delta_f,
+            "sis_alias_risk": alias_risk,
+            "sis_fringe_resolved": fringe_resolved,
+            "sis_timing_messages": messages,
+        }
+
+    def apply(self, waveform, parameters):
+        result = super().apply(waveform, parameters)
+        diagnostics = self.timing_diagnostics(parameters, waveform.grid.delta_f_hz)
+        result.diagnostics.update(diagnostics)
+        return result
 
     def magnifications(self, parameters: SISLensParameters) -> tuple[float, float]:
         """Signed magnifications of the outer/inner images.

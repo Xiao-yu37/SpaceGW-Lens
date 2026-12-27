@@ -8,6 +8,8 @@ import streamlit as st
 from core.context import AppContext
 from core.detector import DETECTOR_BY_KEY, DETECTOR_KEYS, compute_detector_psd
 from ui.components import page_header, section_header, stat_card
+from ui.detector_controls import custom_detector_parameters
+from ui.theory_blocks import detector_theory
 from ui.plots import base_layout
 
 VIEW_GRID = None
@@ -69,6 +71,7 @@ def render(ctx: AppContext) -> None:
         badge_text="阶段 7 · 解析有效 PSD",
         badge_tone="ok",
     )
+    detector_theory()
     grid = _detector_grid()
     choice = st.radio(
         "选择探测器",
@@ -79,17 +82,11 @@ def render(ctx: AppContext) -> None:
     )
     custom_params = {}
     if choice == "custom":
-        cols = st.columns(3)
-        custom_params = {
-            "arm_length_m": cols[0].number_input("臂长 [m]", min_value=1e6, value=2.5e9, step=None, format="%.6g", key="det_arm"),
-            "acc_noise_level": cols[1].number_input(
-                "加速度噪声 [m s⁻² √Hz⁻¹]", min_value=1e-18, value=3.0e-15, step=None, format="%.6g", key="det_acc"
-            ),
-            "oms_noise_level": cols[2].number_input(
-                "光学读出噪声 [m √Hz⁻¹]", min_value=1e-15, value=15.0e-12, step=None, format="%.6g", key="det_oms"
-            ),
-        }
-        st.caption("自定义模型使用与 Taiji 相同的有效 TDI 解析响应近似；参数全部记录在结果元数据中。")
+        custom_params = custom_detector_parameters()
+        st.caption(
+            "自定义模型使用与 Taiji 相同的有效 TDI 解析响应近似；参数全部记录在结果元数据中，"
+            "并会复用到未透镜/透镜化 SNR、累计 SNR、参数估计和 PSD 噪声生成。"
+        )
 
     with st.spinner("正在计算探测器有效 PSD..."):
         result = compute_detector_psd(choice, grid, **custom_params)

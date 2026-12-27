@@ -8,11 +8,12 @@ Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 pa
 
 **GitHub repository:** <https://github.com/Xiao-yu37/SpaceGW-Lens>
 
-> The six working pages cover PyCBC/LALSuite waveform generation and template
+> The seven working pages cover PyCBC/LALSuite waveform generation and template
 > comparison, point-mass and SIS wave optics, PSD-weighted SNR and parameter
-> scans, lens-parameter inference with PSO / RT-PSO-BR / Bilby+Dynesty, and
-> LISA / Taiji / TianQin / custom effective PSDs. Missing data or deployment
-> features are marked explicitly; no fabricated curves are shown.
+> scans, lens-parameter inference with PSO / RT-PSO-BR / Bilby+Dynesty,
+> LISA / Taiji / TianQin / custom effective PSDs, and a curated theory and
+> literature page. Missing data or deployment features are marked explicitly;
+> no fabricated curves are shown.
 
 ![SpaceGW-Lens home page, captured from the running app](docs/images/current_home.png)
 
@@ -49,7 +50,7 @@ The project is a scientific computing workbench, not a generic admin dashboard. 
 
 Implemented and verified:
 
-- Six Streamlit pages with custom navigation;
+- Seven Streamlit pages with custom navigation, including a curated theory/reference page;
 - Unified `AppConfig` paths and `SPACEGWLENS_*` environment overrides;
 - Real runtime environment reporting, a file-backed experiment store, atomic artifacts, run states and path safety;
 - A catalogue of the eight required waveform templates with measured environment compatibility;
@@ -57,7 +58,7 @@ Implemented and verified:
 - Point-mass lens defined by Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1, Eq. (17), retaining the Gamma/Kummer series and y=0 axial solution; an 80-digit mpmath Eq. (17) is the verification baseline and numerical fallback; the Eq. (18) geometric limit is used only when the Kummer series is unreliable and the engineering guards `w>300` and `w y²>1000` hold; the lens page includes a collapsible theory panel, and time delay, second-image direction and conjugation are numerically tested;
 - PSD-weighted and cumulative SNR, parameter scans, PSO / RT-PSO-BR lens-parameter searches with local refinement, and real Bilby+Dynesty posterior sampling;
 - LISA SciRD, Taiji and TianQin sky/polarization-averaged effective PSDs plus a custom LISA-like noise model;
-- 100 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical checks, PSO/Bilby and UI paths;
+- 106 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical and timing-alias checks, Gaussian-noise/likelihood statistics, custom-detector propagation, PSO/Bilby and UI paths;
 - The Streamlit app was started and exercised in a real browser.
 - The public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) has been created, `main` has been pushed, and the first [Actions run](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52084463326) passed with `87 passed, 1 warning` on Linux/Python 3.11.
 
@@ -142,7 +143,7 @@ SpaceGW-Lens/
 ├── app.py
 ├── core/                       domain services, config, environment, experiments
 ├── ui/                         theme and HTML components
-├── pages/                      six pages
+├── pages/                      seven pages
 ├── tests/                      automated tests
 ├── scripts/                    environment and launch scripts
 ├── docs/                       architecture, development plan, environment report
@@ -178,9 +179,9 @@ bash scripts/run_app.sh
 
 ## 8. Tests
 
-Current result: **100 passed** (2026-12-27, `.venv/bin/python -m pytest -q`).
+Current result: **106 passed** (2026-12-27, `.venv/bin/python -m pytest -q`).
 
-Coverage: configuration/storage/environment; navigation and six-page AppTest rendering; waveform grid/spin/parameter validation; all eight real templates including SEOBNRv4_ROM; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Eq. (17) mpmath baseline, high-w/small-y branch regressions, axial solution, geometric limit and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
+Coverage: configuration/storage/environment; navigation and seven-page AppTest rendering; waveform grid/spin/parameter validation; all eight real templates including SEOBNRv4_ROM; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Eq. (17) mpmath baseline, high-w/small-y branch regressions, axial solution, geometric limit and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
 
 ## 9. License
 

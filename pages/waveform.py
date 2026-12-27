@@ -40,6 +40,8 @@ from core.waveform.catalog import (
     templates_for_category,
 )
 from ui.components import callout, page_header, pill, safe, section_header, stat_card
+from ui.session_state import invalidate_after_waveform
+from ui.theory_blocks import waveform_theory
 
 RESULT_KEY = "waveform_last_result"
 SAVED_RUN_KEY = "waveform_saved_run_id"
@@ -622,6 +624,7 @@ def render(ctx: AppContext) -> None:
         badge_text="阶段 2 · 单模板生成已接入",
         badge_tone="ok",
     )
+    waveform_theory()
     st.markdown(
         f"""
         <div class="sgw-card" style="margin-bottom:.8rem;">
@@ -803,6 +806,7 @@ def render(ctx: AppContext) -> None:
         st.session_state.pop(RESULT_KEY, None)
         st.session_state.pop(SAVED_RUN_KEY, None)
         st.session_state.pop(COMPARISON_KEY, None)
+        invalidate_after_waveform()
         required_values = {
             "m1": mass1,
             "m2": mass2,

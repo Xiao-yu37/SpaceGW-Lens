@@ -1,4 +1,4 @@
-"""Single source of truth for the six-page navigation."""
+"""Single source of truth for the seven-page navigation."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -62,6 +62,14 @@ NAVIGATION: tuple[NavItem, ...] = (
         module="detector",
         phase="阶段 7",
         summary="LISA、太极、天琴及自定义探测器的噪声与频带比较。",
+    ),
+    NavItem(
+        key="theory",
+        label="07 理论基础与参考文献",
+        title="理论基础与参考文献",
+        module="theory",
+        phase="参考",
+        summary="按主题整理实际使用的理论、公式来源和代码对应关系。",
     ),
 )
 

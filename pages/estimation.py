@@ -15,7 +15,10 @@ from core.estimation.pso import PSOConfig, run_pso, refine_local
 from core.estimation.sampling import BilbyDynestyResult, run_bilby_dynesty
 from core.waveform import BinaryParameters, WaveformGrid, WaveformRequest, generate_waveform
 from ui.components import callout, page_header, section_header, stat_card
+from ui.detector_controls import custom_detector_parameters, last_detector_choice
 from ui.plots import base_layout
+from ui.session_state import invalidate_estimation_result
+from ui.theory_blocks import estimation_theory
 
 RESULT_KEY = "estimation_last_result"
 SAVED_KEY = "estimation_saved_run_id"
@@ -136,6 +139,41 @@ def _run_pso_for_problem(problem: LensingEstimationProblem, name: str, particles
     raw = run_pso(lambda vector: problem.chi2(vector), problem.bounds, config=config)
     refined = refine_local(lambda vector: problem.chi2(vector), raw.best_vector, problem.bounds)
     return raw, refined, config
+
+
+def _render_sis_timing(problem: LensingEstimationProblem) -> None:
+    timing = problem.timing_diagnostics
+    if not timing:
+        return
+    messages = timing.get("sis_timing_messages", [])
+    if messages:
+        if timing.get("sis_alias_risk") or timing.get("sis_fringe_resolved") is False:
+            st.error(" ".join(messages))
+        else:
+            st.warning(" ".join(messages))
+    rows = [
+        {"检查项": "几何像结构", "值": "双像（y<1）" if timing.get("sis_two_images") else "单像（y≥1）"},
+        {"检查项": "T_FFT = 1/Δf [s]", "值": f"{timing.get('sis_fft_duration_seconds', float('nan')):.6g}"},
+        {
+            "检查项": "形式 Δt = 2y t_E [s]",
+            "值": (
+                f"{timing['sis_time_delay_seconds']:.6g}"
+                if timing.get("sis_time_delay_seconds") is not None
+                else "不适用（无第二像）"
+            ),
+        },
+        {
+            "检查项": "Δf_fringe = 1/Δt [Hz]",
+            "值": (
+                f"{timing['sis_fringe_spacing_hz']:.6g}"
+                if timing.get("sis_fringe_spacing_hz") is not None
+                else "不适用"
+            ),
+        },
+        {"检查项": "有效频率采样 Δf_eff [Hz]", "值": f"{timing.get('sis_effective_delta_f_hz', float('nan')):.6g}"},
+        {"检查项": "搜索中的无效候选", "值": "χ² 置为 1e30（存在混叠/条纹不可分辨时）"},
+    ]
+    st.dataframe(rows, hide_index=True)
 
 
 def _render_pso(problem, results: dict) -> None:
@@ -261,13 +299,17 @@ def render(ctx: AppContext) -> None:
         "这里的 SNR/PSD 使用天空与偏振平均的有效灵敏度，不含逐源天线响应。",
         tone="info",
     )
+    estimation_theory()
 
     source_mode = st.radio(
         "注入源",
         options=["default", "last"],
-        format_func=lambda value: "默认中 SNR LISA 源" if value == "default" else "波形生成页最近结果",
+        format_func=lambda value: (
+            "独立模拟实验（默认中 SNR LISA 源）" if value == "default" else "使用上一步计算结果（波形页最近结果）"
+        ),
         horizontal=True,
         key="estimation_source_mode",
+        on_change=invalidate_estimation_result,
     )
     lens_kind = st.radio(
         "透镜模型",
@@ -275,6 +317,7 @@ def render(ctx: AppContext) -> None:
         format_func=lambda value: "点质量透镜" if value == "point_mass" else "SIS 透镜",
         horizontal=True,
         key="estimation_lens_kind",
+        on_change=invalidate_estimation_result,
     )
 
     with st.form("estimation_form", border=True):
@@ -296,10 +339,10 @@ def render(ctx: AppContext) -> None:
         else:
             cols = st.columns(4)
             true_scale = cols[0].number_input(
-                "真实 σ_v [km/s]", min_value=1.0, value=200.0, step=None, format="%.6g", key="est_true_sigma"
+                "真实 σ_v [km/s]", min_value=1.0, value=20.0, step=None, format="%.6g", key="est_true_sigma"
             )
             lower = cols[1].number_input(
-                "σ_v 下界 [km/s]", min_value=1.0, value=100.0, step=None, format="%.6g", key="est_sigma_low"
+                "σ_v 下界 [km/s]", min_value=1.0, value=10.0, step=None, format="%.6g", key="est_sigma_low"
             )
             upper = cols[2].number_input(
                 "σ_v 上界 [km/s]", min_value=1.0, value=1000.0, step=None, format="%.6g", key="est_sigma_high"
@@ -308,21 +351,62 @@ def render(ctx: AppContext) -> None:
             y_low = y_bounds_cols[0].number_input("y 下界", min_value=1e-4, value=0.05, step=None, format="%.4g", key="est_y_low_sis")
             y_high = y_bounds_cols[1].number_input("y 上界", min_value=1e-4, value=5.0, step=None, format="%.4g", key="est_y_high_sis")
             true_y = cols[0].number_input("真实 y", min_value=1e-4, value=0.5, step=None, format="%.4g", key="est_sis_y")
-            st.caption("SIS 固定 z_L=0、D_L=1000 Mpc、D_S=2000 Mpc、D_LS=1000 Mpc。")
+            st.caption(
+                "SIS 固定 z_L=0、D_L=1000 Mpc、D_S=2000 Mpc、D_LS=1000 Mpc。"
+                "默认 σ_v=20 km/s 处于 LISA 波段波光学区；高 σ_v 会使双像延迟超过 T_FFT 并被限制。"
+            )
+            if float(true_y) >= 1.0:
+                st.warning(
+                    "SIS y≥1：几何光学下只有单像，2y t_E 不是实际双像时间延迟；"
+                    "σ_v 可能无法恢复。搜索仍会执行，但结果需谨慎解释。"
+                )
 
         cols = st.columns(4)
+        detector_options = ["lisa", "taiji", "tianqin", "custom"]
+        previous_detector = st.session_state.get("analysis_detector") or last_detector_choice()
+        if previous_detector not in detector_options:
+            previous_detector = last_detector_choice()
         detector = cols[0].selectbox(
-            "探测器有效 PSD", options=["lisa", "taiji", "tianqin"],
-            format_func=lambda key: {"lisa": "LISA", "taiji": "太极 (Taiji)", "tianqin": "天琴 (TianQin)"}[key],
+            "探测器有效 PSD", options=detector_options,
+            index=detector_options.index(previous_detector),
+            format_func=lambda key: {
+                "lisa": "LISA",
+                "taiji": "太极 (Taiji)",
+                "tianqin": "天琴 (TianQin)",
+                "custom": "自定义探测器",
+            }[key],
             key="est_detector",
         )
         noise = cols[1].checkbox("加入 PSD 彩色高斯噪声", value=True, key="est_noise")
         noise_seed = cols[2].number_input("噪声种子", min_value=0, value=1234, step=1, key="est_noise_seed")
         stride = cols[3].selectbox(
-            "频率抽样步长", options=[1, 2, 4, 8, 16], index=2,
-            help="为快速原型内积，每 N 个有效频点取一个并保留 delta_f；步长 1 为完整有效频带。",
+            "频率抽样步长",
+            options=[1, 2, 4, 8, 16],
+            index=0,
+            format_func=lambda value: {
+                1: "1 · 完整计算（默认）",
+                2: "2 · 快速计算",
+                4: "4 · 快速演示",
+                8: "8 · 高速预览",
+                16: "16 · 高速预览",
+            }.get(value, str(value)),
+            help=(
+                "每个 N 个有效频点取一个并保留原 delta_f。"
+                "减少频点会改变有效 SNR、似然和参数恢复结果，不能直接当作同一观测条件比较。"
+            ),
             key="est_stride",
         )
+        st.caption(
+            "频率抽样默认 1；使用 2/4/8/16 会减少有效频点，从而改变 SNR、似然和参数恢复结果，"
+            "这些结果不能直接当作同一观测条件下候选算法/参数的等价比较。"
+        )
+        custom_params = {}
+        if detector == "custom":
+            custom_params = custom_detector_parameters()
+            st.caption(
+                "自定义探测器的臂长、加速度噪声和光学读出噪声会同时写入 PSD 元数据、"
+                "噪声生成、SNR 与参数估计实验记录。"
+            )
 
         cols = st.columns(3)
         mode = cols[0].selectbox(
@@ -347,7 +431,7 @@ def render(ctx: AppContext) -> None:
             bilby_seed = bilby_cols[2].number_input("Bilby 随机种子", min_value=0, value=77, step=1, key="est_bilby_seed")
             st.caption(
                 "Bilby+Dynesty 的真实采样时间随 SNR、nlive、dlogz 与频率步长变化；高 SNR、小 dlogz 会明显更慢。"
-                "默认中 SNR 源和步长 4 用于第一版可运行演示。"
+                "完整计算默认步长为 1；若用步长 4/8/16 做演示，请把它视为快速近似，不能与步长 1 的结果直接等价比较。"
             )
 
         submitted = st.form_submit_button("运行参数估计", type="primary", width="content")
@@ -370,6 +454,7 @@ def render(ctx: AppContext) -> None:
                     sigma_bounds_kms=scale_bounds if lens_kind == "sis" else (100.0, 1000.0),
                     y_bounds=y_bounds,
                     detector_key=detector,
+                    detector_parameters=custom_params,
                     mode=mode,
                     noise=noise,
                     noise_seed=int(noise_seed),
@@ -390,6 +475,7 @@ def render(ctx: AppContext) -> None:
                     "stride": int(stride),
                     "noise": bool(noise),
                     "noise_seed": int(noise_seed),
+                    "detector_parameters": custom_params,
                 },
             }
             if algorithm in {"PSO", "RT-PSO-BR", "PSO vs RT-PSO-BR"}:
@@ -475,6 +561,9 @@ def render(ctx: AppContext) -> None:
         stat_card("注入噪声", "开启" if problem.noise_enabled else "关闭", f"seed={problem.noise_seed}")
     with cards[3]:
         stat_card("真值", f"y={problem.true_parameters.source_position_y:.4g}", "见下方恢复结果")
+
+    if problem.lens_kind == "sis":
+        _render_sis_timing(problem)
 
     if "pso_results" in payload:
         _render_pso(problem, payload["pso_results"])

@@ -9,10 +9,16 @@ All notable changes to SpaceGW-Lens are recorded here.
 - Point-mass lens now explicitly implements Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1 Eq. (17), with the existing Gamma/Kummer and y=0 axial paths preserved. The old `w>300` geometric shortcut was removed: exact Kummer remains the fast path, unreliable cases use an 80-digit mpmath Eq. (17) reference/fallback, and the Eq. (18) high-frequency limit is used only with the engineering guards `w>300` and `w y²>1000`.
 - Added a page-level collapsible "理论基础与计算公式" panel with Eq. (17)/(18), PyCBC conjugation, lensed-waveform relations, parameter units and explicit engineering thresholds.
 - Corrected the point-mass citation to Takahashi & Nakamura (2003), ApJ 595, 1039 (previously mis-cited as ApJ 611, 1044).
+- Corrected the PyCBC one-sided Gaussian-noise standard deviation to `sqrt(S_n(f)/(4*delta_f))` and the Gaussian likelihood variance to `S_n(f)/(4*delta_f)`. Added tests for noise mean/variance, fixed-seed reproducibility, chi2/dof over seeds, likelihood normalisation and noisy/noiseless recovery.
+- Added SIS FFT-window/fringe timing diagnostics (`T_FFT=1/delta_f`, `delta_t=2*y*t_E`, `delta_f_fringe=1/delta_t`) with alias guards, single-image warnings for `y>=1`, and a high-chi2 penalty for invalid PSO/Bilby candidates.
+- Changed the parameter-estimation default frequency stride to 1, with explicit 2/4/8/16 fast-preview labels and warnings that subsampling changes effective SNR/likelihood recovery.
+- Added shared session-state invalidation so a new waveform clears lensing/SNR/estimation payloads, a new lens result clears analysis/estimation, and detector/polarization changes clear SNR and scan results; saved experiment records are untouched.
+- Connected the custom detector's arm length, acceleration noise and OMS noise to detector-page PSDs, lensed/unlensed SNR and cumulative SNR, parameter-estimation PSD/noise generation, and estimation result metadata.
+- Added the seventh "理论基础与参考文献" page with grouped, DOI/arXiv-linked references and explicit code mappings, plus compact citation-backed theory panels on the waveform, analysis, estimation and detector pages.
 
 ### Verified
 
-- 100 tests pass locally, including mpmath Eq. (17) accuracy checks, high-w/small-y regressions, axial solution, geometric-limit guard and second-image direction.
+- 106 tests pass locally, including mpmath Eq. (17) accuracy checks, high-w/small-y regressions, axial solution, geometric-limit guard, second-image direction, Gaussian-noise statistics, SIS timing guards, noisy/noiseless recovery, and custom-detector propagation into estimation.
 
 ## [0.7.0] - 2026-12-27
 

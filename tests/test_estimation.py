@@ -40,15 +40,19 @@ def test_reflection_keeps_an_outside_minimum_in_bounds():
     assert 0.0 <= result.best_vector[0] <= 1.0
 
 
-def test_lensing_problem_noise_free_truth_and_pso_refinement():
+def _lisa_source():
     grid = WaveformGrid(4.0e-4, 2.2e-3, 1.0 / 2.0**18, 2)
-    source = generate_waveform(
+    return generate_waveform(
         WaveformRequest(
             "IMRPhenomD",
             BinaryParameters(3.0e4, 3.0e4, 6608.0, math.radians(60.0)),
             grid,
         )
     )
+
+
+def test_lensing_problem_noise_free_truth_and_pso_refinement():
+    source = _lisa_source()
     problem = build_lensing_problem(
         "point_mass",
         source,
@@ -67,6 +71,142 @@ def test_lensing_problem_noise_free_truth_and_pso_refinement():
     physical = problem.lens_parameters_from_vector(refined.vector)
     assert abs(np.log10(physical.mass_lens_msun) - 8.0) < 2e-3
     assert abs(physical.source_position_y - 1.0) < 2e-3
+
+
+def test_gaussian_noise_variance_reproducibility_likelihood_and_chi2():
+    source = _lisa_source()
+    kwargs = dict(
+        lens_kind="point_mass",
+        source=source,
+        true_mass_lens_msun=1.0e8,
+        true_y=1.0,
+        noise=True,
+        noise_seed=20261227,
+        frequency_stride=4,
+    )
+    first = build_lensing_problem(**kwargs)
+    second = build_lensing_problem(**kwargs)
+    np.testing.assert_allclose(first.data_hp_fd, second.data_hp_fd, rtol=0.0, atol=0.0)
+    np.testing.assert_allclose(
+        first.data_hp_fd - first.signal_hp_fd,
+        second.data_hp_fd - second.signal_hp_fd,
+        rtol=0.0,
+        atol=0.0,
+    )
+
+    noise = first.data_hp_fd - first.signal_hp_fd
+    variance = first.psd_active / (4.0 * first.delta_f_hz)
+    normalized_real = noise.real / np.sqrt(variance)
+    normalized_imag = noise.imag / np.sqrt(variance)
+    for component in (normalized_real, normalized_imag):
+        assert abs(float(np.mean(component))) < 0.2
+        assert abs(float(np.var(component, ddof=1)) - 1.0) < 0.25
+
+    dof = 2 * first.frequencies_hz.size
+    chi2_at_truth = first.chi2(first.true_vector)
+    assert 0.6 * dof < chi2_at_truth < 1.4 * dof
+
+    expected_norm = float(
+        -np.sum(np.log(2.0 * np.pi * first.psd_active / (4.0 * first.delta_f_hz)))
+    )
+    assert first._log_likelihood_normalisation == pytest.approx(expected_norm)
+    assert first.log_likelihood(first.true_vector) == pytest.approx(
+        -0.5 * chi2_at_truth + expected_norm
+    )
+
+
+def test_noise_chi2_mean_matches_dof_over_seeds():
+    source = _lisa_source()
+    ratios = []
+    for seed in range(20):
+        problem = build_lensing_problem(
+            "point_mass",
+            source,
+            true_mass_lens_msun=1.0e8,
+            true_y=1.0,
+            noise=True,
+            noise_seed=seed,
+            frequency_stride=4,
+        )
+        dof = 2 * problem.frequencies_hz.size
+        ratios.append(problem.chi2(problem.true_vector) / dof)
+    assert abs(float(np.mean(ratios)) - 1.0) < 0.10
+    assert abs(float(np.std(ratios, ddof=1)) - math.sqrt(2.0 / dof)) < 0.06
+
+
+def test_noisy_and_noiseless_point_mass_recovery_agree():
+    source = _lisa_source()
+    common = dict(
+        lens_kind="point_mass",
+        source=source,
+        true_mass_lens_msun=1.0e8,
+        true_y=1.0,
+        frequency_stride=8,
+    )
+    noise_free = build_lensing_problem(**common, noise=False)
+    noisy = build_lensing_problem(**common, noise=True, noise_seed=20261227)
+    config = PSOConfig(
+        particles=24,
+        iterations=50,
+        topology="ring",
+        reflection=True,
+        seed=42,
+    )
+    recovered = []
+    for problem in (noise_free, noisy):
+        raw = run_pso(problem.chi2, problem.bounds, config=config)
+        refined = refine_local(problem.chi2, raw.best_vector, problem.bounds)
+        physical = problem.lens_parameters_from_vector(refined.vector)
+        recovered.append((physical.mass_lens_msun, physical.source_position_y))
+        assert abs(np.log10(physical.mass_lens_msun) - 8.0) < 5e-2
+        assert abs(physical.source_position_y - 1.0) < 5e-2
+    assert abs(np.log10(recovered[0][0]) - np.log10(recovered[1][0])) < 8e-2
+    assert abs(recovered[0][1] - recovered[1][1]) < 8e-2
+
+
+def test_custom_detector_flows_through_problem_noise_and_summary():
+    source = _lisa_source()
+    custom = {
+        "arm_length_m": 1.0e9,
+        "acc_noise_level": 1.0e-15,
+        "oms_noise_level": 5.0e-12,
+    }
+    problem = build_lensing_problem(
+        "point_mass",
+        source,
+        true_mass_lens_msun=1.0e8,
+        true_y=1.0,
+        detector_key="custom",
+        detector_parameters=custom,
+        noise=True,
+        noise_seed=20261227,
+        frequency_stride=8,
+    )
+    assert problem.psd_result.detector == "custom"
+    for key, value in custom.items():
+        assert problem.psd_result.parameters[key] == value
+    summary = problem.summary()
+    assert summary["psd_parameters"]["arm_length_m"] == custom["arm_length_m"]
+    assert math.isfinite(problem.true_snr()) and problem.true_snr() > 0.0
+
+    noise = problem.data_hp_fd - problem.signal_hp_fd
+    variance = problem.psd_active / (4.0 * problem.delta_f_hz)
+    assert abs(float(np.mean(noise.real / np.sqrt(variance)))) < 0.4
+    assert abs(float(np.var(noise.real / np.sqrt(variance), ddof=1)) - 1.0) < 0.5
+
+
+def test_sis_aliased_true_parameters_are_rejected():
+    source = _lisa_source()
+    with pytest.raises(ValueError, match="混叠|条纹|SIS"):
+        build_lensing_problem(
+            "sis",
+            source,
+            true_sigma_v_kms=200.0,
+            true_y=0.5,
+            sigma_bounds_kms=(10.0, 1000.0),
+            noise=False,
+            frequency_stride=1,
+        )
 
 
 class _QuadraticProblem:

@@ -25,6 +25,11 @@ from core.lens import (
 )
 from core.waveform import WaveformResult
 
+# Used only for SIS candidates that fall outside the numerically valid
+# two-image/timing regime; such candidates must never be preferred by PSO or
+# Bilby merely because a wrapped fringe happens to fit the data.
+_SIS_INVALID_CHI2 = 1.0e30
+
 
 @dataclass(frozen=True)
 class SearchParameter:
@@ -80,6 +85,7 @@ class LensingEstimationProblem:
     noise_seed: int | None
     true_lensed: LensedWaveform
     frequency_stride: int = 1
+    timing_diagnostics: dict[str, Any] | None = None
 
     @property
     def parameter_names(self) -> tuple[str, ...]:
@@ -133,6 +139,15 @@ class LensingEstimationProblem:
         return self.unlensed_hp_fd * factor, self.unlensed_hc_fd * factor
 
     def chi2(self, vector: np.ndarray | list[float]) -> float:
+        if self.lens_kind == "sis":
+            parameters = self.lens_parameters_from_vector(vector)
+            timing = self.lens_model.timing_diagnostics(
+                parameters,
+                self.delta_f_hz,
+                effective_delta_f_hz=self.delta_f_hz * self.frequency_stride,
+            )
+            if timing["sis_alias_risk"] or timing["sis_fringe_resolved"] is False:
+                return _SIS_INVALID_CHI2
         hp_model, hc_model = self.model_components(vector)
         residual_hp = self.data_hp_fd - hp_model
         residual_hc = self.data_hc_fd - hc_model
@@ -149,7 +164,12 @@ class LensingEstimationProblem:
 
     @property
     def _log_likelihood_normalisation(self) -> float:
-        variance = self.psd_active * self.delta_f_hz / 4.0
+        # For a one-sided PSD the real and imaginary parts of each complex
+        # Fourier noise sample have variance S_n(f) / (4 * delta_f).  The
+        # chi-square uses 4 * delta_f * |r|^2 / S_n, which is |r|^2 /
+        # variance for both components.  The likelihood normalisation must use
+        # the same variance.
+        variance = self.psd_active / (4.0 * self.delta_f_hz)
         normalisation = float(-np.sum(np.log(2.0 * np.pi * variance)))
         return 2.0 * normalisation if self.mode == "both" else normalisation
 
@@ -182,6 +202,9 @@ class LensingEstimationProblem:
             "lens_kind": self.lens_kind,
             "source_template": self.source.template,
             "detector": self.psd_result.detector,
+            "detector_label": self.psd_result.label,
+            "psd_parameters": self.psd_result.parameters,
+            "psd_source": self.psd_result.source,
             "mode": self.mode,
             "noise_enabled": self.noise_enabled,
             "noise_seed": self.noise_seed,
@@ -206,6 +229,8 @@ class LensingEstimationProblem:
             },
             "true_snr": self.true_snr(),
             "noise_chi2": self.noise_chi2(),
+            "timing_diagnostics": self.timing_diagnostics,
+            "sis_invalid_candidate_chi2": _SIS_INVALID_CHI2 if self.lens_kind == "sis" else None,
         }
 
 
@@ -232,12 +257,13 @@ def build_lensing_problem(
     source: WaveformResult,
     *,
     true_mass_lens_msun: float = 1.0e8,
-    true_sigma_v_kms: float = 200.0,
+    true_sigma_v_kms: float = 20.0,
     true_y: float = 1.0,
     mass_bounds_msun: tuple[float, float] = (1.0e6, 1.0e10),
-    sigma_bounds_kms: tuple[float, float] = (100.0, 1000.0),
+    sigma_bounds_kms: tuple[float, float] = (10.0, 1000.0),
     y_bounds: tuple[float, float] = (0.05, 5.0),
     detector_key: str = "lisa",
+    detector_parameters: dict[str, Any] | None = None,
     mode: str = "plus",
     noise: bool = True,
     noise_seed: int | None = 1234,
@@ -247,6 +273,8 @@ def build_lensing_problem(
         raise ValueError("lens_kind must be 'point_mass' or 'sis'")
     if mode not in {"plus", "both"}:
         raise ValueError("mode must be 'plus' or 'both'")
+    if int(frequency_stride) < 1:
+        raise ValueError("frequency_stride must be a positive integer")
     if y_bounds[0] <= 0.0 or y_bounds[0] >= y_bounds[1]:
         raise ValueError("y bounds must be positive and ordered")
     if not y_bounds[0] <= true_y <= y_bounds[1]:
@@ -283,7 +311,18 @@ def build_lensing_problem(
         )
         lens_model = SISLens()
     lens_model.validate(true_parameters)
-    psd_result = compute_detector_psd(detector_key, source.grid)
+    timing_diagnostics = None
+    if lens_kind == "sis":
+        timing_diagnostics = lens_model.timing_diagnostics(
+            true_parameters,
+            source.grid.delta_f_hz,
+            effective_delta_f_hz=source.grid.delta_f_hz * int(frequency_stride),
+        )
+        if timing_diagnostics["sis_alias_risk"] or timing_diagnostics["sis_fringe_resolved"] is False:
+            raise ValueError(" ".join(timing_diagnostics["sis_timing_messages"]))
+    psd_result = compute_detector_psd(
+        detector_key, source.grid, **(detector_parameters or {})
+    )
     true_lensed = lens_model.apply(source, true_parameters)
     all_frequencies, all_true_hp, all_true_hc = true_lensed.active_band()
     all_psd_active = psd_result.psd[source.band_mask]
@@ -301,7 +340,10 @@ def build_lensing_problem(
         if noise_seed is None:
             raise ValueError("noise_seed is required when noise is enabled")
         rng = np.random.default_rng(int(noise_seed))
-        sigma = np.sqrt(psd_active * source.grid.delta_f_hz / 4.0)
+        # PyCBC's one-sided PSD convention: each real/imaginary component of a
+        # complex frequency-domain noise sample has variance S_n(f)/(4*df).
+        # Reference: https://pycbc.org/pycbc/latest/html/_modules/pycbc/noise/gaussian.html
+        sigma = np.sqrt(psd_active / (4.0 * source.grid.delta_f_hz))
         noise_hp = sigma * (rng.normal(size=frequencies.size) + 1j * rng.normal(size=frequencies.size))
         data_hp = true_hp + noise_hp
         if mode == "both":
@@ -341,4 +383,5 @@ def build_lensing_problem(
         noise_seed=noise_seed,
         true_lensed=true_lensed,
         frequency_stride=int(frequency_stride),
+        timing_diagnostics=timing_diagnostics,
     )

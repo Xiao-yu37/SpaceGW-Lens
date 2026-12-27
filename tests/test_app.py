@@ -20,6 +20,7 @@ PAGE_MARKERS = {
     "analysis": "MODULE 04 · ANALYSIS",
     "estimation": "MODULE 05 · ESTIMATION",
     "detector": "MODULE 06 · DETECTORS",
+    "theory": "理论基础与参考文献",
 }
 
 
@@ -38,7 +39,7 @@ def _new_app() -> AppTest:
     return AppTest.from_file(str(APP_PATH), default_timeout=60)
 
 
-def test_initial_home_and_six_pages_render(isolated_app_env):
+def test_initial_home_and_seven_pages_render(isolated_app_env):
     at = _new_app().run()
     assert not at.exception
     assert PAGE_MARKERS["home"] in _markdown_text(at)
@@ -139,13 +140,22 @@ def test_lensing_page_generates_and_saves_point_mass_lensing(isolated_app_env):
     calculate[0].click().run()
     assert not at.exception
     assert "PSD 加权 SNR" in _markdown_text(at)
+    assert "透镜化 SNR" in _markdown_text(at)
     assert not at.error
+
+    detector = [item for item in at.selectbox if item.label == "探测器有效 PSD"][0]
+    detector.set_value("taiji").run()
+    assert not at.exception
+    assert "透镜化 SNR" not in _markdown_text(at)
 
 
 def test_estimation_page_runs_small_pso_search(isolated_app_env):
     at = _new_app().run()
     at.sidebar.radio[0].set_value("05 参数估计").run()
     assert not at.exception
+    stride = [item for item in at.selectbox if item.label == "频率抽样步长"]
+    assert stride
+    assert stride[0].value == 1
 
     for item in at.number_input:
         if item.label == "PSO 粒子数":

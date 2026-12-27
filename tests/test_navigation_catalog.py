@@ -9,10 +9,10 @@ from core.waveform import catalog
 PAGES_DIR = Path(__file__).resolve().parents[1] / "pages"
 
 
-def test_six_pages_are_registered_once():
-    assert len(NAVIGATION) == 6
-    assert len(KEY_TO_ITEM) == 6
-    assert len(LABEL_TO_ITEM) == 6
+def test_seven_pages_are_registered_once():
+    assert len(NAVIGATION) == 7
+    assert len(KEY_TO_ITEM) == 7
+    assert len(LABEL_TO_ITEM) == 7
     assert [item.key for item in NAVIGATION] == [
         "home",
         "waveform",
@@ -20,6 +20,7 @@ def test_six_pages_are_registered_once():
         "analysis",
         "estimation",
         "detector",
+        "theory",
     ]
     for item in NAVIGATION:
         assert (PAGES_DIR / f"{item.module}.py").is_file()

@@ -9,7 +9,9 @@
 
 **GitHub 仓库：** <https://github.com/Xiao-yu37/SpaceGW-Lens>
 
-> 当前版本已完成六个真实科研页面：PyCBC/LALSuite 波形生成与多模板比较、点质量与 SIS
+**免费公网展示页（GitHub Pages）：** <https://xiao-yu37.github.io/SpaceGW-Lens/>
+
+> 当前版本已完成七个真实科研页面：PyCBC/LALSuite 波形生成与多模板比较、点质量与 SIS
 > 波动光学放大因子、PSD 加权 SNR 与参数扫描、PSO / RT-PSO-BR / Bilby+Dynesty 透镜参数估计，
 > 以及 LISA / 太极 / 天琴 / 自定义有效 PSD。未实现或受数据限制的部分会明确标注，
 > 不展示伪造曲线或虚构结果。

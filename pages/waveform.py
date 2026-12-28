@@ -18,6 +18,7 @@ from core.waveform import (
     common_active_frequencies,
     compare_templates,
     comparison_metrics,
+    f_isco_hz,
     generate_waveform,
     newtonian_time_to_merger_s,
     phase_alignment,
@@ -112,8 +113,10 @@ def _format_seconds(value: float) -> str:
     return f"{value:.3f} s"
 
 
-def _time_series_view(result):
-    """Return a useful display window in the native PyCBC time convention."""
+def _time_series_view(result, *, full: bool = False):
+    """Return a useful display window, or the complete array, in the native time convention."""
+    if full:
+        return result.times_s, result.hp_td, result.hc_td
     if result.native_domain == "td":
         native = int(result.metadata.get("native_td_samples", result.grid.n_time))
         native = max(1, min(native, result.grid.n_time))
@@ -135,8 +138,8 @@ def _base_layout(fig, x_title: str, y_title: str, *, x_log: bool = False, y_log:
     _shared_base_layout(fig, x_title, y_title, x_log=x_log, y_log=y_log)
 
 
-def _time_figure(result):
-    times, hp, hc = _time_series_view(result)
+def _time_figure(result, *, full: bool = False):
+    times, hp, hc = _time_series_view(result, full=full)
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
@@ -308,9 +311,17 @@ def _render_result(ctx: AppContext, result) -> None:
     with tabs[0]:
         st.plotly_chart(fig_time, width="stretch", theme=None, key="waveform_time_plot", config={"displaylogo": False})
         st.caption(
-            "时域图显示信号所在窗口，保留 PyCBC 原生并合时间约定；频域模板由带限逆变换得到，"
-            "没有额外的模板间峰值对齐，也没有施加时间窗。完整数组见下载文件。"
+            "时域图默认显示信号所在窗口，保留 PyCBC 原生并合时间约定；频域模板由带限逆变换得到，"
+            "没有额外的模板间峰值对齐，也没有施加时间窗。下方可展开完整时间轴；完整数组也可下载。"
         )
+        with st.expander("展开完整时间轴（含首尾零填充）", expanded=False):
+            st.plotly_chart(
+                _time_figure(result, full=True),
+                width="stretch",
+                theme=None,
+                key="waveform_time_plot_full",
+                config={"displaylogo": False},
+            )
     with tabs[1]:
         st.plotly_chart(fig_amp, width="stretch", theme=None, key="waveform_amplitude_plot", config={"displaylogo": False})
         st.caption("活动频带内的频域振幅，横纵坐标均为对数。")
@@ -734,6 +745,26 @@ def render(ctx: AppContext) -> None:
                 "时间总长度 T = 1/delta_f；有效频带为 [f_lower, f_final]。"
                 "f_final 大于 PN 旋近模板的 ISCO 估计时，结果会附带适用性警告。"
             )
+            full_imr = st.checkbox(
+                "IMR/EOB 自动覆盖并合与铃宕",
+                value=True,
+                key="wf_full_imr",
+                disabled=selected.category == "PN",
+                help=(
+                    "IMR/EOB 模板需要把上限频率延伸到 f_ISCO 以上才能包含并合和铃宕。"
+                    "启用后提交时使用 f_final = max(输入值, 4×f_ISCO)；"
+                    "PN 模板是旋近近似，不自动扩展。"
+                ),
+            )
+            if selected.category in {"IMR", "EOB"} and full_imr:
+                effective_f_final = max(
+                    _fit(f_final), 4.0 * f_isco_hz(_fit(mass1) + _fit(mass2))
+                )
+                st.caption(
+                    f"完整波段已启用：提交时 f_final = {effective_f_final:.6g} Hz"
+                    f"（当前输入 {_fit(f_final):.6g} Hz，4×f_ISCO 下限）。"
+                    "这会增加频率点与下游分析耗时。"
+                )
 
         with st.expander("数值采样设置", expanded=False):
             sampling_cols = st.columns(2)
@@ -795,9 +826,14 @@ def render(ctx: AppContext) -> None:
             st.error("以下参数为空或无效：" + "、".join(missing))
         else:
             try:
+                f_final_used = _fit(f_final)
+                if full_imr and selected.category in {"IMR", "EOB"}:
+                    f_final_used = max(
+                        f_final_used, 4.0 * f_isco_hz(_fit(mass1) + _fit(mass2))
+                    )
                 grid = WaveformGrid(
                     f_lower_hz=_fit(f_lower),
-                    f_final_hz=_fit(f_final),
+                    f_final_hz=f_final_used,
                     delta_f_hz=_fit(delta_f),
                     nyquist_factor=int(nyquist_factor),
                 )

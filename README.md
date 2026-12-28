@@ -67,7 +67,7 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 - 七个页面与自定义左侧导航：首页、波形生成、透镜模型模拟、透镜化信号分析、参数估计、探测器分析、理论基础与参考文献；
 - `AppConfig` 统一路径与 `SPACEGWLENS_*` 环境变量覆盖；基于文件的 `RunStore` 记录配置、状态、随机种子和产物；
 - 八种模板分类目录、自旋/频率相容性检查和当前环境实测记录；
-- 统一 `WaveformGrid`/`WaveformRequest`/`WaveformResult`，真实 PyCBC/LALSuite 单模板生成、频域/时域/相位图、NPZ/JSON 导出和波形记录；多模板比较按共同参数/网格生成，失败或跳过的模板会列出原因；
+- 统一 `WaveformGrid`/`WaveformRequest`/`WaveformResult`，真实 PyCBC/LALSuite 单模板生成、频域/时域/相位图、NPZ/JSON 导出和波形记录；多模板比较按共同参数/网格生成，失败或跳过的模板会列出原因；IMR/EOB 默认自动把 `f_final` 延伸到至少 `4×f_ISCO`，以覆盖并合/铃宕，并可在时域页展开完整时间轴（含零填充）；
 - 点质量透镜：以 Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1 Eq. (17) 为解析定义，保留 Gamma/Kummer 级数与 y=0 轴上解；80 位 mpmath Eq. (17) 作为验证基准和数值困难点回退；Eq. (18) 高频几何极限仅在 Kummer 级数不可靠且满足 `w>300`、`w y²>1000` 工程判据时使用；透镜页提供可折叠的理论与公式说明，时间延迟、第二像方向和复共轭均有数值测试；
 - SIS：由 σ_v、D_L、D_S、D_LS 推导 θ_E/t_E/w，使用 Matsunaga-Yamamoto 级数计算 F(f)，高 w 使用 SIS 自身的几何极限并记录分支；
 - PSD 加权 SNR：单侧、天空/偏振平均有效灵敏度；支持 LISA SciRD、太极、天琴及可调 LISA-like 自定义有效 PSD；

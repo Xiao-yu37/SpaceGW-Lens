@@ -158,6 +158,9 @@ def test_waveform_form_generates_and_saves_a_real_run(isolated_app_env):
     markdown_text = _markdown_text(at)
     assert "最近一次生成" in markdown_text
     assert "IMRPhenomD" in markdown_text
+    captions = " ".join(str(item.value) for item in at.caption)
+    assert "完整波段已启用" in captions
+    assert "当前有效频带跨越 f_ISCO" in captions
     assert at.tabs
     assert [tab.label for tab in at.tabs] == ["时域波形", "频域振幅", "频域相位", "运行信息"]
     assert not at.error

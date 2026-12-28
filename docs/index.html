@@ -3,232 +3,237 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SpaceGW-Lens：面向空间引力波透镜波光学的可复现教学科研工作台。">
-  <title>SpaceGW-Lens · 空间引力波透镜化科研工作台</title>
+  <meta name="description" content="SpaceGW-Lens：空间引力波透镜化科研工作台。">
+  <title>SpaceGW-Lens</title>
   <style>
     :root {
-      --bg: #06111f;
-      --panel: #0c1c30;
-      --panel-2: #10253d;
-      --line: rgba(139, 189, 225, .18);
-      --text: #e6f0fa;
-      --muted: #9fb3c8;
-      --teal: #6dd3ce;
-      --amber: #f2c14e;
-      --blue: #56b4e9;
-      --radius: 18px;
+      --navy: #14243d;
+      --navy-2: #1b304e;
+      --ink: #17243a;
+      --muted: #738199;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --line: #e4ebf3;
+      --teal: #0f766e;
+      --teal-soft: #e7f5f2;
+      --amber: #b7791f;
+      --shadow: 0 8px 28px rgba(26, 47, 79, .07);
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
-      margin: 0;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 70% 0%, rgba(46, 106, 160, .22), transparent 38rem),
-        radial-gradient(circle at 8% 26%, rgba(20, 92, 130, .18), transparent 30rem),
-        var(--bg);
+      margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6;
       font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
-      line-height: 1.7;
     }
     a { color: var(--teal); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .wrap { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
-    header.top {
-      position: sticky; top: 0; z-index: 10;
-      background: rgba(6, 17, 31, .86);
-      border-bottom: 1px solid var(--line);
-      backdrop-filter: blur(14px);
+    .app { display: flex; min-height: 100vh; }
+    aside.side {
+      width: 236px; flex: 0 0 236px; background: var(--navy); color: #e8f0fb;
+      padding: 24px 18px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
     }
-    .nav { display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 68px; }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .04em; }
-    .brand-mark {
+    .logo { display: flex; gap: 11px; align-items: center; padding: 0 6px 24px; }
+    .logo-mark {
       width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
-      color: #062226; background: linear-gradient(135deg, #8cf1e5, #4db5bf); font-weight: 800;
+      background: linear-gradient(135deg, #81e6d9, #38b2ac); color: #062b2a; font-weight: 800; font-size: 13px;
     }
-    nav.links { display: flex; gap: 20px; font-size: 14px; }
-    nav.links a { color: var(--muted); }
-    nav.links a:hover { color: var(--text); }
-    .hero { padding: 78px 0 42px; }
-    .eyebrow { color: var(--teal); font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
-    h1 { font-size: clamp(40px, 7vw, 76px); line-height: 1.08; margin: 12px 0 20px; letter-spacing: -.03em; }
-    .lead { color: #c6d7e8; font-size: clamp(17px, 2vw, 21px); max-width: 860px; margin: 0; }
-    .chips { display: flex; flex-wrap: wrap; gap: 9px; margin: 24px 0 0; }
-    .chip {
-      border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px;
-      color: #b8ccdf; background: rgba(15, 35, 57, .6); font-size: 13px;
+    .logo strong { display: block; font-size: 16px; letter-spacing: .02em; }
+    .logo small { display: block; color: #9ab0ca; font-size: 11px; margin-top: 1px; }
+    .nav-label { color: #7890ab; font-size: 10px; letter-spacing: .14em; padding: 0 10px 8px; }
+    nav { display: grid; gap: 4px; }
+    nav a {
+      color: #c4d3e5; padding: 9px 11px; border-radius: 8px; font-size: 13px; display: flex; gap: 10px; align-items: center;
     }
-    .grid { display: grid; gap: 16px; }
-    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 22px 0 0; }
-    .card {
-      background: linear-gradient(180deg, rgba(16, 37, 61, .9), rgba(12, 28, 48, .9));
-      border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+    nav a:hover, nav a.active { background: var(--navy-2); color: #fff; text-decoration: none; }
+    nav a b { color: #77d9d2; font-size: 11px; width: 15px; }
+    .side-note {
+      margin-top: auto; padding: 14px; background: #102039; border: 1px solid #263d5d;
+      border-radius: 12px; color: #a9bdd4; font-size: 11px;
     }
-    .stat .n { font-size: 30px; font-weight: 800; color: #dff7f5; }
-    .stat .l { color: var(--muted); font-size: 13px; }
-    section { padding: 42px 0; }
-    h2 { font-size: clamp(26px, 3.4vw, 38px); margin: 0 0 10px; letter-spacing: -.02em; }
-    .section-note { color: var(--muted); max-width: 780px; margin: 0 0 24px; }
-    .features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .feature h3 { margin: 0 0 8px; font-size: 17px; }
-    .feature p { margin: 0; color: var(--muted); font-size: 14px; }
-    .num { color: var(--amber); font-size: 12px; letter-spacing: .14em; }
-    .demo { grid-template-columns: 1.15fr .85fr; align-items: stretch; }
-    .demo-figure { min-height: 360px; overflow: hidden; padding: 0; position: relative; }
-    .demo-figure img { width: 100%; height: 100%; min-height: 360px; object-fit: cover; object-position: top; display: block; }
-    .demo-text .big { font-size: 48px; font-weight: 800; line-height: 1; color: var(--amber); margin: 10px 0; }
-    .demo-text .big small { font-size: 16px; color: var(--muted); font-weight: 500; }
-    .kv { margin: 12px 0; display: grid; gap: 8px; font-size: 14px; }
-    .kv div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px dashed var(--line); padding-bottom: 7px; }
-    .kv span:first-child { color: var(--muted); }
-    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .gallery figure { margin: 0; overflow: hidden; }
-    .gallery figure img { width: 100%; height: 310px; object-fit: cover; object-position: top; border-radius: 10px; border: 1px solid var(--line); display: block; }
-    .gallery figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
-    .run { grid-template-columns: 1fr 1fr; }
-    pre {
-      margin: 12px 0 0; padding: 15px; border-radius: 12px; background: #040c17;
-      border: 1px solid var(--line); color: #bfe9e4; overflow: auto; font-size: 12.5px; line-height: 1.6;
+    .side-note strong { color: #d6e8f7; display: block; margin-bottom: 4px; font-size: 12px; }
+    main { flex: 1; min-width: 0; padding: 26px 34px 44px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      padding-bottom: 18px; border-bottom: 1px solid var(--line);
     }
-    .quote { border-left: 3px solid var(--teal); padding-left: 16px; color: #c9dcec; font-size: 18px; }
-    .small { color: var(--muted); font-size: 13px; }
-    .warn { background: rgba(242, 193, 78, .07); border-color: rgba(242, 193, 78, .3); }
+    .topbar h1 { margin: 0; font-size: 23px; letter-spacing: -.02em; }
+    .topbar p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
     .btn {
-      display: inline-block; margin: 8px 10px 0 0; padding: 10px 17px; border-radius: 10px;
-      color: #062226; background: linear-gradient(135deg, #8cf1e5, #6dd3ce); font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 8px 14px; border-radius: 8px; background: var(--teal); color: #fff;
+      font-size: 12px; font-weight: 600; white-space: nowrap;
     }
-    .btn.secondary { color: var(--text); background: transparent; border: 1px solid var(--line); }
-    footer { padding: 32px 0 54px; color: var(--muted); border-top: 1px solid var(--line); }
-    @media (max-width: 820px) {
-      .stats, .features, .demo, .run { grid-template-columns: 1fr 1fr; }
-      .demo, .run { grid-template-columns: 1fr; }
-      .gallery { grid-template-columns: 1fr; }
-      nav.links { display: none; }
+    .btn:hover { background: #0b5e58; text-decoration: none; }
+    .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .hero { padding: 30px 0 24px; }
+    .hero h2 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 40px); line-height: 1.2; letter-spacing: -.03em; }
+    .hero p { margin: 0; color: var(--muted); max-width: 780px; font-size: 15px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 8px 0 22px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 13px;
+      box-shadow: var(--shadow); padding: 16px 18px;
     }
-    @media (max-width: 520px) { .stats, .features { grid-template-columns: 1fr; } }
+    .stat b { display: block; font-size: 27px; line-height: 1.1; color: var(--ink); }
+    .stat span { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 6px 0 12px; }
+    .section-head h3 { margin: 0; font-size: 17px; }
+    .section-head span { color: var(--muted); font-size: 12px; }
+    .result { display: grid; grid-template-columns: 1.2fr .8fr; gap: 0; padding: 0; overflow: hidden; }
+    .result-image { min-height: 330px; background: #eef3f8; border-right: 1px solid var(--line); overflow: hidden; }
+    .result-image img { width: 100%; height: 100%; min-height: 330px; object-fit: cover; object-position: top; display: block; }
+    .result-body { padding: 20px; }
+    .kicker { color: var(--teal); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .result-body h4 { margin: 7px 0 4px; font-size: 18px; }
+    .result-body .lead { color: var(--muted); font-size: 12px; margin: 0 0 16px; }
+    .big { color: var(--amber); font-size: 38px; font-weight: 800; line-height: 1.1; }
+    .big small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+    .metric { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #edf2f7; padding: 9px 0; font-size: 12.5px; }
+    .metric span:first-child { color: var(--muted); }
+    .metric strong { color: var(--ink); font-weight: 600; }
+    .note { color: var(--muted); font-size: 11.5px; margin: 14px 0 0; }
+    .grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; margin-top: 14px; }
+    .feature-list { display: grid; gap: 11px; }
+    .feature { display: flex; gap: 12px; align-items: flex-start; }
+    .feature .n {
+      width: 27px; height: 27px; flex: 0 0 27px; border-radius: 8px; display: grid; place-items: center;
+      background: var(--teal-soft); color: var(--teal); font-size: 11px; font-weight: 800;
+    }
+    .feature strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .feature span { display: block; color: var(--muted); font-size: 12px; }
+    .refs { display: grid; gap: 8px; font-size: 12px; color: var(--muted); }
+    .refs div { padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+    .refs strong { color: var(--ink); font-weight: 600; }
+    .run { margin-top: 14px; }
+    pre {
+      margin: 10px 0 0; padding: 12px 14px; border-radius: 9px; background: #f7f9fc;
+      border: 1px solid var(--line); color: #2f4a66; font-size: 11.5px; overflow: auto;
+    }
+    .warn { margin-top: 14px; background: #fffaf0; border-color: #f1dfbb; color: #6d4d18; font-size: 12px; }
+    .foot { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
+    img { max-width: 100%; }
+    @media (max-width: 900px) {
+      aside.side { display: none; }
+      main { padding: 20px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .result, .grid { grid-template-columns: 1fr; }
+      .result-image { border-right: 0; border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 520px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .topbar { align-items: flex-start; }
+      .topbar h1 { font-size: 19px; }
+      .btn { padding: 7px 10px; }
+    }
   </style>
 </head>
 <body>
-  <header class="top">
-    <div class="wrap nav">
-      <div class="brand"><div class="brand-mark">SGW</div> SpaceGW·Lens</div>
-      <nav class="links">
-        <a href="#what">它是什么</a>
-        <a href="#demo">真实结果</a>
-        <a href="#theory">理论基础</a>
-        <a href="#run">运行方式</a>
-        <a href="https://github.com/Xiao-yu37/SpaceGW-Lens">GitHub</a>
+  <div class="app">
+    <aside class="side">
+      <div class="logo">
+        <div class="logo-mark">SGW</div>
+        <div><strong>SpaceGW·Lens</strong><small>空间引力波透镜平台</small></div>
+      </div>
+      <div class="nav-label">工作台</div>
+      <nav>
+        <a href="#overview" class="active"><b>01</b> 项目概览</a>
+        <a href="#result"><b>02</b> 真实结果</a>
+        <a href="#features"><b>03</b> 它能做什么</a>
+        <a href="#run"><b>04</b> 运行方式</a>
+        <a href="https://github.com/Xiao-yu37/SpaceGW-Lens"><b>05</b> GitHub 仓库</a>
       </nav>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="hero">
-      <div class="eyebrow">Space-based gravitational-wave lensing workbench</div>
-      <h1>SpaceGW-Lens</h1>
-      <p class="lead">
-        一个用来模拟和分析“引力波经过透镜”的虚拟实验室。黑洞并合产生的引力波在到达探测器前，
-        可能被途中看不见的大质量天体弯曲、放大或产生回声。这个系统用真实计算模拟这些过程，
-        并检验不同算法能否从信号反推出透镜的性质。
-      </p>
-      <div class="chips">
-        <span class="chip">LISA · 太极 · 天琴</span>
-        <span class="chip">点质量 · SIS 波光学</span>
-        <span class="chip">PSO / RT-PSO-BR / Bilby</span>
-        <span class="chip">113 项测试</span>
+      <div class="side-note">
+        <strong>v0.7.0 · 课程/科研原型</strong>
+        7 个页面<br>
+        8 个波形模板<br>
+        113 项测试通过
       </div>
-    </section>
+    </aside>
 
-    <section class="grid stats" aria-label="项目规模">
-      <div class="card stat"><div class="n">8</div><div class="l">真实波形模板</div></div>
-      <div class="card stat"><div class="n">7</div><div class="l">功能页面</div></div>
-      <div class="card stat"><div class="n">4</div><div class="l">探测器模型</div></div>
-      <div class="card stat"><div class="n">100%</div><div class="l">结果来自真实计算</div></div>
-    </section>
-
-    <section id="what">
-      <h2>它是什么</h2>
-      <p class="section-note">对非专业读者：它是一个“引力波透镜虚拟实验室”，而不是一个只展示图片的网站。</p>
-      <div class="grid features">
-        <div class="card feature"><div class="num">01</div><h3>生成引力波</h3><p>用 PyCBC/LALSuite 生成八种真实双黑洞波形模板，记录质量、距离、频率网格和数值质量。</p></div>
-        <div class="card feature"><div class="num">02</div><h3>模拟透镜</h3><p>计算点质量与 SIS 透镜的波动光学放大因子、时间延迟、频域/时域透镜化波形。</p></div>
-        <div class="card feature"><div class="num">03</div><h3>计算信噪比</h3><p>用 LISA/太极/天琴有效 PSD 计算透镜前后 SNR、累计 SNR 和参数扫描。</p></div>
-        <div class="card feature"><div class="num">04</div><h3>反推参数</h3><p>用 PSO、RT-PSO-BR 和 Bilby+Dynesty 做注入—恢复，比较收敛与后验。</p></div>
-        <div class="card feature"><div class="num">05</div><h3>理论对照</h3><p>公式、Takahashi–Nakamura 解、工程分支、截图和文献 DOI/arXiv 统一可查。</p></div>
-        <div class="card feature"><div class="num">06</div><h3>可复现记录</h3><p>随机种子、参数、环境快照、manifest 和 artifact 一同保存；结果失效会清除旧链路。</p></div>
+    <main>
+      <div class="topbar">
+        <div>
+          <h1>空间引力波透镜化科研工作台</h1>
+          <p>Space-based gravitational-wave lensing workbench</p>
+        </div>
+        <a class="btn" href="https://github.com/Xiao-yu37/SpaceGW-Lens">打开 GitHub</a>
       </div>
-    </section>
 
-    <section id="demo">
-      <h2>一个真实示例</h2>
-      <p class="section-note">下面数字来自本机实际运行的“一键示例”，不是截图占位或手写结果。</p>
-      <div class="grid demo">
-        <div class="card demo-figure"><img src="images/current_analysis.png" alt="透镜化信号分析页：LISA 透镜前后累计 SNR"></div>
-        <div class="card demo-text">
-          <div class="small">IMRPhenomD · 3e4+3e4 M☉ · 6608 Mpc · LISA</div>
-          <div class="big">115.02 <small>透镜化 SNR</small></div>
-          <div class="kv">
-            <div><span>未透镜 SNR</span><span>100.85</span></div>
-            <div><span>透镜/未透镜比值</span><span>1.141</span></div>
-            <div><span>有效频点</span><span>472</span></div>
-            <div><span>透镜模型</span><span>点质量，M_L=1e8 M☉，y=1</span></div>
+      <section id="overview" class="hero">
+        <h2>把“引力波经过透镜”做成一条可验证的计算链</h2>
+        <p>
+          黑洞并合产生的引力波在到达探测器前，可能被途中看不见的大质量天体弯曲、放大或产生回声。
+          SpaceGW-Lens 用真实软件模拟这些过程，并检验不同算法能否从信号反推出透镜的性质。
+        </p>
+      </section>
+
+      <div class="stats">
+        <div class="card stat"><b>7</b><span>功能页面</span></div>
+        <div class="card stat"><b>8</b><span>波形模板</span></div>
+        <div class="card stat"><b>4</b><span>探测器模型</span></div>
+        <div class="card stat"><b>113</b><span>自动化测试</span></div>
+      </div>
+
+      <section id="result">
+        <div class="section-head"><h3>真实示例结果</h3><span>IMRPhenomD · 3e4+3e4 M☉ · 6608 Mpc · LISA</span></div>
+        <div class="card result">
+          <div class="result-image"><img src="images/current_analysis_white.png" alt="LISA 透镜前后累计 SNR 图"></div>
+          <div class="result-body">
+            <div class="kicker">One-click example</div>
+            <h4>点质量透镜后的 LISA 信号</h4>
+            <p class="lead">页面数字来自本机真实运行，不是手写占位值。</p>
+            <div class="big">115.02<small>透镜化 SNR</small></div>
+            <div class="metric"><span>未透镜 SNR</span><strong>100.85</strong></div>
+            <div class="metric"><span>透镜 / 未透镜</span><strong>1.141</strong></div>
+            <div class="metric"><span>有效频点</span><strong>472</strong></div>
+            <div class="metric"><span>透镜参数</span><strong>点质量 M_L=1e8 M☉，y=1</strong></div>
+            <p class="note">PSD 为天空/偏振平均有效灵敏度；不含逐源天线响应或完整 TDI 波形。</p>
           </div>
-          <p class="small">这只是课程演示，不代表真实探测结论；PSD 为天空/偏振平均有效灵敏度，不含逐源天线响应或完整 TDI 波形。</p>
-          <a class="btn" href="https://github.com/Xiao-yu37/SpaceGW-Lens">查看完整代码</a>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="theory">
-      <h2>理论基础</h2>
-      <p class="section-note">系统把公式来源和实际代码位置对应起来，避免“页面有公式、代码却是另一回事”。</p>
-      <div class="card quote">
-        点质量：Takahashi &amp; Nakamura (2003), ApJ 595, 1039, Eq. (17)/(18)。SIS：Matsunaga &amp; Yamamoto (2006), JCAP 01, 023。
-        波形、透镜、探测器、PSO、Bilby 与软件依赖均有参考文献页。
-      </div>
-      <p class="small">更多内容见项目内《理论基础与参考文献》页面：<a href="https://github.com/Xiao-yu37/SpaceGW-Lens/blob/main/pages/theory.py">pages/theory.py</a>。</p>
-    </section>
-
-    <section>
-      <h2>界面截图</h2>
-      <div class="grid gallery">
-        <figure><img src="images/current_home.png" alt="首页与三个示例预设"><figcaption>首页：一键完整示例、SIS 示例、PSO 预览。</figcaption></figure>
-        <figure><img src="images/current_waveform_theory.png" alt="波形页理论公式"><figcaption>波形页公式：KaTeX 排版，质量/频域/FFT/ISCO 均可核对。</figcaption></figure>
-        <figure><img src="images/current_analysis_white.png" alt="白底论文图表模式"><figcaption>白底论文图表模式，适合报告截图。</figcaption></figure>
-        <figure><img src="images/current_theory.png" alt="理论基础与参考文献页"><figcaption>理论基础与参考文献页：文献与实际代码模块对应。</figcaption></figure>
-      </div>
-    </section>
-
-    <section id="run">
-      <h2>运行方式</h2>
-      <p class="section-note">当前公网页面是静态展示版；真正的交互计算请在本机/Docker 运行，或由作者登录 Streamlit Community Cloud 部署免费在线版。</p>
-      <div class="grid run">
+      <section id="features" class="grid">
         <div class="card">
-          <strong>从源码运行（WSL / Linux）</strong>
-          <pre>git clone https://github.com/Xiao-yu37/SpaceGW-Lens.git
+          <div class="section-head"><h3>它能做什么</h3><span>不是静态展示</span></div>
+          <div class="feature-list">
+            <div class="feature"><div class="n">01</div><div><strong>生成真实波形</strong><span>PyCBC/LALSuite 八种模板，含 SEOBNRv4_ROM。</span></div></div>
+            <div class="feature"><div class="n">02</div><div><strong>模拟波光学透镜</strong><span>点质量与 SIS 的 F(f)、时间延迟、透镜化波形。</span></div></div>
+            <div class="feature"><div class="n">03</div><div><strong>计算 PSD 加权 SNR</strong><span>LISA / 太极 / 天琴 / 自定义有效 PSD。</span></div></div>
+            <div class="feature"><div class="n">04</div><div><strong>反推透镜参数</strong><span>PSO、RT-PSO-BR、Bilby+Dynesty，含重复实验。</span></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-head"><h3>理论依据</h3><span>公式与代码对应</span></div>
+          <div class="refs">
+            <div><strong>Takahashi &amp; Nakamura (2003)</strong><br>ApJ 595, 1039，点质量 Eq. (17)/(18)。</div>
+            <div><strong>Matsunaga &amp; Yamamoto (2006)</strong><br>JCAP 01, 023，SIS 波光学级数。</div>
+            <div><strong>PyCBC / LALSuite / Bilby</strong><br>噪声、PSD、波形与贝叶斯后验实现。</div>
+          </div>
+          <p class="note">完整 DOI/arXiv 与代码位置见项目内《理论基础与参考文献》。</p>
+        </div>
+      </section>
+
+      <section id="run" class="card run">
+        <div class="section-head"><h3>如何运行</h3><span>当前公网页为展示版；交互计算在本机或 Docker 进行</span></div>
+        <pre>git clone https://github.com/Xiao-yu37/SpaceGW-Lens.git
 cd SpaceGW-Lens
-./scripts/run_app.sh</pre>
-        </div>
-        <div class="card">
-          <strong>Docker 运行</strong>
-          <pre>docker run -d --name spacegw-test \
-  -p 8502:8501 \
-  -v "$(pwd)/data:/app/data" \
-  -v "$(pwd)/results:/app/results" \
-  spacegw-lens:0.7.0</pre>
-          <p class="small">需要先构建镜像：见仓库 <code>docker/Dockerfile</code>。</p>
-        </div>
-      </div>
-      <div class="card warn" style="margin-top:16px;">
-        <strong>使用边界：</strong>这是课程/科研原型，不是生产级 LISA 数据分析管线。当前参数估计为固定源的二维透镜参数估计；不含完整 LISA TDI 波形、逐源天线方向图或真实观测数据。
-      </div>
-    </section>
-  </main>
+./scripts/run_app.sh
 
-  <footer>
-    <div class="wrap">
-      SpaceGW-Lens · 空间引力波透镜化科研工作台 · 代码与文档：<a href="https://github.com/Xiao-yu37/SpaceGW-Lens">Xiao-yu37/SpaceGW-Lens</a>
-      <br><span class="small">GPL-3.0-or-later · 真实计算 · 可复现实验记录</span>
-    </div>
-  </footer>
+# Docker（先构建镜像）
+docker run -d --name spacegw-test -p 8502:8501 \
+  -v "$(pwd)/data:/app/data" -v "$(pwd)/results:/app/results" \
+  spacegw-lens:0.7.0</pre>
+        <p class="note">本地默认地址：http://127.0.0.1:8501；Docker 地址：http://127.0.0.1:8502。</p>
+      </section>
+
+      <div class="card warn">
+        <strong>使用边界：</strong>这是课程/科研原型，不是生产级 LISA 数据分析管线。当前为固定源的二维透镜参数估计；不含完整 LISA TDI 波形、逐源天线方向图或真实观测数据。
+      </div>
+
+      <div class="foot">
+        SpaceGW-Lens · GPL-3.0-or-later · 所有结果来自真实计算 · 代码、文档与测试在
+        <a href="https://github.com/Xiao-yu37/SpaceGW-Lens">Xiao-yu37/SpaceGW-Lens</a>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

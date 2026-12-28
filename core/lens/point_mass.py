@@ -203,6 +203,46 @@ class PointMassLens(LensModel):
                 break
         return total, largest, largest < _SERIES_MAX_TERM
 
+    @staticmethod
+    def _kummer_series_vector(
+        a: np.ndarray, z: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Vectorized Kummer series for an array of frequencies.
+
+        The per-frequency n-limit and early-stop behavior mirror the scalar
+        implementation.  Only the fallback points are then evaluated with the
+        scalar/mpmath path.
+        """
+        a = np.asarray(a, dtype=np.complex128)
+        z = np.asarray(z, dtype=np.complex128)
+        n_limits = np.asarray(6.0 * np.sqrt(np.abs(a * z)) + 200, dtype=int)
+        term = np.ones(a.shape, dtype=np.complex128)
+        total = np.ones(a.shape, dtype=np.complex128)
+        largest = np.ones(a.shape, dtype=float)
+        active = np.ones(a.shape, dtype=bool)
+        for n in range(1, int(n_limits.max()) + 1):
+            use = active & (n <= n_limits)
+            if not np.any(use):
+                break
+            term[use] *= (a[use] + n - 1) * z[use] / (n * n)
+            total[use] += term[use]
+            at = np.abs(term)
+            largest[use] = np.maximum(largest[use], at[use])
+            active[use & (largest > _SERIES_ABORT_TERM)] = False
+            active[use & (at < 1e-17 * largest) & (n > 20)] = False
+        return total, largest, largest < _SERIES_MAX_TERM
+
+    @staticmethod
+    def _prefactor_old_convention_vector(w: np.ndarray, y: float) -> np.ndarray:
+        """Vectorized gamma/exponential prefactor of T&N Eq. (17)."""
+        w = np.asarray(w, dtype=float)
+        xm = (y + math.sqrt(y * y + 4.0)) / 2.0
+        phi_m = (xm - y) ** 2 / 2.0 - math.log(xm)
+        gamma_phase = np.imag(_complex_loggamma(1.0 - 1j * w / 2.0))
+        modulus = np.sqrt(np.pi * w / (-np.expm1(-np.pi * w)))
+        phase = gamma_phase + (w / 2.0) * (np.log(w / 2.0) - 2.0 * phi_m)
+        return modulus * np.exp(1j * phase)
+
     @classmethod
     def _amplification_scalar(cls, w: float, y: float) -> tuple[complex, str, float]:
         if w <= 0.0:
@@ -247,14 +287,41 @@ class PointMassLens(LensModel):
         if not np.all(np.isfinite(frequencies)) or np.any(frequencies < 0.0):
             raise ValueError("frequencies_hz must be finite and non-negative")
         w_values = self.dimensionless_frequency_hz(frequencies, parameters)
+        y = float(parameters.source_position_y)
         values = np.empty(frequencies.shape, dtype=np.complex128)
-        methods: list[str] = []
-        max_terms: list[float] = []
-        for index, w in enumerate(w_values):
-            value, method, largest = self._amplification_scalar(float(w), float(parameters.source_position_y))
-            values[index] = value
-            methods.append(method)
-            max_terms.append(largest)
+        methods = ["unity"] * frequencies.size
+        max_terms = np.zeros(frequencies.shape, dtype=float)
+        positive = w_values > 0.0
+        if y == 0.0 and np.any(positive):
+            w = w_values[positive]
+            values[positive] = np.conj(self._prefactor_old_convention_vector(w, 0.0))
+            methods = [
+                "axial" if flag else name
+                for flag, name in zip(positive.tolist(), methods)
+            ]
+        elif np.any(positive):
+            a = 1j * w_values / 2.0
+            z = 1j * w_values * y * y / 2.0
+            total, largest, reliable = self._kummer_series_vector(a, z)
+            exact = positive & reliable
+            if np.any(exact):
+                values[exact] = np.conj(
+                    self._prefactor_old_convention_vector(w_values[exact], y) * total[exact]
+                )
+                max_terms[exact] = largest[exact]
+                methods = [
+                    "exact" if flag else name
+                    for flag, name in zip(exact.tolist(), methods)
+                ]
+            for index in np.flatnonzero(positive & ~reliable):
+                value, method, largest = self._amplification_scalar(
+                    float(w_values[index]), y
+                )
+                values[index] = value
+                methods[index] = method
+                max_terms[index] = largest
+        if np.any(~positive):
+            values[~positive] = 1.0 + 0.0j
         counts = {name: methods.count(name) for name in sorted(set(methods))}
         diagnostics = {
             "model": self.name,
@@ -265,7 +332,7 @@ class PointMassLens(LensModel):
             "mpmath_fallback_frequencies_hz": [
                 float(frequencies[i]) for i, method in enumerate(methods) if method == "mpmath"
             ],
-            "max_kummer_term": float(max(max_terms) if max_terms else 0.0),
+            "max_kummer_term": float(np.max(max_terms)) if max_terms.size else 0.0,
             "series_max_term_limit": _SERIES_MAX_TERM,
             "geometric_min_w": _GEOMETRIC_MIN_W,
             "geometric_min_w_y2": _GEOMETRIC_MIN_W_Y2,

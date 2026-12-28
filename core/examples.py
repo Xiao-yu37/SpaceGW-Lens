@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 
 from core.analysis import snr_from_active_band
 from core.detector import compute_detector_psd
@@ -14,6 +15,7 @@ from core.lens import (
 from core.waveform import BinaryParameters, WaveformGrid, WaveformRequest, generate_waveform
 
 
+@lru_cache(maxsize=1)
 def _demo_source():
     grid = WaveformGrid(4.0e-4, 2.2e-3, 1.0 / 2.0**18, 2)
     source = generate_waveform(

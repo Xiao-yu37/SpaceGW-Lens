@@ -4,7 +4,6 @@ from __future__ import annotations
 import streamlit as st
 
 from core.context import AppContext
-from core.examples import run_point_mass_demo, run_sis_demo
 from core.report import build_session_report
 from core.waveform.catalog import status_counts
 from ui.components import safe, section_header, stat_card
@@ -119,6 +118,8 @@ def render(ctx: AppContext) -> None:
     with demo_cols[0]:
         if st.button("开始一次完整模拟实验", type="primary", key="home_full_demo"):
             try:
+                from core.examples import run_point_mass_demo
+
                 with st.spinner("正在运行波形 → 点质量透镜 → LISA SNR 示例..."):
                     demo = run_point_mass_demo()
                 _activate_demo(demo)
@@ -129,6 +130,8 @@ def render(ctx: AppContext) -> None:
     with demo_cols[1]:
         if st.button("SIS 波光学示例", key="home_sis_demo"):
             try:
+                from core.examples import run_sis_demo
+
                 with st.spinner("正在运行波形 → SIS 波光学透镜 → LISA SNR 示例..."):
                     demo = run_sis_demo()
                 _activate_demo(demo)

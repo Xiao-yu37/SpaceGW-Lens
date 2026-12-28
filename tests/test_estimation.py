@@ -255,7 +255,7 @@ class _QuadraticProblem:
 def test_bilby_dynesty_wrapper_returns_real_posterior_samples():
     pytest.importorskip("bilby")
     result = run_bilby_dynesty(
-        _QuadraticProblem(), nlive=30, dlogz=2.0, seed=11, max_iterations=200
+        _QuadraticProblem(), nlive=100, dlogz=0.5, seed=11, max_iterations=1000
     )
     assert result.n_samples > 0
     assert result.samples.shape[1] == 2

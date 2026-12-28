@@ -10,6 +10,8 @@ from ui.components import safe, section_header, stat_card
 from ui.session_state import (
     ANALYSIS_SNR_KEY,
     LENSING_RESULT_KEY,
+    WAVEFORM_BAND_POLICY_KEY,
+    WAVEFORM_BAND_POLICY_VERSION,
     WAVEFORM_RESULT_KEY,
     invalidate_after_waveform,
     invalidate_estimation_result,
@@ -64,6 +66,7 @@ def _save_environment_snapshot(ctx: AppContext) -> None:
 def _activate_demo(demo: dict) -> None:
     invalidate_after_waveform()
     st.session_state[WAVEFORM_RESULT_KEY] = demo["source"]
+    st.session_state[WAVEFORM_BAND_POLICY_KEY] = WAVEFORM_BAND_POLICY_VERSION
     st.session_state[LENSING_RESULT_KEY] = demo["lensed"]
     st.session_state[ANALYSIS_SNR_KEY] = {
         "detector": "lisa",

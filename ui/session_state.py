@@ -11,6 +11,8 @@ from __future__ import annotations
 import streamlit as st
 
 WAVEFORM_RESULT_KEY = "waveform_last_result"
+WAVEFORM_BAND_POLICY_KEY = "waveform_band_policy"
+WAVEFORM_BAND_POLICY_VERSION = 2
 LENSING_RESULT_KEY = "lensing_last_result"
 ANALYSIS_SNR_KEY = "analysis_last_snr"
 ANALYSIS_SCAN_KEY = "analysis_last_scan"

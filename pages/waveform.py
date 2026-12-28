@@ -44,7 +44,7 @@ from core.waveform.catalog import (
 from ui.components import callout, page_header, pill, safe, section_header, stat_card
 from ui.plots import base_layout as _shared_base_layout
 from ui.plots import CROSS_COLOR, PLUS_COLOR, SERIES_COLORS
-from ui.session_state import invalidate_after_waveform
+from ui.session_state import WAVEFORM_BAND_POLICY_KEY, WAVEFORM_BAND_POLICY_VERSION, invalidate_after_waveform
 from ui.theory_blocks import waveform_theory
 
 RESULT_KEY = "waveform_last_result"
@@ -76,7 +76,7 @@ DEFAULTS = {
     "inclination_deg": 60.0,
     "phase_deg": 0.0,
     "f_lower": 4.0e-4,
-    "f_final": 2.2e-3,
+    "f_final": 8.8e-3,
     "delta_f": 1.0 / 2**18,
 }
 
@@ -113,10 +113,15 @@ def _format_seconds(value: float) -> str:
     return f"{value:.3f} s"
 
 
-def _time_series_view(result, *, full: bool = False):
-    """Return a useful display window, or the complete array, in the native time convention."""
+def _time_series_view(result, *, full: bool = False, merger: bool = False):
+    """Return a signal window, merger zoom, or the complete time array."""
     if full:
         return result.times_s, result.hp_td, result.hc_td
+    if merger:
+        end = float(result.times_s[-1])
+        start = max(float(result.times_s[0]), end - 5000.0)
+        mask = (result.times_s >= start) & (result.times_s <= end)
+        return result.times_s[mask], result.hp_td[mask], result.hc_td[mask]
     if result.native_domain == "td":
         native = int(result.metadata.get("native_td_samples", result.grid.n_time))
         native = max(1, min(native, result.grid.n_time))
@@ -138,8 +143,8 @@ def _base_layout(fig, x_title: str, y_title: str, *, x_log: bool = False, y_log:
     _shared_base_layout(fig, x_title, y_title, x_log=x_log, y_log=y_log)
 
 
-def _time_figure(result, *, full: bool = False):
-    times, hp, hc = _time_series_view(result, full=full)
+def _time_figure(result, *, full: bool = False, merger: bool = False):
+    times, hp, hc = _time_series_view(result, full=full, merger=merger)
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
@@ -309,19 +314,31 @@ def _render_result(ctx: AppContext, result) -> None:
 
     tabs = st.tabs(["时域波形", "频域振幅", "频域相位", "运行信息"])
     with tabs[0]:
-        st.plotly_chart(fig_time, width="stretch", theme=None, key="waveform_time_plot", config={"displaylogo": False})
-        st.caption(
-            "时域图默认显示信号所在窗口，保留 PyCBC 原生并合时间约定；频域模板由带限逆变换得到，"
-            "没有额外的模板间峰值对齐，也没有施加时间窗。下方可展开完整时间轴；完整数组也可下载。"
+        time_view = st.radio(
+            "时间视图",
+            options=["并合/铃宕放大", "信号窗口", "完整时间轴"],
+            index=0,
+            horizontal=True,
+            key="waveform_time_view",
         )
-        with st.expander("展开完整时间轴（含首尾零填充）", expanded=False):
-            st.plotly_chart(
-                _time_figure(result, full=True),
-                width="stretch",
-                theme=None,
-                key="waveform_time_plot_full",
-                config={"displaylogo": False},
-            )
+        if time_view == "完整时间轴":
+            time_figure = _time_figure(result, full=True)
+        elif time_view == "并合/铃宕放大":
+            time_figure = _time_figure(result, merger=True)
+        else:
+            time_figure = fig_time
+        st.plotly_chart(
+            time_figure,
+            width="stretch",
+            theme=None,
+            key="waveform_time_plot",
+            config={"displaylogo": False},
+        )
+        st.caption(
+            "默认放大最近 5000 s，以便看到并合与铃宕；可切换信号窗口或完整时间轴。"
+            "时域保留 PyCBC 原生并合时间约定；频域模板由带限逆变换得到，"
+            "没有额外的模板间峰值对齐，也没有施加时间窗。"
+        )
     with tabs[1]:
         st.plotly_chart(fig_amp, width="stretch", theme=None, key="waveform_amplitude_plot", config={"displaylogo": False})
         st.caption("活动频带内的频域振幅，横纵坐标均为对数。")
@@ -613,6 +630,15 @@ def _render_catalog_expander() -> None:
 
 def render(ctx: AppContext) -> None:
     counts = status_counts()
+    if (
+        RESULT_KEY in st.session_state
+        and st.session_state.get(WAVEFORM_BAND_POLICY_KEY) != WAVEFORM_BAND_POLICY_VERSION
+    ):
+        # Old-session results may have been generated with the pre-complete IMR
+        # band.  Clear them once so the page cannot keep showing a stale shape.
+        st.session_state.pop(RESULT_KEY, None)
+        st.session_state.pop(COMPARISON_KEY, None)
+        st.session_state.pop(SAVED_RUN_KEY, None)
     page_header(
         "MODULE 02 · WAVEFORMS",
         "波形生成",
@@ -860,6 +886,7 @@ def render(ctx: AppContext) -> None:
                 with st.spinner("正在调用 PyCBC/LALSuite 生成并转换波形..."):
                     result = generate_waveform(request)
                 st.session_state[RESULT_KEY] = result
+                st.session_state[WAVEFORM_BAND_POLICY_KEY] = WAVEFORM_BAND_POLICY_VERSION
                 st.session_state.pop(SAVED_RUN_KEY, None)
                 if compare_selected:
                     with st.spinner("正在按同一参数与网格生成比较模板..."):

@@ -22,7 +22,8 @@ All notable changes to SpaceGW-Lens are recorded here.
 - Fixed the theory panels' math delimiters to Streamlit/KaTeX-compatible `$...$` and `$$...$$`; verified in the running app that no raw `\(`/`\[` delimiters remain. Key waveform equations now use display-math blocks.
 - Switched two-waveform comparison plots to the high-contrast Okabe-Ito blue/orange pair, with dashed unlensed lines, and applied the shared white-paper chart layout to the waveform page as well.
 - Redesigned the Streamlit workbench and public showcase toward a premium light workspace: dark navy navigation rail, dark image page headers, white cards, an original generated deep-space lensing background, and defaults to white paper-style charts. Simplified the home page by removing the redundant workflow/module grids, project-version card, hero metadata pills, and duplicate sidebar label.
-- Extended the waveform page's default IMR/EOB band to cover merger/ringdown (`f_final >= 4×f_ISCO`), exposed the auto-extension, and added an expandable complete time axis without hiding the shortened signal-window view.
+- Extended the waveform page's default IMR/EOB band to cover merger/ringdown (`f_final >= 4×f_ISCO`), exposed the auto-extension, and added a time-view selector with a merger/ringdown zoom default and a complete time-axis view.
+- Made the visible waveform form default `f_final=8.8e-3 Hz`, invalidated pre-fix session results so stale 472-bin waveforms cannot linger, and increased the Bilby test sampling budget to remove a stochastic CI failure.
 - Added the "use previous lens result" estimation mode, inheriting source, lens kind/truth, z_lens/SIS distances, grid and detector/polarization; added Bilby auto/full/custom budget modes; added SIS and PSO-preview home presets.
 
 ### Verified

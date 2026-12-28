@@ -97,12 +97,23 @@ def run_bilby_dynesty(
             use_ratio=False,
             nlive=int(nlive),
             dlogz=float(dlogz),
-            seed=int(seed),
+            # Bilby's Dynesty wrapper warns when both rstate and seed are
+            # supplied and ignores seed.  Seed the actual Dynesty generator
+            # explicitly so repeated runs with the same seed are reproducible.
+            rstate=np.random.default_rng(int(seed)),
             clean=True,
         )
         if max_iterations is not None:
             kwargs["maxiter"] = int(max_iterations)
-        result = run_sampler(**kwargs)
+        # Bilby's rwalk proposal also draws from NumPy's global generator.
+        # Seed that generator for the duration of the run as well, then restore
+        # the caller's RNG state.
+        previous_np_state = np.random.get_state()
+        np.random.seed(int(seed))
+        try:
+            result = run_sampler(**kwargs)
+        finally:
+            np.random.set_state(previous_np_state)
     elapsed = time.perf_counter() - started
     posterior = result.posterior
     samples = posterior[list(problem.parameter_names)].to_numpy(dtype=float)

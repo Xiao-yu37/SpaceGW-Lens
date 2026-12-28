@@ -1,0 +1,195 @@
+/* Premium light workbench: white content, navy sidebar, space-lens banners. */
+:root {
+  --sgw-bg: #f3f6fb;
+  --sgw-panel: #ffffff;
+  --sgw-panel-strong: #ffffff;
+  --sgw-border: rgba(25, 50, 82, 0.12);
+  --sgw-border-strong: rgba(25, 50, 82, 0.22);
+  --sgw-text: #17243a;
+  --sgw-muted: #708199;
+  --sgw-accent: #0f766e;
+  --sgw-accent-warm: #b7791f;
+  --sgw-info: #2563eb;
+  --sgw-ok: #0f766e;
+  --sgw-warn: #b7791f;
+  --sgw-blocked: #c2410c;
+}
+
+.stApp {
+  color: var(--sgw-text) !important;
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(15, 118, 110, 0.08), transparent 60%),
+    linear-gradient(180deg, #f7f9fc 0%, #f1f5fa 100%) !important;
+  background-attachment: fixed;
+}
+[data-testid="stAppViewContainer"] { background: transparent; }
+header[data-testid="stHeader"] { background: transparent !important; }
+
+h1, h2, h3, h4, .stApp p, .stApp li, .stApp label { color: var(--sgw-text); }
+.stApp .stMarkdown p { color: var(--sgw-text); }
+
+/* Keep the dark navigation rail, but make it feel like a refined product shell. */
+[data-testid="stSidebar"] {
+  background:
+    radial-gradient(620px 380px at 0% -10%, rgba(76, 170, 190, 0.16), transparent 62%),
+    linear-gradient(180deg, #13233c 0%, #0c192c 72%, #081321 100%) !important;
+  border-right: 1px solid rgba(185, 222, 229, 0.13) !important;
+  box-shadow: 14px 0 46px rgba(7, 18, 34, 0.17);
+}
+[data-testid="stSidebar"] * { color: #c9d9e8; }
+[data-testid="stSidebar"] .sgw-brand-name { color: #f0f7ff; }
+[data-testid="stSidebar"] .sgw-brand-sub { color: #8ea5bb; }
+[data-testid="stSidebar"] .sgw-sidebar-label { color: #839ab2; }
+[data-testid="stSidebar"] [data-testid="stRadio"] > label { display: none !important; }
+[data-testid="stSidebar"] .sgw-sidebar-footer,
+[data-testid="stSidebar"] .sgw-sidebar-footer-note { color: #8ea5bb; }
+[data-testid="stSidebar"] .sgw-sidebar-status { color: #d8e9f3; }
+[data-testid="stSidebar"] .sgw-sidebar-footer strong { color: #e8f3fb; }
+[data-testid="stSidebar"] [data-testid="stToggle"] label p,
+[data-testid="stSidebar"] [data-testid="stToggle"] span { color: #dbe8f5 !important; }
+[data-testid="stSidebar"] [data-testid="stToggle"] { color: #dbe8f5 !important; }
+
+/* Dark image banners are the only dark content surfaces; everything else is light. */
+.sgw-hero {
+  background:
+    linear-gradient(95deg, rgba(4, 15, 28, 0.95) 0%, rgba(4, 19, 34, 0.86) 45%, rgba(4, 20, 35, 0.56) 100%),
+    url("app/static/space_lens_bg.jpg") center 42% / cover no-repeat !important;
+  border-color: rgba(129, 218, 211, 0.24) !important;
+  box-shadow: 0 24px 64px rgba(11, 35, 68, 0.20) !important;
+}
+.sgw-hero h1 { color: #f4fbff !important; }
+.sgw-hero p.sgw-lead { color: #c5d9e7 !important; }
+.sgw-page-header {
+  background:
+    linear-gradient(95deg, rgba(4, 15, 28, 0.95) 0%, rgba(4, 18, 33, 0.84) 50%, rgba(5, 23, 39, 0.58) 100%),
+    url("app/static/space_lens_bg.jpg") center 52% / cover no-repeat !important;
+  border-color: rgba(129, 218, 211, 0.20) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 20px 52px rgba(11, 35, 68, 0.18) !important;
+}
+.sgw-page-header h1 { color: #f4fbff !important; }
+.sgw-page-header .sgw-lead { color: #b7ccdc !important; }
+.sgw-hero .sgw-pill, .sgw-page-header .sgw-pill { border-color: rgba(170, 223, 226, 0.28); }
+.sgw-hero .sgw-kicker, .sgw-hero .sgw-hero-kicker, .sgw-page-header .sgw-kicker { color: #7fe3dc; }
+
+/* White cards, restrained borders, paper-like shadows. */
+.sgw-card,
+.sgw-module-card,
+.sgw-stat {
+  background: #ffffff !important;
+  border-color: var(--sgw-border) !important;
+  box-shadow: 0 10px 32px rgba(28, 52, 83, 0.07) !important;
+}
+.sgw-card { border-radius: 15px; }
+.sgw-card h3, .sgw-module-card .sgw-module-title { color: #17243a !important; }
+.sgw-card p, .sgw-card .sgw-module-summary, .sgw-module-card .sgw-module-summary { color: #6d7e94 !important; }
+.sgw-module-card:hover {
+  background: #ffffff !important;
+  border-color: rgba(15, 118, 110, 0.35) !important;
+  box-shadow: 0 16px 38px rgba(28, 52, 83, 0.12) !important;
+}
+.sgw-module-card .sgw-module-enter { color: #0f766e !important; }
+.sgw-module-card .sgw-module-title { color: #17243a !important; }
+.sgw-stat { min-height: 7.2rem; }
+.sgw-stat-label { color: #7a8ca1 !important; }
+.sgw-stat-value { color: #17243a !important; }
+.sgw-stat-note { color: #708199 !important; }
+.sgw-card-footer { color: #708199; }
+
+/* Calls, notes, tables, inline code. */
+.sgw-callout {
+  background: #ffffff !important;
+  border-color: var(--sgw-border) !important;
+  border-left-color: #0f766e !important;
+  box-shadow: 0 6px 20px rgba(28, 52, 83, 0.05);
+}
+.sgw-callout-title { color: #17243a !important; }
+.sgw-callout-body { color: #6d7e94 !important; }
+.sgw-note { color: #6d7e94 !important; }
+.sgw-code-inline { color: #0f5e63 !important; background: #eef7f7 !important; border-color: #d6e9e9 !important; }
+.sgw-mini-table th { color: #6d7e94 !important; background: #f6f9fc !important; border-bottom-color: var(--sgw-border) !important; }
+.sgw-mini-table td { color: #17243a !important; border-bottom-color: #edf2f7 !important; }
+.sgw-flow-title { color: #17243a !important; }
+.sgw-flow-body { color: #6d7e94 !important; }
+.sgw-flow-index { color: #0f766e !important; }
+.sgw-flow-step { border-left-color: #68c8c0 !important; }
+
+/* Streamlit widgets: light inputs, compact segmented chips, calm action buttons. */
+[data-testid="stForm"] {
+  background: #ffffff !important;
+  border-color: var(--sgw-border) !important;
+  box-shadow: 0 10px 30px rgba(28, 52, 83, 0.06) !important;
+}
+[data-testid="stWidgetLabel"] p { color: #4d6078 !important; }
+[data-testid="stNumberInputContainer"],
+[data-testid="stTextInputContainer"] {
+  background: #fbfdff !important;
+  border-color: #dde7f0 !important;
+}
+[data-testid="stNumberInputField"] { color: #17243a !important; }
+[data-testid="stCaptionContainer"] p { color: #7b8ca1 !important; }
+[data-testid="stExpander"] {
+  background: #ffffff !important;
+  border-color: var(--sgw-border) !important;
+  border-radius: 14px !important;
+}
+[data-testid="stExpander"] summary { color: #17243a !important; }
+[data-testid="stPlotlyChart"] {
+  background: #ffffff !important;
+  border-color: var(--sgw-border) !important;
+  box-shadow: 0 8px 24px rgba(28, 52, 83, 0.05) !important;
+}
+[data-testid="stDataFrame"] { border-color: var(--sgw-border) !important; }
+.stButton > button {
+  background: #ffffff !important;
+  color: #17243a !important;
+  border-color: #d8e3ee !important;
+}
+.stButton > button:hover { border-color: #73c9c3 !important; background: #f3fbfa !important; }
+button[kind="primaryFormSubmit"], button[kind="primary"] {
+  background: linear-gradient(135deg, #11857c 0%, #0f766e 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(15, 118, 110, 0.24) !important;
+}
+button[kind="primaryFormSubmit"]:hover, button[kind="primary"]:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 12px 28px rgba(15, 118, 110, 0.30) !important;
+}
+[data-testid="stMain"] [data-testid="stRadioOption"] {
+  background: #ffffff !important;
+  border-color: #dbe5ef !important;
+  color: #4d6078 !important;
+}
+[data-testid="stMain"] [data-testid="stRadioOption"]:hover {
+  background: #f3fbfa !important;
+  border-color: #8ed9d2 !important;
+  color: #0f5e63 !important;
+}
+[data-testid="stMain"] [data-testid="stRadioOption"][data-selected="true"] {
+  background: #e9f8f6 !important;
+  border-color: #5fc4bd !important;
+  color: #0c5c58 !important;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.06) !important;
+}
+[data-testid="stMain"] [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p { color: inherit !important; }
+[data-testid="stAlert"] { border-radius: 12px; }
+::selection { background: rgba(15, 118, 110, 0.18); color: #17243a; }
+
+/* Sidebar radio chips stay dark and high contrast. */
+[data-testid="stSidebar"] [data-testid="stRadioOption"] {
+  background: transparent !important;
+  color: #a6bbd0 !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover {
+  background: rgba(109, 211, 206, 0.08) !important;
+  color: #f2f9ff !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {
+  background: linear-gradient(90deg, rgba(109, 211, 206, 0.20), rgba(109, 211, 206, 0.035)) !important;
+  color: #ffffff !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p { color: inherit !important; }
+
+@media (max-width: 900px) {
+  .sgw-hero, .sgw-page-header { background-position: 70% 45% !important; }
+}

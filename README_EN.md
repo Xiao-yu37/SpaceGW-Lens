@@ -8,6 +8,10 @@ Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 pa
 
 **GitHub repository:** <https://github.com/Xiao-yu37/SpaceGW-Lens>
 
+**Free public showcase (GitHub Pages):** <https://xiao-yu37.github.io/SpaceGW-Lens/>
+
+![Free public showcase](docs/images/current_public_site.png)
+
 > The seven working pages cover PyCBC/LALSuite waveform generation and template
 > comparison, point-mass and SIS wave optics, PSD-weighted SNR and parameter
 > scans, lens-parameter inference with PSO / RT-PSO-BR / Bilby+Dynesty,
@@ -17,7 +21,7 @@ Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 pa
 
 ![SpaceGW-Lens home page, captured from the running app](docs/images/current_home.png)
 
-> Captured on 2026-12-27 from the real Streamlit application in Chrome. The page
+> Captured on 2026-12-28 from the real Streamlit application in Chrome. The page
 > content comes from live environment checks, template metadata and run records.
 
 <table>
@@ -31,7 +35,7 @@ Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 pa
   </tr>
 </table>
 
-The interface uses a single dark research-workbench visual language: state-aware navigation, status cards, segmented selectors, and framed forms and plots. Every control remains bound to real computations. [Expanded lens-page theory panel](docs/images/current_lens_theory.png).
+The interface now uses a light content area, dark navy sidebar, and an original deep-space lensing background image. [Theory page screenshot](docs/images/current_theory.png).
 
 ![White-background paper chart mode for the same analysis result](docs/images/current_analysis_white.png)
 
@@ -41,7 +45,7 @@ The interface uses a single dark research-workbench visual language: state-aware
 
 ![Waveform-page theory panel with KaTeX-rendered formulas](docs/images/current_waveform_theory.png)
 
-> Waveform/lensing comparisons now use a high-contrast blue/orange pair (unlensed dashed blue, lensed solid orange) to improve readability on the dark background.
+> Waveform/lensing comparisons now use a high-contrast blue/orange pair (unlensed dashed blue, lensed solid orange) that remains readable on both light and dark surfaces.
 
 ## 1. Purpose
 
@@ -67,7 +71,7 @@ Implemented and verified:
 - Unified waveform models, real PyCBC/LALSuite generation, band-limited frequency/time/phase plots, NPZ/JSON export, run records and common-grid multi-template comparison with explicit skip/failure reasons;
 - Point-mass lens defined by Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1, Eq. (17), retaining the Gamma/Kummer series and y=0 axial solution; an 80-digit mpmath Eq. (17) is the verification baseline and numerical fallback; the Eq. (18) geometric limit is used only when the Kummer series is unreliable and the engineering guards `w>300` and `w y²>1000` hold; the lens page includes a collapsible theory panel, and time delay, second-image direction and conjugation are numerically tested;
 - PSD-weighted and cumulative SNR, parameter scans, PSO / RT-PSO-BR lens-parameter searches with local refinement (1/5/10/20 repeated runs, statistics, box plots and CSV), and real Bilby+Dynesty posterior sampling with auto/full/custom budgets; the pipeline mode inherits the previous source, lens truth, redshift/SIS distances, grid and detector;
-- A one-click real home demo, session-Markdown report artifacts, a white-background paper chart mode, and per-page theory panels;
+- A one-click real home demo, session-Markdown report artifacts, paper-ready white charts, and per-page theory panels; the workbench now uses a light premium layout with a dark sidebar and an original deep-space lensing background image;
 - LISA SciRD, Taiji and TianQin sky/polarization-averaged effective PSDs plus a custom LISA-like noise model;
 - 113 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical and timing-alias checks, Gaussian-noise/likelihood statistics, custom-detector propagation, PSO/Bilby, seven-page, three home presets, pipeline inheritance and report paths;
 - The Streamlit app was started and exercised in a real browser.
@@ -190,7 +194,7 @@ bash scripts/run_app.sh
 
 ## 8. Tests
 
-Current result: **113 passed** (2026-12-27, `.venv/bin/python -m pytest -q`).
+Current result: **113 passed** (2026-12-28, `.venv/bin/python -m pytest -q`).
 
 Coverage: configuration/storage/environment; navigation and seven-page AppTest rendering; waveform grid/spin/parameter validation; all eight real templates including SEOBNRv4_ROM; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Eq. (17) mpmath baseline, high-w/small-y branch regressions, axial solution, geometric limit and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
 

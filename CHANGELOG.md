@@ -16,11 +16,12 @@ All notable changes to SpaceGW-Lens are recorded here.
 - Connected the custom detector's arm length, acceleration noise and OMS noise to detector-page PSDs, lensed/unlensed SNR and cumulative SNR, parameter-estimation PSD/noise generation, and estimation result metadata.
 - Added the seventh "理论基础与参考文献" page with grouped, DOI/arXiv-linked references and explicit code mappings, plus compact citation-backed theory panels on the waveform, analysis, estimation and detector pages.
 - Added a one-click home experiment (IMRPhenomD 3e4+3e4 M☉ → point-mass lens → LISA SNR) that uses the same real calculation path and jumps to the analysis page.
-- Added a session report generator that writes the current real results to a Markdown artifact and run record, and a white-background chart toggle for paper/report figures.
+- Added a session report generator that writes the current real results to a Markdown artifact and run record, and paper-ready white charts for report figures.
 - Added PSO/RT-PSO-BR repeated experiments (1/5/10/20), a statistics table, a recovered-scale box plot, and CSV download.
 - Added waveform derived quantities (total/chirp mass, η, f_ISCO, phase coverage, FFT duration/Nyquist, source/detector-frame note) and a stage hint.
 - Fixed the theory panels' math delimiters to Streamlit/KaTeX-compatible `$...$` and `$$...$$`; verified in the running app that no raw `\(`/`\[` delimiters remain. Key waveform equations now use display-math blocks.
 - Switched two-waveform comparison plots to the high-contrast Okabe-Ito blue/orange pair, with dashed unlensed lines, and applied the shared white-paper chart layout to the waveform page as well.
+- Redesigned the Streamlit workbench and public showcase toward a premium light workspace: dark navy navigation rail, dark image page headers, white cards, an original generated deep-space lensing background, and defaults to white paper-style charts. Simplified the home page by removing the redundant workflow/module grids, project-version card, hero metadata pills, and duplicate sidebar label.
 - Added the "use previous lens result" estimation mode, inheriting source, lens kind/truth, z_lens/SIS distances, grid and detector/polarization; added Bilby auto/full/custom budget modes; added SIS and PSO-preview home presets.
 
 ### Verified

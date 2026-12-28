@@ -574,9 +574,7 @@ def _render_comparison(comparison: ComparisonResult | None) -> None:
 
 
 def _render_catalog_expander() -> None:
-    counts = status_counts()
-    section_header("模板目录与实测状态", f"{counts['verified']} 基础成功 · {counts['verified_nonspinning']} 条件下成功 · {counts['blocked_missing_data']} 待数据")
-    with st.expander("查看八种模板与兼容性检查条件", expanded=False):
+    with st.expander("模板目录与兼容性检查", expanded=False):
         for category in CATEGORY_ORDER:
             items = templates_for_category(category)
             st.markdown(
@@ -613,19 +611,6 @@ def render(ctx: AppContext) -> None:
         badge_tone="ok",
     )
     waveform_theory()
-    st.markdown(
-        f"""
-        <div class="sgw-card" style="margin-bottom:.8rem;">
-          <div style="display:flex;flex-wrap:wrap;gap:.45rem;">
-            {pill(f"{counts['verified']} 个基础调用成功", "ok")}
-            {pill(f"{counts['verified_nonspinning']} 个零自旋条件下成功", "warn")}
-            {pill(f"{counts['blocked_missing_data']} 个等待 LAL 数据", "blocked")}
-            {pill("时间轴保留 PyCBC 原始 epoch", "info")}
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
     chooser = st.columns([1.1, 1.2])
     with chooser[0]:

@@ -1,9 +1,9 @@
 [theme]
-base = "dark"
-primaryColor = "#6DD3CE"
-backgroundColor = "#06111F"
-secondaryBackgroundColor = "#0F1E33"
-textColor = "#E7F0FA"
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#F3F6FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#17243A"
 font = "sans serif"
 
 [client]
@@ -12,3 +12,6 @@ showSidebarNavigation = false
 
 [browser]
 gatherUsageStats = false
+
+[server]
+enableStaticServing = true

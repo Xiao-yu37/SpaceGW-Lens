@@ -31,6 +31,7 @@ COPY app.py ./
 COPY core ./core
 COPY pages ./pages
 COPY ui ./ui
+COPY static ./static
 COPY scripts ./scripts
 COPY .streamlit ./.streamlit
 COPY data/lal/SEOBNRv4ROM_v3.0.hdf5 /app/data/lal/SEOBNRv4ROM_v3.0.hdf5

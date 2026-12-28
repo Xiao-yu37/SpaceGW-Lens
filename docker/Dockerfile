@@ -31,6 +31,7 @@ COPY app.py ./
 COPY core ./core
 COPY pages ./pages
 COPY ui ./ui
+COPY static ./static
 COPY scripts ./scripts
 COPY .streamlit ./.streamlit
 

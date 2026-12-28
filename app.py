@@ -79,11 +79,6 @@ with st.sidebar:
         label_visibility="collapsed",
         on_change=_handle_navigation_change,
     )
-    st.toggle(
-        "白底论文图表",
-        key="chart_theme_paper",
-        help="将 Plotly 图表切换为白底深色字，便于 PNG 截图和论文/课程报告排版；页面主题保持不变。",
-    )
     env = context.environment
     ready = not env.missing_required
     status_label = "环境就绪" if ready else f"缺少 {len(env.missing_required)} 项依赖"

@@ -11,6 +11,8 @@
 
 **免费公网展示页（GitHub Pages）：** <https://xiao-yu37.github.io/SpaceGW-Lens/>
 
+![免费公网展示页](docs/images/current_public_site.png)
+
 > 当前版本已完成七个真实科研页面：PyCBC/LALSuite 波形生成与多模板比较、点质量与 SIS
 > 波动光学放大因子、PSD 加权 SNR 与参数扫描、PSO / RT-PSO-BR / Bilby+Dynesty 透镜参数估计，
 > 以及 LISA / 太极 / 天琴 / 自定义有效 PSD。未实现或受数据限制的部分会明确标注，
@@ -18,7 +20,7 @@
 
 ![SpaceGW-Lens 首页实跑截图](docs/images/current_home.png)
 
-> 上图为 2026-12-27 在真实 Streamlit 服务与 Chrome 中截取的首页；首页内容来自实际环境检查、模板和实验记录。
+> 上图为 2026-12-28 在真实 Streamlit 服务与 Chrome 中截取的首页；首页内容来自实际环境检查、模板和实验记录。
 
 <table>
   <tr>
@@ -31,17 +33,19 @@
   </tr>
 </table>
 
-界面统一为深色科研工作台风格：左侧带状态卡的导航、带状态标识的页面标题、分段式选择控件、表单与图表仪器面板；所有控件仍绑定真实计算。[透镜页“理论基础与计算公式”展开截图](docs/images/current_lens_theory.png)。
+界面采用浅色内容区、深色侧栏与原创深空引力透镜背景图：左侧带状态卡的导航、白底内容卡片、深色图片页头和基于 KaTeX 的理论公式；所有控件仍绑定真实计算。[理论页截图](docs/images/current_theory.png)。
 
-![白底论文图表模式：同一分析结果](docs/images/current_analysis_white.png)
+![白底论文图表：同一分析结果](docs/images/current_analysis_white.png)
 
-> 以上为第二轮在真实 Streamlit 服务与 Chrome 中重新截图：白底模式只切换 Plotly 图表，不改变页面主题或任何数值。
+> 以上为 2026-12-28 在真实 Streamlit 服务与 Chrome 中重新截图。图表默认使用白底论文配色，数值和交互不受主题影响。
+
+> 第 7 页“理论基础与参考文献”与波形页公式面板均已改为 KaTeX 排版；深空背景图为本项目用 Python 生成的原创图。
 
 ![理论基础与参考文献页](docs/images/current_theory.png)
 
 ![波形页理论面板：公式已由 KaTeX 排版](docs/images/current_waveform_theory.png)
 
-> 波形对比与透镜前后对比统一使用高对比蓝/橙配色（未透镜为蓝色虚线、透镜化为橙色实线），降低深色背景下的辨认难度。
+> 波形对比与透镜前后对比统一使用高对比蓝/橙配色（未透镜为蓝色虚线、透镜化为橙色实线），在浅色和深色界面中都容易辨认。
 
 ## 1. 项目定位
 
@@ -69,7 +73,7 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 - PSD 加权 SNR：单侧、天空/偏振平均有效灵敏度；支持 LISA SciRD、太极、天琴及可调 LISA-like 自定义有效 PSD；
 - 参数扫描、累计 SNR 分析和参数估计：PSO / RT-PSO-BR 的同预算二维透镜搜索与有界局部精修，以及真实的 Bilby+Dynesty 后验采样（自动/完整/自定义预算模式）；PSO 支持 1/5/10/20 次重复实验、统计表、箱线图与 CSV；上一步模式继承 03/04 的源、透镜真值、红移/SIS 距离、网格和探测器配置；
 - 首页“一键完整示例”真实运行 IMRPhenomD 波形→点质量透镜→LISA SNR 并跳转分析页；可从当前会话生成 Markdown 实验报告并保存为 RunStore artifact；
-- 侧栏“白底论文图表”开关将 Plotly 图切换为白底深色字，便于论文/课程报告截图；各计算页提供可折叠的理论公式与文献入口；
+- 浅色高级工作台界面 + 原创深空引力透镜背景图；图表默认白底论文配色，便于课程报告截图；各计算页提供可折叠的理论公式与文献入口；
 - 113 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量 Eq. (17) 高精度基准与高 w 小 y 回归、SIS 数值与时间混叠检查、高斯噪声/似然统计、自定义探测器联动、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、七页、三个示例预设、报告与工作流继承回归）；
 - Streamlit 实跑与浏览器渲染验证。
 - GitHub 公共仓库 [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) 已创建，`main` 分支已推送；GitHub Actions [最新主干运行](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52097700505) 通过，Linux CI 中 `113 passed, 1 warning`。
@@ -200,7 +204,7 @@ bash scripts/run_app.sh
 
 ## 8. 测试
 
-当前测试结果：**113 passed**（2026-12-27，`.venv/bin/python -m pytest -q`）。
+当前测试结果：**113 passed**（2026-12-28，`.venv/bin/python -m pytest -q`）。
 
 覆盖范围：
 

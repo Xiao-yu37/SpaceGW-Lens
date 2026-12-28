@@ -1,8 +1,7 @@
-"""Small shared Plotly helpers for dark research figures."""
+"""Small shared Plotly helpers for paper-ready research figures."""
 from __future__ import annotations
 
 import plotly.graph_objects as go
-import streamlit as st
 
 # Okabe-Ito-derived high-contrast palette for dark and white paper modes.
 UNLENSED_COLOR = "#56B4E9"
@@ -22,7 +21,7 @@ SERIES_COLORS = (
 
 
 def base_layout(fig: go.Figure, x_title: str, y_title: str, *, x_log: bool = False, y_log: bool = False) -> None:
-    paper = bool(st.session_state.get("chart_theme_paper", False))
+    paper = True
     fig.update_layout(
         template="plotly_white" if paper else "plotly_dark",
         height=410,

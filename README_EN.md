@@ -111,6 +111,10 @@ This only records call compatibility in the current environment, not validity fo
 
 ## 4. Quick start (verified WSL environment)
 
+### One-click local start on Windows
+
+Double-click **`启动SpaceGW-Lens.cmd`** in the project root (or run `powershell -ExecutionPolicy Bypass -File .\start_spacegw.ps1`). It starts the local Docker container inside WSL, applies an `unless-stopped` restart policy, waits for the health check, and opens `http://127.0.0.1:8502`. Port `8501` is the source `.venv` development service; port `8502` is the same application in Docker. The public static showcase does not depend on the local service.
+
 A project-local `.venv` already exists in this WSL workspace. It reuses the scientific packages of `/root/pycbc-env` through a `.pth` file and adds Streamlit, Plotly and pytest; the original scientific environment was not modified.
 
 ```bash

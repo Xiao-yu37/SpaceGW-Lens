@@ -112,6 +112,16 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 
 ## 4. 快速开始（已验证的 WSL 环境）
 
+### Windows 一键启动（推荐给日常使用）
+
+双击项目根目录的 **`启动SpaceGW-Lens.cmd`**。它会启动 WSL 中的 Docker 容器、设置 `unless-stopped` 重启策略、等待健康检查通过，并打开 `http://127.0.0.1:8502`。如果 WSL 或 Docker 在电脑休眠后停止，这个入口会重新拉起服务；命令行也可以：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start_spacegw.ps1
+```
+
+`8501` 是直接运行 `.venv` 源码的开发服务；`8502` 是同一个应用镜像的 Docker 服务。两者都停止时，优先用上面的 Docker 入口；公网静态展示页不依赖本机服务。
+
 项目已经在该 WSL 工作区中建立了独立的 `.venv`。它通过 `.pth` 复用原 `/root/pycbc-env` 的科学计算包，并额外安装 Streamlit、Plotly 和 pytest；未修改原科研环境。
 
 ```bash

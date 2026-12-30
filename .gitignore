@@ -24,6 +24,9 @@ results/*
 .streamlit/secrets.toml
 .streamlit/credentials.toml
 
+# WeChat DevTools local project overrides
+miniprogram/project.private.config.json
+
 # Editors and OS
 .idea/
 .vscode/

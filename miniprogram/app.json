@@ -1,0 +1,52 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/compute/compute",
+    "pages/theory/theory",
+    "pages/about/about"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#0B1F33",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "SpaceGW-Lens",
+    "backgroundColor": "#F3F6FB",
+    "backgroundTextStyle": "dark",
+    "backgroundColorTop": "#F3F6FB",
+    "backgroundColorBottom": "#F3F6FB"
+  },
+  "tabBar": {
+    "color": "#7A879A",
+    "selectedColor": "#0F766E",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/tab-home.png",
+        "selectedIconPath": "images/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/compute/compute",
+        "text": "计算",
+        "iconPath": "images/tab-compute.png",
+        "selectedIconPath": "images/tab-compute-active.png"
+      },
+      {
+        "pagePath": "pages/theory/theory",
+        "text": "理论",
+        "iconPath": "images/tab-theory.png",
+        "selectedIconPath": "images/tab-theory-active.png"
+      },
+      {
+        "pagePath": "pages/about/about",
+        "text": "关于",
+        "iconPath": "images/tab-about.png",
+        "selectedIconPath": "images/tab-about-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

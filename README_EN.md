@@ -73,9 +73,9 @@ Implemented and verified:
 - PSD-weighted and cumulative SNR, parameter scans, PSO / RT-PSO-BR lens-parameter searches with local refinement (1/5/10/20 repeated runs, statistics, box plots and CSV), and real Bilby+Dynesty posterior sampling with auto/full/custom budgets; the pipeline mode inherits the previous source, lens truth, redshift/SIS distances, grid and detector;
 - A one-click real home demo, session-Markdown report artifacts, paper-ready white charts, and per-page theory panels; the workbench now uses a light premium layout with a dark sidebar and an original deep-space lensing background image;
 - LISA SciRD, Taiji and TianQin sky/polarization-averaged effective PSDs plus a custom LISA-like noise model;
-- 113 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical and timing-alias checks, Gaussian-noise/likelihood statistics, custom-detector propagation, PSO/Bilby, seven-page, three home presets, pipeline inheritance and report paths;
+- 117 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical and timing-alias checks, Gaussian-noise/likelihood statistics, custom-detector propagation, PSO/Bilby, seven-page, three home presets, pipeline inheritance, report paths and the real Mini Program API;
 - The Streamlit app was started and exercised in a real browser.
-- The public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) has been created, `main` has been pushed, and the latest [Actions run](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52097700505) passed with `113 passed, 1 warning` on Linux/Python 3.11.
+- The public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) has been created and `main` has been pushed; the latest main test workflow passed in Linux/Python 3.11.
 
 Remaining:
 
@@ -113,7 +113,7 @@ This only records call compatibility in the current environment, not validity fo
 
 ### One-click local start on Windows
 
-Double-click **`启动SpaceGW-Lens.cmd`** in the project root (or run `powershell -ExecutionPolicy Bypass -File .\start_spacegw.ps1`). It starts the local Docker container inside WSL, applies an `unless-stopped` restart policy, waits for the health check, and opens `http://127.0.0.1:8502`. Port `8501` is the source `.venv` development service; port `8502` is the same application in Docker. The public static showcase does not depend on the local service.
+Double-click **`启动SpaceGW-Lens.cmd`** in the project root (or run `powershell -ExecutionPolicy Bypass -File .\start_spacegw.ps1`). It starts the local Docker containers inside WSL, applies an `unless-stopped` restart policy, starts the Mini Program API on 8720, and opens `http://127.0.0.1:8502`. It also keeps a hidden WSL client alive so Windows idle shutdown cannot silently kill the containers. Port `8501` is the source `.venv` development service; port `8502` is the same application in Docker. The public static showcase does not depend on the local service.
 
 A project-local `.venv` already exists in this WSL workspace. It reuses the scientific packages of `/root/pycbc-env` through a `.pth` file and adds Streamlit, Plotly and pytest; the original scientific environment was not modified.
 
@@ -141,6 +141,23 @@ Notes:
 - `.venv` is not committed. On another machine, create a Python 3.11 environment and install `requirements-dev.txt`, or use the Docker entry point.
 - The Docker image build and container health check have passed; clean-Linux and second-machine runs are still recommended.
 - Installing dependencies downloads packages from PyPI. The dependency lists are `requirements.txt`, `requirements-dev.txt` and `requirements-lisa.txt`.
+
+## 4.1 WeChat Mini Program
+
+`miniprogram/` is an importable WeChat DevTools project; `server/` is its real Starlette API backend reusing the project core, PyCBC/LALSuite and PSO.
+
+For local development:
+
+```bash
+bash scripts/run_api.sh
+# Open miniprogram/ in WeChat DevTools.
+# project.config.json uses touristappid for preview.
+# Enable "Do not verify valid domain names" in Local Settings.
+```
+
+The Mini Program covers real waveform generation, point-mass/SIS lensing, LISA/Taiji/TianQin SNR and a low-budget PSO preview. It does **not** run the full Bilby/Dynesty posterior; the complete research workflow remains in Streamlit/Docker.
+
+Production requires a registered AppID, a public HTTPS API domain configured in the Mini Program console, and submission through WeChat DevTools. Netlify/GitHub Pages cannot host the compute API. See [miniprogram/README.md](miniprogram/README.md) and [server/README.md](server/README.md).
 
 ## 5. Pages
 
@@ -198,7 +215,7 @@ bash scripts/run_app.sh
 
 ## 8. Tests
 
-Current result: **113 passed** (2026-12-28, `.venv/bin/python -m pytest -q`).
+Current result: **117 passed** (2026-12-30, `.venv/bin/python -m pytest -q`).
 
 Coverage: configuration/storage/environment; navigation and seven-page AppTest rendering; waveform grid/spin/parameter validation; all eight real templates including SEOBNRv4_ROM; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Eq. (17) mpmath baseline, high-w/small-y branch regressions, axial solution, geometric limit and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
 

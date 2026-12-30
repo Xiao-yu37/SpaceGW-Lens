@@ -1,0 +1,18 @@
+.about .page-head {
+  padding-top: 8rpx;
+}
+
+.about .field-input {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 24rpx;
+}
+
+.about .btn-secondary {
+  flex: none;
+  font-size: 23rpx;
+  padding: 0 22rpx;
+}
+
+.about .link-row {
+  padding: 16rpx 0;
+}

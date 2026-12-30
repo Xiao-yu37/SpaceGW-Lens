@@ -1,0 +1,125 @@
+<view class="page home">
+  <view class="hero">
+    <image class="hero-bg" src="/images/space_lens_bg.jpg" mode="aspectFill"></image>
+    <view class="hero-mask"></view>
+    <view class="hero-content">
+      <view class="eyebrow">SPACE-BASED GRAVITATIONAL-WAVE LENSING</view>
+      <view class="hero-title">SpaceGW-Lens</view>
+      <view class="hero-sub">
+        真实空间引力波透镜计算。小程序连接 Python 后端，波形、波光学 F(f)、PSD 加权 SNR 和 PSO 都来自真实计算。
+      </view>
+      <view class="hero-pills">
+        <view class="hero-pill {{online ? 'hero-pill-ok' : 'hero-pill-warn'}}">
+          {{online ? 'API 在线' : 'API 未连接'}}
+        </view>
+        <view class="hero-pill">v0.7.0</view>
+        <view class="hero-pill">PyCBC · LALSuite</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats">
+    <view class="stat">
+      <view class="stat-label">波形模板</view>
+      <view class="stat-value">{{overview ? overview.templates : '8'}}</view>
+      <view class="stat-hint">真实调用</view>
+    </view>
+    <view class="stat">
+      <view class="stat-label">功能页面</view>
+      <view class="stat-value">{{overview ? overview.pages : '7'}}</view>
+      <view class="stat-hint">完整系统</view>
+    </view>
+    <view class="stat">
+      <view class="stat-label">探测器</view>
+      <view class="stat-value">{{overview ? overview.detectors.length : '4'}}</view>
+      <view class="stat-hint">有效 PSD</view>
+    </view>
+    <view class="stat">
+      <view class="stat-label">自动化测试</view>
+      <view class="stat-value">{{overview ? overview.tests : '117'}}</view>
+      <view class="stat-hint">真实回归</view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">真实示例</view>
+    <view class="section-hint">完整系统实际运行</view>
+  </view>
+  <view class="card example-card">
+    <view class="recent-title">点质量透镜后的 LISA SNR</view>
+    <view class="recent-meta">IMRPhenomD · m1=m2=1e6 M☉ · 6608 Mpc</view>
+    <image class="example-image" src="/images/example_analysis.png" mode="widthFix"></image>
+    <view class="example-metrics">
+      <view class="example-metric"><view class="metric-label">透镜化 SNR</view><view class="metric-value">115.02</view></view>
+      <view class="example-metric"><view class="metric-label">未透镜化</view><view class="metric-value">100.85</view></view>
+      <view class="example-metric"><view class="metric-label">比值</view><view class="metric-value">1.141</view></view>
+      <view class="example-metric"><view class="metric-label">频点</view><view class="metric-value">472</view></view>
+    </view>
+    <view class="note" style="margin-top:12rpx;">
+      示例来自完整 Streamlit 系统的真实计算；小程序中的默认完整 IMR 频带更新为 8.8e-3 Hz / 2202 个频点，按“透镜”可重新运行。
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">开始计算</view>
+    <view class="section-hint">真实 Python 后端</view>
+  </view>
+  <view class="quick-grid">
+    <view class="quick-card" wx:for="{{quick}}" wx:key="mode" data-mode="{{item.mode}}" bindtap="goCompute">
+      <view class="quick-no">{{item.no}}</view>
+      <view class="quick-title">{{item.title}}</view>
+      <view class="quick-desc">{{item.desc}}</view>
+      <view class="quick-arrow">{{item.arrow}}</view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">最近一次计算</view>
+    <view class="section-hint" wx:if="{{lastRun}}">{{lastRun.time}}</view>
+  </view>
+  <view class="card" wx:if="{{lastRun}}">
+    <view class="recent-title">{{lastRun.title}}</view>
+    <view class="recent-meta">{{lastRun.subtitle}}</view>
+    <view class="recent-row" wx:for="{{lastRun.metrics}}" wx:key="label">
+      <view class="recent-label">{{item.label}}</view>
+      <view class="recent-value">{{item.value}}</view>
+    </view>
+    <view class="note" bindtap="openLast" style="color:#0F766E;margin-top:16rpx;">打开计算页继续 →</view>
+  </view>
+  <view class="card" wx:else>
+    <view class="note">还没有计算记录。点击上面的波形生成或透镜 + SNR，第一次计算会走真实 PyCBC/LALSuite 路径。</view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">后端服务</view>
+    <view class="section-hint">仅用于小程序连接</view>
+  </view>
+  <view class="card">
+    <view class="api-card">
+      <view>
+        <view class="api-label"><view class="dot {{online ? 'dot-ok' : 'dot-warn'}}"></view>{{online ? '已连接真实计算服务' : '后端暂不可用'}}</view>
+        <view class="api-url">{{apiBase}}</view>
+      </view>
+      <button class="btn-secondary mini" bindtap="load">刷新</button>
+    </view>
+    <view class="note" wx:if="{{error}}" style="color:#B42318;margin-top:14rpx;">{{error}}</view>
+    <view class="note" wx:else style="margin-top:14rpx;">
+      微信开发者工具需要在“详情 → 本地设置”中勾选“不校验合法域名”，并先启动本地 API。
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">理论与文献</view>
+  </view>
+  <view class="card">
+    <view class="note">
+      点质量 Takahashi & Nakamura (2003) Eq. (17)、SIS Matsunaga-Yamamoto、PSD 加权 SNR 与 PSO / Bilby 的边界说明。
+    </view>
+    <view class="note" style="color:#0F766E;margin-top:14rpx;" bindtap="goTheory">查看理论摘要 →</view>
+  </view>
+
+  <view class="footer">
+    SpaceGW-Lens · 空间引力波透镜化科研平台
+    <view style="margin-top:6rpx;">所有数值结果必须来自已运行的真实模块</view>
+  </view>
+</view>

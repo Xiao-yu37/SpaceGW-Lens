@@ -1,0 +1,33 @@
+.compute .page-head {
+  padding-top: 8rpx;
+}
+
+.compute .mode-scroll {
+  margin-top: 4rpx;
+}
+
+.compute .form-card {
+  margin-top: 4rpx;
+}
+
+.compute .field-input,
+.compute .field-picker {
+  font-family: Menlo, Consolas, "PingFang SC", monospace;
+  font-size: 25rpx;
+}
+
+.compute .btn-secondary {
+  flex: none;
+  font-size: 23rpx;
+  padding: 0 22rpx;
+}
+
+.compute .result-image {
+  display: block;
+}
+
+.compute .disclaimer {
+  border-top: 1rpx solid #EDF1F7;
+  padding-top: 16rpx;
+  margin-top: 16rpx;
+}

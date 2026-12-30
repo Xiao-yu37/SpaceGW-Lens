@@ -1,0 +1,20 @@
+.home .hero {
+  margin-bottom: 24rpx;
+}
+
+.home .stats {
+  margin-top: 4rpx;
+}
+
+.home .quick-card {
+  min-height: 238rpx;
+}
+
+.mini {
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 22rpx;
+  font-size: 22rpx;
+  border-radius: 14rpx;
+  flex: none;
+}

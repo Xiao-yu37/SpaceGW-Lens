@@ -28,6 +28,7 @@ RUN python -m pip install --upgrade pip setuptools wheel \
     && python -m pip install -r requirements.txt
 
 COPY app.py ./
+COPY server ./server
 COPY core ./core
 COPY pages ./pages
 COPY ui ./ui

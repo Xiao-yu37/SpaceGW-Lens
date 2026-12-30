@@ -1,0 +1,30 @@
+{
+  "miniprogramRoot": "./",
+  "projectname": "SpaceGW-Lens",
+  "description": "SpaceGW-Lens 空间引力波透镜化科研小程序",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "libVersion": "3.6.4",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "coverView": true,
+    "showShadowRootInWxmlPanel": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "condition": {}
+}

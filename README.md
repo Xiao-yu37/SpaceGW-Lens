@@ -74,9 +74,9 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 - 参数扫描、累计 SNR 分析和参数估计：PSO / RT-PSO-BR 的同预算二维透镜搜索与有界局部精修，以及真实的 Bilby+Dynesty 后验采样（自动/完整/自定义预算模式）；PSO 支持 1/5/10/20 次重复实验、统计表、箱线图与 CSV；上一步模式继承 03/04 的源、透镜真值、红移/SIS 距离、网格和探测器配置；
 - 首页“一键完整示例”真实运行 IMRPhenomD 波形→点质量透镜→LISA SNR 并跳转分析页；可从当前会话生成 Markdown 实验报告并保存为 RunStore artifact；
 - 浅色高级工作台界面 + 原创深空引力透镜背景图；图表默认白底论文配色，便于课程报告截图；各计算页提供可折叠的理论公式与文献入口；
-- 113 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量 Eq. (17) 高精度基准与高 w 小 y 回归、SIS 数值与时间混叠检查、高斯噪声/似然统计、自定义探测器联动、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、七页、三个示例预设、报告与工作流继承回归）；
+- 117 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量 Eq. (17) 高精度基准与高 w 小 y 回归、SIS 数值与时间混叠检查、高斯噪声/似然统计、自定义探测器联动、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、七页、三个示例预设、报告与工作流继承、微信小程序真实 API 回归）；
 - Streamlit 实跑与浏览器渲染验证。
-- GitHub 公共仓库 [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) 已创建，`main` 分支已推送；GitHub Actions [最新主干运行](https://github.com/Xiao-yu37/SpaceGW-Lens/actions/runs/52097700505) 通过，Linux CI 中 `113 passed, 1 warning`。
+- GitHub 公共仓库 [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) 已创建，`main` 分支已推送；`main` 上最近一次测试工作流通过。
 
 尚未完成/受限：
 
@@ -114,7 +114,7 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 
 ### Windows 一键启动（推荐给日常使用）
 
-双击项目根目录的 **`启动SpaceGW-Lens.cmd`**。它会启动 WSL 中的 Docker 容器、设置 `unless-stopped` 重启策略、等待健康检查通过，并打开 `http://127.0.0.1:8502`。如果 WSL 或 Docker 在电脑休眠后停止，这个入口会重新拉起服务；命令行也可以：
+双击项目根目录的 **`启动SpaceGW-Lens.cmd`**。它会启动 WSL 中的 Docker 容器、设置 `unless-stopped` 重启策略、等待健康检查通过，并打开 `http://127.0.0.1:8502`。脚本还会保留一个隐藏的 WSL 保活进程，避免 Windows 因空闲直接关闭 WSL、连容器一起停掉。如果 WSL 或 Docker 在电脑休眠后停止，这个入口会重新拉起服务；命令行也可以：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\start_spacegw.ps1
@@ -148,6 +148,31 @@ bash scripts/run_app.sh
 - `.venv` 不提交到 Git。换到另一台电脑时，需要在 Python 3.11 环境中安装 `requirements-dev.txt`，或使用 Docker 入口。
 - Docker 镜像构建与容器健康检查已实际通过；干净 Linux 环境和第二台机器仍建议复核。
 - 安装依赖会产生 PyPI 下载；本项目的依赖清单见 `requirements.txt`、`requirements-dev.txt` 和 `requirements-lisa.txt`。
+
+## 4.1 微信小程序（WeChat Mini Program）
+
+`miniprogram/` 是一个可导入微信开发者工具的小程序工程；`server/` 是它调用的真实 Python API 后端（Starlette + Uvicorn，复用 `core/` 与 PyCBC/LALSuite）。
+
+本地联调：
+
+```bash
+# 1. 启动 API（WSL）
+bash scripts/run_api.sh
+# 2. 微信开发者工具打开 miniprogram/ 目录
+#    project.config.json 当前使用 touristappid，仅用于开发预览
+# 3. 详情 → 本地设置 → 勾选“不校验合法域名”
+```
+
+小程序默认 API 地址为 `http://127.0.0.1:8720`，可在“关于”页修改。它支持真实波形、点质量/SIS 透镜、LISA/太极/天琴 SNR 和低预算 PSO 预览。**它不包含 Bilby 完整后验**；完整科研流程仍在 Streamlit/Docker 系统中。
+
+正式发布必须完成：
+
+1. 在微信公众平台注册小程序，取得 AppID，替换 `miniprogram/project.config.json` 中的 `touristappid`；
+2. 把 `server/` 部署到公网 HTTPS 服务器，并在小程序后台配置 `request` 合法域名；
+3. 在“关于”页把 API 根地址改成公网 HTTPS 地址；
+4. 微信开发者工具上传代码并提交审核。
+
+Netlify 和 GitHub Pages 只能托管静态页面，**不能**运行这里的 PyCBC/PSO API。小程序完整说明见 [miniprogram/README.md](miniprogram/README.md)，后端说明见 [server/README.md](server/README.md)。
 
 ## 5. 页面与模块
 
@@ -214,7 +239,7 @@ bash scripts/run_app.sh
 
 ## 8. 测试
 
-当前测试结果：**113 passed**（2026-12-28，`.venv/bin/python -m pytest -q`）。
+当前测试结果：**117 passed**（2026-12-30，`.venv/bin/python -m pytest -q`）。
 
 覆盖范围：
 

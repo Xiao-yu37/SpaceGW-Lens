@@ -1,0 +1,96 @@
+<view class="page about">
+  <view class="page-head">
+    <view class="page-kicker">SPACEGW-LENS · MINI PROGRAM</view>
+    <view class="page-title">关于与连接</view>
+    <view class="page-sub">微信小程序是移动端界面；真实计算由 Python 后端执行。</view>
+  </view>
+
+  <view class="card">
+    <view class="result-head">
+      <view class="result-title">后端状态</view>
+      <view class="tag">{{online ? '在线' : '未连接'}}</view>
+    </view>
+    <view class="api-url">{{apiBase}}</view>
+    <view class="note" style="margin-top:12rpx;">{{healthText}}</view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">连接设置</view>
+    <view class="section-hint">本地开发 / 公网 API</view>
+  </view>
+  <view class="card">
+    <view class="field">
+      <view class="field-label">后端 API 根地址</view>
+      <input class="field-input" value="{{apiBase}}" placeholder="http://127.0.0.1:8720" bindinput="onApiInput" />
+    </view>
+    <view class="field-hint">默认：{{defaultApiBase}}</view>
+    <view class="button-row">
+      <button class="btn-primary" loading="{{testing}}" bindtap="saveApi">保存并测试</button>
+      <button class="btn-secondary" bindtap="testApi">测试连接</button>
+    </view>
+    <view class="note" wx:if="{{savedText}}" style="color:#0F766E;margin-top:12rpx;">{{savedText}}</view>
+    <view class="note" style="margin-top:14rpx;">
+      微信开发者工具本地调试时，在“详情 → 本地设置”勾选“不校验合法域名”，并保持后端运行。真机和正式版必须使用已在小程序后台配置的 HTTPS 合法域名。
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">完整系统</view>
+    <view class="section-hint">Streamlit + Python</view>
+  </view>
+  <view class="card">
+    <view class="note">
+      小程序支持波形、点质量/SIS 透镜、PSD 加权 SNR 和 PSO 预览。完整系统还包含波形比较、参数扫描、PSO/RT-PSO-BR 对比、Bilby+Dynesty 后验、理论页、实验报告和 Docker。
+    </view>
+    <view class="link-row" bindtap="copySite">
+      <view class="link-label">公网展示页</view>
+      <view class="link-value">xiao-yu37.github.io/SpaceGW-Lens</view>
+    </view>
+    <view class="link-row" bindtap="copyGithub">
+      <view class="link-label">GitHub 源码</view>
+      <view class="link-value">github.com/Xiao-yu37/SpaceGW-Lens</view>
+    </view>
+    <view class="note" style="margin-top:12rpx;">
+      公网页是静态展示；真正可交互的科研计算需要启动 Docker/Streamlit 和本小程序 API。
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">发布到微信</view>
+  </view>
+  <view class="card">
+    <view class="note">
+      1. 在微信公众平台注册小程序，获得 AppID；把 project.config.json 的 touristappid 替换为你的 AppID。
+    </view>
+    <view class="note" style="margin-top:10rpx;">
+      2. 把后端 API 部署到 HTTPS 服务器，并在小程序后台“开发管理 → 开发设置 → 服务器域名”配置 request 合法域名。
+    </view>
+    <view class="note" style="margin-top:10rpx;">
+      3. 微信开发者工具中重新打开本目录、上传代码、提交审核。Netlify/GitHub Pages 只能托管静态展示页，不能运行 PyCBC/PSO/Bilby。
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="about-kv">
+      <view class="about-key">项目</view>
+      <view class="about-value">SpaceGW-Lens · 空间引力波透镜化平台</view>
+    </view>
+    <view class="about-kv">
+      <view class="about-key">版本</view>
+      <view class="about-value">v{{version}}</view>
+    </view>
+    <view class="about-kv">
+      <view class="about-key">后端</view>
+      <view class="about-value">真实 Python 核心</view>
+    </view>
+    <view class="about-kv">
+      <view class="about-key">合规边界</view>
+      <view class="about-value">不伪造波形/SNR/后验</view>
+    </view>
+  </view>
+
+  <view class="legal">
+    本小程序用于课程/科研展示和轻量计算；正式论文与课程报告中的数值请回到完整系统，核对实验记录、频率步长、PSD 与随机种子。
+  </view>
+  <view class="safe-bottom"></view>
+</view>

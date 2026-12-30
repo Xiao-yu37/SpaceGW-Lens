@@ -1,0 +1,12 @@
+.theory .page-head {
+  padding-top: 8rpx;
+}
+
+.theory .formula {
+  display: block;
+  white-space: pre-wrap;
+}
+
+.theory .link-row {
+  padding: 16rpx 0;
+}

@@ -11,6 +11,7 @@ cd "$ROOT"
 
 cp app.py "$OUT/"
 cp requirements.txt "$OUT/"
+cp -r server "$OUT/server"
 cp -r core "$OUT/core"
 cp -r pages "$OUT/pages"
 cp -r ui "$OUT/ui"

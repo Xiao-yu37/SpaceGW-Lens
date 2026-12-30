@@ -167,7 +167,7 @@ def render(ctx: AppContext) -> None:
     with stats[1]:
         stat_card("功能模块", "7", "波形 · 透镜 · 分析 · 估计 · 探测器 · 理论")
     with stats[2]:
-        stat_card("自动化测试", "113", "真实计算、解析基准与页面回归")
+        stat_card("自动化测试", "117", "真实计算、API、解析基准与页面回归")
     with stats[3]:
         stat_card("实验记录", str(runs_total), "本地 results/runs 清单")
 

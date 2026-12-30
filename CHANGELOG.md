@@ -25,6 +25,7 @@ All notable changes to SpaceGW-Lens are recorded here.
 - Extended the waveform page's default IMR/EOB band to cover merger/ringdown (`f_final >= 4×f_ISCO`), exposed the auto-extension, and added a time-view selector with a merger/ringdown zoom default and a complete time-axis view.
 - Made the visible waveform form default `f_final=8.8e-3 Hz`, invalidated pre-fix session results so stale 472-bin waveforms cannot linger, and increased the Bilby test sampling budget to remove a stochastic CI failure.
 - Added a Windows one-click launcher (`启动SpaceGW-Lens.cmd` / `start_spacegw.ps1`) that starts the Docker container after WSL/Docker sleep, waits for health, and opens the local workbench; set the container restart policy to `unless-stopped`.
+- Added a WeChat Mini Program client (`miniprogram/`) and a Starlette real-computation API (`server/`) for waveform, point-mass/SIS lensing, PSD-weighted SNR and low-budget PSO; added 4 API regressions, Docker API service and AppID/HTTPS deployment docs.
 - Added the "use previous lens result" estimation mode, inheriting source, lens kind/truth, z_lens/SIS distances, grid and detector/polarization; added Bilby auto/full/custom budget modes; added SIS and PSO-preview home presets.
 
 ### Verified

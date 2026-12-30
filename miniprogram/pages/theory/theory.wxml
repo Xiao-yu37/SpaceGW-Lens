@@ -1,0 +1,44 @@
+<view class="page theory">
+  <view class="page-head">
+    <view class="page-kicker">THEORY · REFERENCES</view>
+    <view class="page-title">理论与边界</view>
+    <view class="page-sub">小程序只展示与计算同源的摘要；完整公式和文献见 Streamlit 第 7 页。</view>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <view class="card theory-card" wx:for="{{sections}}" wx:key="id">
+    <view class="theory-title">{{item.title}}</view>
+    <view class="theory-body">{{item.body}}</view>
+    <text class="formula" wx:if="{{item.formula}}">{{item.formula}}</text>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">重要边界</view>
+  </view>
+  <view class="card">
+    <view class="note">
+      本项目的 SNR 是源端波形在给定单侧有效 PSD 下的噪声加权内积，不是包含 LISA/Taiji/TianQin 响应和完整 TDI 处理后的实际探测 SNR。
+    </view>
+    <view class="note" style="margin-top:14rpx;">
+      小程序不运行 Bilby/Dynesty 完整后验；PSO 页面是真实似然但低预算的移动端预览。正式科研结果请以完整 Streamlit/Docker 系统与实验记录为准。
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view class="section-title">文献与项目</view>
+  </view>
+  <view class="card">
+    <view class="link-row" bindtap="copySite">
+      <view class="link-label">公网展示页</view>
+      <view class="link-value">xiao-yu37.github.io/SpaceGW-Lens</view>
+    </view>
+    <view class="link-row" bindtap="copyGithub">
+      <view class="link-label">GitHub 源码</view>
+      <view class="link-value">github.com/Xiao-yu37/SpaceGW-Lens</view>
+    </view>
+    <view class="note" style="margin-top:16rpx;">
+      点质量 Takahashi & Nakamura (2003), ApJ 595, 1039；SIS Matsunaga & Yamamoto (2006)；探测器 LISA/Taiji/TianQin 有效 PSD 及 PyCBC 实现说明见完整系统。
+    </view>
+  </view>
+</view>

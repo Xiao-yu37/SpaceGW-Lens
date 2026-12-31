@@ -1,0 +1,58 @@
+{
+  "source": "IMRPhenomD 1e6+1e6 Msun, D_L=6608 Mpc, f_lower=4e-4, f_final=8.8e-3, delta_f=1/2^18",
+  "elapsed_seconds": 5.5106590909999795,
+  "metrics": {
+    "TaylorF2": {
+      "status": "ok",
+      "error": null,
+      "warnings": [
+        "f_final=0.0088 Hz exceeds the nonspinning ISCO estimate f_ISCO≈0.00219859 Hz for total mass 2e+06 M_sun; TaylorF2 is an inspiral-only PN model, so the requested extension must not be interpreted as a complete IMR waveform."
+      ],
+      "f_final_hz": 0.0088,
+      "n_freq_band": 2202,
+      "phase_rms_rad": 10.663638318582612,
+      "phase_max_abs_rad": 24.42614013397128,
+      "log_amplitude_rms": 0.16872717075463495,
+      "relative_amplitude_rms": 0.18630587923042946,
+      "reference_frequency_hz": 0.0018770869010902148,
+      "frequency_count": 2201.0
+    },
+    "IMRPhenomD": {
+      "status": "ok",
+      "error": null,
+      "warnings": [],
+      "f_final_hz": 0.0088,
+      "n_freq_band": 2202
+    },
+    "IMRPhenomXAS": {
+      "status": "ok",
+      "error": null,
+      "warnings": [],
+      "f_final_hz": 0.0088,
+      "n_freq_band": 2202,
+      "phase_rms_rad": 0.14878577789134415,
+      "phase_max_abs_rad": 0.3205489069684333,
+      "log_amplitude_rms": 0.013055573300472688,
+      "relative_amplitude_rms": 0.013132790552187452,
+      "reference_frequency_hz": 0.0018770869010902148,
+      "frequency_count": 2201.0
+    }
+  },
+  "items": [
+    {
+      "template": "TaylorF2",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "template": "IMRPhenomD",
+      "status": "ok",
+      "error": null
+    },
+    {
+      "template": "IMRPhenomXAS",
+      "status": "ok",
+      "error": null
+    }
+  ]
+}

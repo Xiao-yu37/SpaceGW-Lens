@@ -119,7 +119,7 @@ def render(ctx: AppContext) -> None:
     section_header("快速开始", "点质量示例、SIS 波光学示例或 PSO/RT 快速预览")
     demo_cols = st.columns(3)
     with demo_cols[0]:
-        if st.button("开始一次完整模拟实验", type="primary", key="home_full_demo"):
+        if st.button("开始一次透镜化模拟示例", type="primary", key="home_full_demo"):
             try:
                 from core.examples import run_point_mass_demo
 
@@ -156,6 +156,12 @@ def render(ctx: AppContext) -> None:
             st.query_params["page"] = "estimation"
             st.rerun()
 
+    st.caption(
+        "首页的一键示例使用 IMRPhenomD、3e4+3e4 M☉、0.4–2.2 mHz 的低频旋近段；"
+        "它不包含该源的并合与铃宕。要看完整 IMR 波形，请到波形页使用 1e6+1e6 M☉、0.4–8.8 mHz，"
+        "并检查模板适用范围。"
+    )
+
     runs_total = len(ctx.run_store.list_runs())
     stats = st.columns(4)
     with stats[0]:
@@ -167,7 +173,7 @@ def render(ctx: AppContext) -> None:
     with stats[1]:
         stat_card("功能模块", "7", "波形 · 透镜 · 分析 · 估计 · 探测器 · 理论")
     with stats[2]:
-        stat_card("自动化测试", "117", "真实计算、API、解析基准与页面回归")
+        stat_card("自动化测试", "119", "真实计算、API、解析基准与页面回归")
     with stats[3]:
         stat_card("实验记录", str(runs_total), "本地 results/runs 清单")
 

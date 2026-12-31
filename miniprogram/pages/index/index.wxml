@@ -36,7 +36,7 @@
     </view>
     <view class="stat">
       <view class="stat-label">自动化测试</view>
-      <view class="stat-value">{{overview ? overview.tests : '117'}}</view>
+      <view class="stat-value">{{overview ? overview.tests : '119'}}</view>
       <view class="stat-hint">真实回归</view>
     </view>
   </view>

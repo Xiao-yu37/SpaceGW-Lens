@@ -33,8 +33,9 @@ THEORY = [
         "id": "waveform",
         "title": "波形生成",
         "body": (
-            "PyCBC/LALSuite 生成真实双黑洞频域/时域波形。IMR/EOB 模板默认将 "
-            "f_final 延伸到至少 4×f_ISCO，以覆盖并合与铃宕；PN 模板保持旋近近似。"
+            "PyCBC/LALSuite 生成真实双黑洞频域/时域波形。IMR/EOB 模板默认采用 "
+            "f_final 至少 4×f_ISCO 的频率扩展策略，用于延伸到并合/铃宕附近；"
+            "这不是所有模板完整覆盖铃宕的物理保证。PN 模板保持旋近近似。"
         ),
     },
     {

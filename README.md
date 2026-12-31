@@ -73,14 +73,14 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 - 七个页面与自定义左侧导航：首页、波形生成、透镜模型模拟、透镜化信号分析、参数估计、探测器分析、理论基础与参考文献；
 - `AppConfig` 统一路径与 `SPACEGWLENS_*` 环境变量覆盖；基于文件的 `RunStore` 记录配置、状态、随机种子和产物；
 - 八种模板分类目录、自旋/频率相容性检查和当前环境实测记录；
-- 统一 `WaveformGrid`/`WaveformRequest`/`WaveformResult`，真实 PyCBC/LALSuite 单模板生成、频域/时域/相位图、NPZ/JSON 导出和波形记录；多模板比较按共同参数/网格生成，失败或跳过的模板会列出原因；IMR/EOB 默认 `f_final=8.8e-3 Hz` 并自动保证至少 `4×f_ISCO` 以覆盖并合/铃宕；时域默认放大最近 5000 s（并合/铃宕），也可切换信号窗口或完整时间轴（含零填充）；旧会话中生成的旧频带结果会被自动清除，避免继续显示过期波形；
+- 统一 `WaveformGrid`/`WaveformRequest`/`WaveformResult`，真实 PyCBC/LALSuite 单模板生成、频域/时域/相位图、NPZ/JSON 导出和波形记录；多模板比较按共同参数/网格生成，失败或跳过的模板会列出原因；IMR/EOB 默认 `f_final=8.8e-3 Hz` 并采用至少 `4×f_ISCO` 的**频率扩展策略**（这不是所有模板完整覆盖铃宕的物理保证）；时域显示会把周期性 FFT 结果循环平移到并合附近，默认显示约 −5000–1000 s 的并合/铃宕窗口，可切换信号窗口或完整时间轴；存储数组仍保留 PyCBC 原生时间约定；旧会话中生成的旧频带结果会被自动清除，避免继续显示过期波形；
 - 点质量透镜：以 Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1 Eq. (17) 为解析定义，保留 Gamma/Kummer 级数与 y=0 轴上解；80 位 mpmath Eq. (17) 作为验证基准和数值困难点回退；Eq. (18) 高频几何极限仅在 Kummer 级数不可靠且满足 `w>300`、`w y²>1000` 工程判据时使用；透镜页提供可折叠的理论与公式说明，时间延迟、第二像方向和复共轭均有数值测试；
 - SIS：由 σ_v、D_L、D_S、D_LS 推导 θ_E/t_E/w，使用 Matsunaga-Yamamoto 级数计算 F(f)，高 w 使用 SIS 自身的几何极限并记录分支；
 - PSD 加权 SNR：单侧、天空/偏振平均有效灵敏度；支持 LISA SciRD、太极、天琴及可调 LISA-like 自定义有效 PSD；
 - 参数扫描、累计 SNR 分析和参数估计：PSO / RT-PSO-BR 的同预算二维透镜搜索与有界局部精修，以及真实的 Bilby+Dynesty 后验采样（自动/完整/自定义预算模式）；PSO 支持 1/5/10/20 次重复实验、统计表、箱线图与 CSV；上一步模式继承 03/04 的源、透镜真值、红移/SIS 距离、网格和探测器配置；
-- 首页“一键完整示例”真实运行 IMRPhenomD 波形→点质量透镜→LISA SNR 并跳转分析页；可从当前会话生成 Markdown 实验报告并保存为 RunStore artifact；
+- 首页“开始一次透镜化模拟示例”真实运行 IMRPhenomD 3e4+3e4 M☉、0.4–2.2 mHz 低频旋近段→点质量透镜→LISA SNR 并跳转分析页；该示例不包含该源的并合/铃宕，界面会明确标注。可从当前会话生成 Markdown 实验报告并保存为 RunStore artifact；
 - 浅色高级工作台界面 + 原创深空引力透镜背景图；图表默认白底论文配色，便于课程报告截图；各计算页提供可折叠的理论公式与文献入口；
-- 117 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量 Eq. (17) 高精度基准与高 w 小 y 回归、SIS 数值与时间混叠检查、高斯噪声/似然统计、自定义探测器联动、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、七页、三个示例预设、报告与工作流继承、微信小程序真实 API 回归）；
+- 119 项自动化测试（配置、存储、环境、导航、波形、真实八模板路径、多模板比较、点质量 Eq. (17) 高精度基准与高 w 小 y 回归、SIS 数值与时间混叠检查、高斯噪声/似然统计、自定义探测器联动、PSD/SNR、PSO/RT-PSO-BR、Bilby+Dynesty、七页、三个示例预设、报告与工作流继承、微信小程序真实 API 回归）；
 - Streamlit 实跑与浏览器渲染验证。
 - GitHub 公共仓库 [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) 已创建，`main` 分支已推送；`main` 上最近一次测试工作流通过。
 
@@ -246,7 +246,7 @@ bash scripts/run_app.sh
 
 ## 8. 测试
 
-当前测试结果：**117 passed**（2026-12-30，`.venv/bin/python -m pytest -q`）。
+当前测试结果：**119 passed**（2026-12-31，`.venv/bin/python -m pytest -q`）。
 
 覆盖范围：
 

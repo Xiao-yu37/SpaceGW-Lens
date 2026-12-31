@@ -47,16 +47,19 @@ def waveform_png(result) -> str:
     fig, (ax_time, ax_freq) = plt.subplots(2, 1, figsize=(9.2, 6.4))
     fig.patch.set_facecolor("white")
 
-    end = float(result.times_s[-1])
-    start = max(float(result.times_s[0]), end - 5000.0)
-    mask = (result.times_s >= start) & (result.times_s <= end)
-    ax_time.plot(result.times_s[mask], result.hp_td[mask], color=TEAL, linewidth=1.0, label="h+")
-    ax_time.plot(result.times_s[mask], result.hc_td[mask], color=ORANGE, linewidth=0.8, linestyle="--", label="hx")
+    from core.waveform.transform import centered_time_series
+
+    times, hp_td, hc_td = centered_time_series(
+        result.times_s, result.hp_td, result.hc_td, merger_time_s=0.0
+    )
+    mask = (times >= -5000.0) & (times <= 1000.0)
+    ax_time.plot(times[mask], hp_td[mask], color=TEAL, linewidth=1.0, label="h+")
+    ax_time.plot(times[mask], hc_td[mask], color=ORANGE, linewidth=0.8, linestyle="--", label="hx")
     _style_axes(
         ax_time,
         xlabel="Time [s]",
         ylabel="Strain",
-        title=f"{result.template} | last 5000 s around merger",
+        title=f"{result.template} | merger + ringdown window (display centered)",
     )
     ax_time.legend(frameon=False, fontsize=8, loc="upper left")
 

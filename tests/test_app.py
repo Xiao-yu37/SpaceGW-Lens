@@ -86,7 +86,7 @@ def test_home_session_report_generation_saves_markdown(isolated_app_env):
 def test_home_one_click_demo_populates_analysis(isolated_app_env):
     at = _new_app().run()
     assert not at.exception
-    starters = [item for item in at.button if item.label == "开始一次完整模拟实验"]
+    starters = [item for item in at.button if item.label == "开始一次透镜化模拟示例"]
     assert starters
     starters[0].click().run()
     assert not at.exception
@@ -126,7 +126,7 @@ def test_home_pso_preview_prefills_estimation(isolated_app_env):
 
 def test_estimation_pipeline_mode_inherits_previous_lens_result(isolated_app_env):
     at = _new_app().run()
-    starters = [item for item in at.button if item.label == "开始一次完整模拟实验"]
+    starters = [item for item in at.button if item.label == "开始一次透镜化模拟示例"]
     assert starters
     starters[0].click().run()
     assert not at.exception
@@ -159,7 +159,7 @@ def test_waveform_form_generates_and_saves_a_real_run(isolated_app_env):
     assert "最近一次生成" in markdown_text
     assert "IMRPhenomD" in markdown_text
     captions = " ".join(str(item.value) for item in at.caption)
-    assert "完整波段已启用" in captions
+    assert "频率扩展策略已启用" in captions
     assert "当前有效频带跨越 f_ISCO" in captions
     assert at.tabs
     assert [tab.label for tab in at.tabs] == ["时域波形", "频域振幅", "频域相位", "运行信息"]

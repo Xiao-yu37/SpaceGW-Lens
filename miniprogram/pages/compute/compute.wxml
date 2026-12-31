@@ -61,7 +61,7 @@
         <input class="field-input" type="digit" value="{{source.delta_f}}" data-field="delta_f" bindinput="onSourceInput" />
       </view>
       <view class="switch-row">
-        <view class="switch-label">IMR/EOB 自动覆盖并合/铃宕（至少 4×f_ISCO）</view>
+        <view class="switch-label">IMR/EOB 频率扩展（至少 4×f_ISCO，非物理保证）</view>
         <switch checked="{{source.full_imr}}" color="#0F766E" bindchange="onFullImrChange" />
       </view>
       <view class="field-hint">默认源 m1=m2=1e6 M☉，f_final=8.8e-3 Hz。PN 模板不会自动扩展。</view>

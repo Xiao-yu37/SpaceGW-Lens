@@ -74,12 +74,12 @@ Implemented and verified:
 - Unified `AppConfig` paths and `SPACEGWLENS_*` environment overrides;
 - Real runtime environment reporting, a file-backed experiment store, atomic artifacts, run states and path safety;
 - A catalogue of the eight required waveform templates with measured environment compatibility;
-- Unified waveform models, real PyCBC/LALSuite generation, band-limited frequency/time/phase plots, NPZ/JSON export, run records and common-grid multi-template comparison with explicit skip/failure reasons; IMR/EOB default to `f_final=8.8e-3 Hz` and auto-extend to at least `4×f_ISCO`; the time tab defaults to a last-5000-second merger/ringdown zoom and can switch to the signal window or complete time axis; stale pre-fix session waveforms are invalidated automatically;
+- Unified waveform models, real PyCBC/LALSuite generation, band-limited frequency/time/phase plots, NPZ/JSON export, run records and common-grid multi-template comparison with explicit skip/failure reasons; IMR/EOB default to `f_final=8.8e-3 Hz` and use a frequency-extension policy of at least `4×f_ISCO` (a band policy, not a guarantee that every template physically covers the full ringdown); the time tab centers the periodic FFT series on merger and displays a −5000–1000 s merger/ringdown window by default, with signal-window and full-period options; stored arrays keep the native PyCBC time convention; stale pre-fix session waveforms are invalidated automatically;
 - Point-mass lens defined by Takahashi & Nakamura (2003), ApJ 595, 1039, §2.1, Eq. (17), retaining the Gamma/Kummer series and y=0 axial solution; an 80-digit mpmath Eq. (17) is the verification baseline and numerical fallback; the Eq. (18) geometric limit is used only when the Kummer series is unreliable and the engineering guards `w>300` and `w y²>1000` hold; the lens page includes a collapsible theory panel, and time delay, second-image direction and conjugation are numerically tested;
 - PSD-weighted and cumulative SNR, parameter scans, PSO / RT-PSO-BR lens-parameter searches with local refinement (1/5/10/20 repeated runs, statistics, box plots and CSV), and real Bilby+Dynesty posterior sampling with auto/full/custom budgets; the pipeline mode inherits the previous source, lens truth, redshift/SIS distances, grid and detector;
-- A one-click real home demo, session-Markdown report artifacts, paper-ready white charts, and per-page theory panels; the workbench now uses a light premium layout with a dark sidebar and an original deep-space lensing background image;
+- A real home lensing demo (IMRPhenomD 3e4+3e4 M☉, 0.4–2.2 mHz low-frequency inspiral segment; explicitly not the source's merger/ringdown), session-Markdown report artifacts, paper-ready white charts, and per-page theory panels; use the waveform page for the 1e6+1e6 M☉, 0.4–8.8 mHz IMR demonstration; the workbench now uses a light premium layout with a dark sidebar and an original deep-space lensing background image;
 - LISA SciRD, Taiji and TianQin sky/polarization-averaged effective PSDs plus a custom LISA-like noise model;
-- 117 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical and timing-alias checks, Gaussian-noise/likelihood statistics, custom-detector propagation, PSO/Bilby, seven-page, three home presets, pipeline inheritance, report paths and the real Mini Program API;
+- 119 automated tests covering the core, pages, point-mass Eq. (17) high-precision and high-w/small-y regressions, SIS numerical and timing-alias checks, Gaussian-noise/likelihood statistics, custom-detector propagation, PSO/Bilby, seven-page, three home presets, pipeline inheritance, report paths and the real Mini Program API;
 - The Streamlit app was started and exercised in a real browser.
 - The public GitHub repository [Xiao-yu37/SpaceGW-Lens](https://github.com/Xiao-yu37/SpaceGW-Lens) has been created and `main` has been pushed; the latest main test workflow passed in Linux/Python 3.11.
 
@@ -222,7 +222,7 @@ bash scripts/run_app.sh
 
 ## 8. Tests
 
-Current result: **117 passed** (2026-12-30, `.venv/bin/python -m pytest -q`).
+Current result: **119 passed** (2026-12-31, `.venv/bin/python -m pytest -q`).
 
 Coverage: configuration/storage/environment; navigation and seven-page AppTest rendering; waveform grid/spin/parameter validation; all eight real templates including SEOBNRv4_ROM; adaptive SEOBNRv4; NPZ/JSON and run records; multi-template comparison and phase alignment; point-mass Eq. (17) mpmath baseline, high-w/small-y branch regressions, axial solution, geometric limit and image-arrival direction; SIS time scale and series accuracy; LISA/Taiji/TianQin PSDs and SNR; PSO/RT-PSO-BR convergence, reflection and 2D lens recovery; Bilby+Dynesty posterior samples; UI regressions for waveform, lens, analysis and estimation.
 

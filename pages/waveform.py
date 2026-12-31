@@ -114,29 +114,40 @@ def _format_seconds(value: float) -> str:
 
 
 def _time_series_view(result, *, full: bool = False, merger: bool = False):
-    """Return a signal window, merger zoom, or the complete time array."""
+    """Return a merger-centered display window or the complete period.
+
+    The stored result keeps PyCBC's native time convention.  For display, the
+    periodic FFT series is rolled so the coalescence is at t=0 and the
+    post-merger ringdown is not cut off at the cycle boundary.
+    """
+    from core.waveform.transform import centered_time_series
+
+    times, hp, hc = centered_time_series(
+        result.times_s, result.hp_td, result.hc_td, merger_time_s=0.0
+    )
     if full:
-        return result.times_s, result.hp_td, result.hc_td
+        return times, hp, hc
     if merger:
-        end = float(result.times_s[-1])
-        start = max(float(result.times_s[0]), end - 5000.0)
-        mask = (result.times_s >= start) & (result.times_s <= end)
-        return result.times_s[mask], result.hp_td[mask], result.hc_td[mask]
+        mask = (times >= -5000.0) & (times <= 1000.0)
+        return times[mask], hp[mask], hc[mask]
     if result.native_domain == "td":
-        native = int(result.metadata.get("native_td_samples", result.grid.n_time))
-        native = max(1, min(native, result.grid.n_time))
-        return result.times_s[:native], result.hp_td[:native], result.hc_td[:native]
+        native_duration = float(result.metadata.get("native_td_duration_s", 5000.0))
+        start = -max(5000.0, native_duration)
+        mask = (times >= start) & (times <= 1000.0)
+        if not np.any(mask):
+            return times, hp, hc
+        return times[mask], hp[mask], hc[mask]
 
     try:
         t_est = newtonian_time_to_merger_s(result.parameters.chirp_mass_msun, result.grid.f_lower_hz)
     except ValueError:
-        return result.times_s, result.hp_td, result.hc_td
-    start = max(float(result.times_s[0]), -1.25 * t_est)
-    end = float(result.times_s[-1])
-    if end <= start:
-        return result.times_s, result.hp_td, result.hc_td
-    mask = (result.times_s >= start) & (result.times_s <= end)
-    return result.times_s[mask], result.hp_td[mask], result.hc_td[mask]
+        return times, hp, hc
+    start = -1.25 * t_est
+    end = min(1000.0, max(100.0, 0.05 * t_est))
+    mask = (times >= start) & (times <= end)
+    if not np.any(mask):
+        return times, hp, hc
+    return times[mask], hp[mask], hc[mask]
 
 
 def _base_layout(fig, x_title: str, y_title: str, *, x_log: bool = False, y_log: bool = False) -> None:
@@ -169,7 +180,7 @@ def _time_figure(result, *, full: bool = False, merger: bool = False):
         )
     _base_layout(
         fig,
-        "时间 t [s]（PyCBC 原生并合时间约定）",
+        "时间 t [s]（显示对齐并合，t=0；存储数据保留 PyCBC 原生约定）",
         "应变 h(t)",
     )
     return fig
@@ -335,9 +346,9 @@ def _render_result(ctx: AppContext, result) -> None:
             config={"displaylogo": False},
         )
         st.caption(
-            "默认放大最近 5000 s，以便看到并合与铃宕；可切换信号窗口或完整时间轴。"
-            "时域保留 PyCBC 原生并合时间约定；频域模板由带限逆变换得到，"
-            "没有额外的模板间峰值对齐，也没有施加时间窗。"
+            "默认显示并合前后窗口（约 −5000–1000 s）。频域模板经循环平移把并合对齐到 t=0，"
+            "以便显示并合后的铃宕；存储数据仍保留 PyCBC 原生时间约定，不改变频率内容，"
+            "也没有施加额外时间窗。完整时间轴会显示一个完整周期；不同模板的相位/时间约定仍需对齐后再比较。"
         )
     with tabs[1]:
         st.plotly_chart(fig_amp, width="stretch", theme=None, key="waveform_amplitude_plot", config={"displaylogo": False})
@@ -772,13 +783,14 @@ def render(ctx: AppContext) -> None:
                 "f_final 大于 PN 旋近模板的 ISCO 估计时，结果会附带适用性警告。"
             )
             full_imr = st.checkbox(
-                "IMR/EOB 自动覆盖并合与铃宕",
+                "IMR/EOB 频率扩展（至少 4×f_ISCO）",
                 value=True,
                 key="wf_full_imr",
                 disabled=selected.category == "PN",
                 help=(
-                    "IMR/EOB 模板需要把上限频率延伸到 f_ISCO 以上才能包含并合和铃宕。"
-                    "启用后提交时使用 f_final = max(输入值, 4×f_ISCO)；"
+                    "这是系统的频率扩展策略：IMR/EOB 模板提交时使用 "
+                    "f_final = max(输入值, 4×f_ISCO)。它用于把频带延伸到并合/铃宕附近，"
+                    "不是‘所有模板都完整包含铃宕’的物理保证；实际覆盖仍取决于模板和参数。"
                     "PN 模板是旋近近似，不自动扩展。"
                 ),
             )
@@ -787,9 +799,9 @@ def render(ctx: AppContext) -> None:
                     _fit(f_final), 4.0 * f_isco_hz(_fit(mass1) + _fit(mass2))
                 )
                 st.caption(
-                    f"完整波段已启用：提交时 f_final = {effective_f_final:.6g} Hz"
+                    f"频率扩展策略已启用：提交时 f_final = {effective_f_final:.6g} Hz"
                     f"（当前输入 {_fit(f_final):.6g} Hz，4×f_ISCO 下限）。"
-                    "这会增加频率点与下游分析耗时。"
+                    "这只是系统的频率扩展策略，不等于所有模板都已完整覆盖铃宕；模板适用性和参数范围仍需检查。"
                 )
 
         with st.expander("数值采样设置", expanded=False):

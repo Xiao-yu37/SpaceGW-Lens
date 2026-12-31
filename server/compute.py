@@ -255,7 +255,7 @@ def compute_overview() -> dict[str, Any]:
         "version": "0.7.0",
         "templates": 8,
         "pages": 7,
-        "tests": 117,
+        "tests": 119,
         "detectors": detectors,
         "verified_templates": counts["verified"],
         "verified_nonspinning": counts["verified_nonspinning"],

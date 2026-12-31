@@ -490,8 +490,14 @@ def generate_waveform(request: WaveformRequest) -> WaveformResult:
         "pycbc_import_seconds": float(pycbc_import_seconds),
         "generation_seconds": float(time.perf_counter() - started),
         "time_origin_note": (
-            "Time coordinates retain the native PyCBC/LAL convention (merger/coalescence is "
-            "near t=0); no display roll or peak alignment is applied."
+            "Stored time coordinates retain the native PyCBC/LAL convention; for a frequency-domain "
+            "IMR waveform the coalescence/ringdown wraps around the FFT cycle boundary. The "
+            "Streamlit/API display view rolls the periodic series so merger is at t=0; stored "
+            "arrays and their frequency content are unchanged. No inter-template peak alignment."
+        ),
+        "display_time_centering": (
+            "UI/API time plots use a cyclic display roll to center merger at t=0; "
+            "stored times_s/hp_td remain native."
         ),
         **conversion_info,
     }

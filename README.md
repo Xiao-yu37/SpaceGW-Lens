@@ -26,7 +26,7 @@
 
 ![SpaceGW-Lens 首页实跑截图](docs/images/current_home.png)
 
-> 上图为 2026-12-31 在公开 Streamlit Community Cloud 实例中截取的首页；首页内容来自实际环境检查、模板和实验记录。公开实例未携带 333 MB 的 ROM 数据，因此会显示 1 个模板待 LAL 数据；本地 Docker 已挂载该数据。
+> 上图为 2026-12-31 当前源码在本地 8501 实例上的真实首页。公开 Streamlit Community Cloud 使用同一仓库提交；本地挂载了 333 MB 的 ROM 数据并有 5 条实验记录，所以显示 0 个待 LAL 数据；公开实例未挂 ROM 时会显示 1 个待 LAL 数据、记录为空。若公开页面仍显示旧版，需在 Streamlit Cloud 管理页重启应用使其重新部署。
 
 <table>
   <tr>

@@ -9,6 +9,8 @@
 
 **GitHub 仓库：** <https://github.com/Xiao-yu37/SpaceGW-Lens>
 
+**公开在线系统（完整 Streamlit，真实计算）：** <https://spacegw-lens.streamlit.app/>
+
 **免费公网展示页（GitHub Pages）：** <https://xiao-yu37.github.io/SpaceGW-Lens/>
 
 ![免费公网展示页](docs/images/current_public_site.png)
@@ -120,7 +122,7 @@ SpaceGW-Lens 面向空间引力波探测中的透镜化引力波研究，目标�
 powershell -ExecutionPolicy Bypass -File .\start_spacegw.ps1
 ```
 
-`8501` 是直接运行 `.venv` 源码的开发服务；`8502` 是同一个应用镜像的 Docker 服务。两者都停止时，优先用上面的 Docker 入口；公网静态展示页不依赖本机服务。
+`8501` 是直接运行 `.venv` 源码的开发服务；`8502` 是同一个应用镜像的 Docker 服务。两者都停止时，优先用上面的 Docker 入口；公网静态展示页和 Streamlit Community Cloud 完整系统都不依赖本机服务。
 
 项目已经在该 WSL 工作区中建立了独立的 `.venv`。它通过 `.pth` 复用原 `/root/pycbc-env` 的科学计算包，并额外安装 Streamlit、Plotly 和 pytest；未修改原科研环境。
 

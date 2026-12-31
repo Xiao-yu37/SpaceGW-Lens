@@ -8,6 +8,8 @@ Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 pa
 
 **GitHub repository:** <https://github.com/Xiao-yu37/SpaceGW-Lens>
 
+**Public online system (full Streamlit, real computation):** <https://spacegw-lens.streamlit.app/>
+
 **Free public showcase (GitHub Pages):** <https://xiao-yu37.github.io/SpaceGW-Lens/>
 
 ![Free public showcase](docs/images/current_public_site.png)

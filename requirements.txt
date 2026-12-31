@@ -1,4 +1,6 @@
 # SpaceGW-Lens runtime dependencies.
+# Deployment refresh 2026-12-31: force Streamlit Cloud to resolve this file and
+# restart the running app after the UI/119-test and waveform-display updates.
 # Versions are pinned to the versions actually used for the 2026-12-27 checks
 # on WSL2/Ubuntu 22.04.  Install into a project-specific environment.
 numpy==2.4.6

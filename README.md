@@ -11,6 +11,8 @@
 
 **公开在线系统（完整 Streamlit，真实计算）：** <https://spacegw-lens.streamlit.app/>
 
+> 公网实例运行仓库中的同一套 Streamlit 代码，但不包含不随 Git 分发的 `SEOBNRv4ROM_v3.0.hdf5`（333 MB）；因此 `SEOBNRv4_ROM` 在公网实例上会显示“待 LAL 数据”。本地 Docker 已挂载 `data/lal/` 数据，可使用该模板。公网免费实例只有 CPU 和有限内存，定位为课程/科研演示，不适合长时间生产级采样。
+
 **免费公网展示页（GitHub Pages）：** <https://xiao-yu37.github.io/SpaceGW-Lens/>
 
 ![免费公网展示页](docs/images/current_public_site.png)

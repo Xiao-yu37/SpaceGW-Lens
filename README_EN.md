@@ -10,6 +10,8 @@ Current version: **v0.7.0 (stages 2–7 real calculations integrated; stage-8 pa
 
 **Public online system (full Streamlit, real computation):** <https://spacegw-lens.streamlit.app/>
 
+> The public instance runs the same Streamlit code from this repository but does not include the 333 MB `SEOBNRv4ROM_v3.0.hdf5` file that is not distributed through Git. The `SEOBNRv4_ROM` template therefore reports missing LAL data on the public instance. The local Docker setup mounts `data/lal/` and can use it. The free public instance has CPU and limited memory; it is intended for course/research demonstrations, not long production-scale sampling.
+
 **Free public showcase (GitHub Pages):** <https://xiao-yu37.github.io/SpaceGW-Lens/>
 
 ![Free public showcase](docs/images/current_public_site.png)

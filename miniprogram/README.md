@@ -44,7 +44,7 @@ Windows 一键启动脚本 `启动SpaceGW-Lens.cmd` 会同时启动 Web（8502�
 
 1. 打开微信开发者工具，选择“导入项目”。
 2. 目录选择本仓库的 `miniprogram/`。
-3. AppID 暂时使用 `project.config.json` 里的 `touristappid`（开发者工具预览测试用）。
+3. 当前微信开发者工具会拒绝 `touristappid`（游客 AppID），并提示“游客 AppID 无法使用此功能”。请在导入面板点击 **“使用测试号”** 获取一个 `wx...` 测试 AppID，或填写自己已注册小程序的正式 AppID；然后把 `project.config.json` 的 `appid` 改成同一个值。
 4. 在“详情 → 本地设置”勾选 **“不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书”**。
 5. 编译预览。首页“后端服务”应显示“API 在线”。
 

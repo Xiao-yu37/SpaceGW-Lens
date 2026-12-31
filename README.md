@@ -159,7 +159,8 @@ bash scripts/run_app.sh
 # 1. 启动 API（WSL）
 bash scripts/run_api.sh
 # 2. 微信开发者工具打开 miniprogram/ 目录
-#    project.config.json 当前使用 touristappid，仅用于开发预览
+#    当前版本不允许用 touristappid（游客 AppID）导入：请在导入面板点“使用测试号”
+#    取得 wx... 测试 AppID，或填写已注册小程序的正式 AppID
 # 3. 详情 → 本地设置 → 勾选“不校验合法域名”
 ```
 

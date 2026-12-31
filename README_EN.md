@@ -151,7 +151,8 @@ For local development:
 ```bash
 bash scripts/run_api.sh
 # Open miniprogram/ in WeChat DevTools.
-# project.config.json uses touristappid for preview.
+# Current DevTools rejects touristappid (visitor AppID). Use "使用测试号" to obtain
+# a wx... test AppID or enter a registered Mini Program AppID.
 # Enable "Do not verify valid domain names" in Local Settings.
 ```
 

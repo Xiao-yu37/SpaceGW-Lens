@@ -149,13 +149,14 @@
         <a href="#result"><b>02</b> 真实结果</a>
         <a href="#features"><b>03</b> 它能做什么</a>
         <a href="#run"><b>04</b> 运行方式</a>
-        <a href="https://github.com/Xiao-yu37/SpaceGW-Lens"><b>05</b> GitHub 仓库</a>
+        <a href="https://github.com/Xiao-yu37/SpaceGW-Lens/blob/main/docs/system-guide.md"><b>05</b> 完整系统介绍</a>
+        <a href="https://github.com/Xiao-yu37/SpaceGW-Lens"><b>06</b> GitHub 仓库</a>
       </nav>
       <div class="side-note">
         <strong>v0.7.0 · 课程/科研原型</strong>
         7 个页面<br>
         8 个波形模板<br>
-        113 项测试通过
+        117 项测试通过
       </div>
     </aside>
 
@@ -165,7 +166,10 @@
           <h1>空间引力波透镜化科研工作台</h1>
           <p>Space-based gravitational-wave lensing workbench</p>
         </div>
-        <a class="btn" href="https://github.com/Xiao-yu37/SpaceGW-Lens">打开 GitHub</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+          <a class="btn" href="https://spacegw-lens.streamlit.app/">打开公开系统</a>
+          <a class="btn ghost" href="https://github.com/Xiao-yu37/SpaceGW-Lens">打开 GitHub</a>
+        </div>
       </div>
 
       <section id="overview" class="hero">
@@ -181,7 +185,7 @@
         <div class="card stat"><b>7</b><span>功能页面</span></div>
         <div class="card stat"><b>8</b><span>波形模板</span></div>
         <div class="card stat"><b>4</b><span>探测器模型</span></div>
-        <div class="card stat"><b>113</b><span>自动化测试</span></div>
+        <div class="card stat"><b>117</b><span>自动化测试</span></div>
       </div>
 
       <section id="result">
@@ -224,7 +228,7 @@
       </section>
 
       <section id="run" class="card run">
-        <div class="section-head"><h3>如何运行</h3><span>当前公网页为展示版；交互计算在本机或 Docker 进行</span></div>
+        <div class="section-head"><h3>如何运行</h3><span>公开完整系统已部署到 Streamlit Community Cloud；以下命令用于本地复现</span></div>
         <pre>git clone https://github.com/Xiao-yu37/SpaceGW-Lens.git
 cd SpaceGW-Lens
 ./scripts/run_app.sh

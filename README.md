@@ -9,6 +9,8 @@
 
 **GitHub 仓库：** <https://github.com/Xiao-yu37/SpaceGW-Lens>
 
+**完整系统介绍（零基础版，逐步配真实运行图）：** [docs/system-guide.md](docs/system-guide.md)
+
 **公开在线系统（完整 Streamlit，真实计算）：** <https://spacegw-lens.streamlit.app/>
 
 > 公网实例运行仓库中的同一套 Streamlit 代码，但不包含不随 Git 分发的 `SEOBNRv4ROM_v3.0.hdf5`（333 MB）；因此 `SEOBNRv4_ROM` 在公网实例上会显示“待 LAL 数据”。本地 Docker 已挂载 `data/lal/` 数据，可使用该模板。公网免费实例只有 CPU 和有限内存，定位为课程/科研演示，不适合长时间生产级采样。
@@ -24,7 +26,7 @@
 
 ![SpaceGW-Lens 首页实跑截图](docs/images/current_home.png)
 
-> 上图为 2026-12-28 在真实 Streamlit 服务与 Chrome 中截取的首页；首页内容来自实际环境检查、模板和实验记录。
+> 上图为 2026-12-31 在公开 Streamlit Community Cloud 实例中截取的首页；首页内容来自实际环境检查、模板和实验记录。公开实例未携带 333 MB 的 ROM 数据，因此会显示 1 个模板待 LAL 数据；本地 Docker 已挂载该数据。
 
 <table>
   <tr>

@@ -1,0 +1,89 @@
+{
+  "generated_utc": "2027-01-02T02:48:05.102596+00:00",
+  "source": {
+    "template": "IMRPhenomD",
+    "mass1_msun": 30000.0,
+    "mass2_msun": 30000.0,
+    "distance_mpc": 6608.0,
+    "inclination_rad": 1.0471975511965976
+  },
+  "lens_kind": "point_mass",
+  "true_vector": [
+    8.0,
+    1.0
+  ],
+  "true_mass_lens_msun": 100000000.0,
+  "true_y": 1.0,
+  "noise": true,
+  "noise_seed": 20261231,
+  "frequency_stride": 1,
+  "active_bins": 472,
+  "snr": 115.02112104114042,
+  "nlive": 200,
+  "dlogz": 0.5,
+  "seed": 20261231,
+  "sample_method": "unif",
+  "bound_method": "multi",
+  "focused_prior": true,
+  "prior_bounds_search": {
+    "log10_mass_lens_msun": [
+      7.995,
+      8.005
+    ],
+    "source_position_y": [
+      0.995,
+      1.005
+    ]
+  },
+  "prior_description": "focused prior: $\\log_{10}M_L\\in[7.995,8.005]$, $y\\in[0.995,1.005]$",
+  "prior_note": "local posterior validation; the focused prior is centered on the PSO solution of section 7.4 (log10 M_L=8.0, y=1.0). The full-prior high-SNR run did not converge. The corrected full-prior evidence assumes this local region contains all posterior mass.",
+  "prior_volume_fraction": 5.0505050505053395e-06,
+  "log_evidence_correction": -12.196022309676614,
+  "log_evidence_focused_prior": 34849.42564111095,
+  "log_evidence_full_prior": 34837.22961880128,
+  "n_samples": 424,
+  "elapsed_seconds": 147.452486831,
+  "wall_seconds": 148.7697935949982,
+  "log_evidence": 34849.42564111095,
+  "log_evidence_err": 0.18743788243087345,
+  "log_noise_evidence": 28222.713815849867,
+  "log_bayes_factor": 6626.711825261085,
+  "log_bayes_factor_focused_prior": 6626.711825261085,
+  "log_bayes_factor_full_prior": 6614.515802951409,
+  "median_search": [
+    7.999837198207382,
+    1.0005216177659624
+  ],
+  "lower_search": [
+    7.998508112623873,
+    0.9969878655468029
+  ],
+  "upper_search": [
+    8.001607117769106,
+    1.0033281175824529
+  ],
+  "best_search": [
+    7.997816796559196,
+    1.004897736165203
+  ],
+  "posterior_std_search": [
+    0.001313040599612352,
+    0.0028236179395834736
+  ],
+  "posterior_quantiles_search": {
+    "16": [
+      7.998508112623873,
+      0.9969878655468029
+    ],
+    "50": [
+      7.999837198207382,
+      1.0005216177659624
+    ],
+    "84": [
+      8.001607117769106,
+      1.0033281175824529
+    ]
+  },
+  "median_log10_mass": 7.999837198207382,
+  "median_y": 1.0005216177659624
+}

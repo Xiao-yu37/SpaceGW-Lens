@@ -1,0 +1,98 @@
+{
+  "generated_utc": "2027-01-02T03:55:29.160208+00:00",
+  "source": {
+    "template": "IMRPhenomD",
+    "mass1_msun": 30000.0,
+    "mass2_msun": 30000.0,
+    "distance_mpc": 6608.0,
+    "inclination_rad": 1.0471975511965976
+  },
+  "lens_kind": "point_mass",
+  "true_vector": [
+    8.0,
+    1.0
+  ],
+  "true_mass_lens_msun": 100000000.0,
+  "true_y": 1.0,
+  "noise": true,
+  "noise_seed": 20261231,
+  "frequency_stride": 1,
+  "active_bins": 472,
+  "snr": 115.02112104114042,
+  "nlive": 200,
+  "dlogz": 0.5,
+  "seed": 20261231,
+  "sample_method": "unif",
+  "bound_method": "multi",
+  "focused_prior": true,
+  "reparameterization": {
+    "kind": "rotated_ridge",
+    "external_names": [
+      "u_y",
+      "v_offset"
+    ],
+    "u_y_bounds": [
+      0.8,
+      1.2
+    ],
+    "v_offset_bounds": [
+      -0.01,
+      0.01
+    ],
+    "log10_mass_at_y1": 8.0,
+    "slope_dlog10_mass_dy": -0.465,
+    "mapping": "u=y; log10(M_L)=log10_mass_at_y1+slope*(u-1)+v_offset",
+    "jacobian_abs": 1.0
+  },
+  "prior_description": "focused ridge: $y\\in[0.8,1.2]$, $\\log_{10}M_L-[8-0.465(y-1)]\\in[-0.01,0.01]$",
+  "prior_note": "local posterior validation; the ridge prior is centered on the PSO solution of section 7.4 (log10 M_L=8.0, y=1.0). The full-prior high-SNR run did not converge. The corrected full-prior evidence assumes this mapped prior region contains all posterior mass; the posterior quantiles should be checked against the y and v bounds.",
+  "prior_volume_fraction": 0.00040404040404040393,
+  "log_evidence_correction": -7.813995675002791,
+  "log_evidence_focused_prior": 34846.8368931434,
+  "log_evidence_full_prior": 34839.0228974684,
+  "n_samples": 478,
+  "elapsed_seconds": 165.37820049699803,
+  "wall_seconds": 166.58262899599868,
+  "log_evidence": 34846.8368931434,
+  "log_evidence_err": 0.2636306219746711,
+  "log_noise_evidence": 28222.713815849867,
+  "log_bayes_factor": 6624.123077293534,
+  "log_bayes_factor_focused_prior": 6624.123077293534,
+  "log_bayes_factor_full_prior": 6616.309081618531,
+  "median_search": [
+    7.99475181419036,
+    1.0116775618064886
+  ],
+  "lower_search": [
+    7.984216357028692,
+    0.9883524615493317
+  ],
+  "upper_search": [
+    8.005454580333243,
+    1.0343099981060206
+  ],
+  "best_search": [
+    7.994636492137763,
+    1.0116624609684826
+  ],
+  "posterior_std_search": [
+    0.01039474357757279,
+    0.022450973513092474
+  ],
+  "posterior_quantiles_search": {
+    "16": [
+      7.984216357028692,
+      0.9883524615493317
+    ],
+    "50": [
+      7.99475181419036,
+      1.0116775618064886
+    ],
+    "84": [
+      8.005454580333243,
+      1.0343099981060206
+    ]
+  },
+  "median_log10_mass": 7.99475181419036,
+  "median_y": 1.0116775618064886
+}

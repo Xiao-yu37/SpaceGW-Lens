@@ -246,7 +246,7 @@ bash scripts/run_app.sh
 
 ## 8. 测试
 
-当前测试结果：**119 passed**（2026-12-31，`.venv/bin/python -m pytest -q`）。
+当前测试结果：**119 passed**（2027-01-02，`.venv/bin/python -m pytest -q`）。
 
 覆盖范围：
 
@@ -261,7 +261,7 @@ bash scripts/run_app.sh
 - PSO/RT-PSO-BR 边界与收敛、2D 透镜参数恢复、Bilby+Dynesty 后验样本；
 - 首页环境体检按钮、波形表单、透镜表单与保存、分析页 SNR、参数估计 PSO 表单回归。
 
-运行时测试会真实调用 PyCBC/LALSuite、PSD 解析函数和 Dynesty 小预算采样；更长时间的 Bilby 采样可在页面中调整预算后独立运行。
+运行时测试会真实调用 PyCBC/LALSuite、PSD 解析函数和 Dynesty 小预算采样；更长时间的 Bilby 采样可在页面中调整预算后独立运行。系统介绍 7.6 的高 SNR 聚焦斜脊后验由 `scripts/guide_bilby_posterior.py` 生成，并在 `docs/data/` 保存等权后验样本、注入真值、变换坐标样本与收敛元数据。
 
 ## 9. 许可
 
@@ -277,7 +277,7 @@ bash scripts/run_app.sh
 - GitHub Release 标签与发布说明；
 - 课程报告/PPT 与最终理论/实验说明。
 
-单个 Bilby+Dynesty 高 SNR 后验可能需要数分钟；页面提供可调 `nlive`、`dlogz`、频率抽样步长和中 SNR 默认源。第一版估计只搜索透镜尺度参数与 y，源参数、透镜红移和 SIS 距离固定。
+单个 Bilby+Dynesty 高 SNR 后验可能需要数分钟到更久；高 SNR 下 (log10 M_L, y) 似然面是一条很长的斜脊，原始宽先验上的嵌套采样可能难以在合理时间内收敛。页面提供可调 `nlive`、`dlogz`、频率抽样步长，默认源为 6608 Mpc 的 LISA 注入源（SNR≈115）。系统介绍 7.6 用同一波形、472 个有效频点、同 PSD 和同噪声种子，在 PSO 定位的斜脊局部坐标里加了聚焦先验，得到 478 个等权样本和证据元数据；这是高 SNR 局部后验，不是原始宽先验的直接全局后验，ln Z 的 full-corrected 值依赖局部先验带包含主模态的假设。第一版估计只搜索透镜尺度参数与 y，源参数、透镜红移和 SIS 距离固定。
 
 ### 当前阻塞
 

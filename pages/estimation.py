@@ -65,10 +65,10 @@ def _get_source(mode: str):
         return lensed.unlensed, "上一步透镜结果的未透镜源"
     source = st.session_state.get(DEFAULT_SOURCE_KEY)
     if source is None:
-        with st.spinner("正在生成参数估计默认中 SNR LISA 源..."):
+        with st.spinner("正在生成参数估计默认 LISA 源..."):
             source = _default_source()
         st.session_state[DEFAULT_SOURCE_KEY] = source
-    return source, "默认中 SNR LISA 源（IMRPhenomD, 3e4+3e4 M☉）"
+    return source, "默认 LISA 源（IMRPhenomD, 3e4+3e4 M☉，D_L=6608 Mpc）"
 
 
 def _source_line(source, source_label: str) -> None:
@@ -402,7 +402,7 @@ def render(ctx: AppContext) -> None:
         "注入源",
         options=["default", "last_lens"],
         format_func=lambda value: (
-            "独立模拟实验（默认中 SNR LISA 源）"
+            "独立模拟实验（默认 LISA 源，D_L=6608 Mpc）"
             if value == "default"
             else "使用上一步计算结果（03 透镜 → 04 分析）"
         ),
